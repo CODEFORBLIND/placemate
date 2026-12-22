@@ -1,0 +1,247 @@
+[
+  {
+    "id": "frontend",
+    "label": "Frontend Development",
+    "description": "Builds responsive, accessible user interfaces for web applications.",
+    "roleKeywords": ["frontend", "front end", "ui developer", "react developer", "web developer", "angular developer", "web designer"],
+    "coreSkills": [
+      { "name": "HTML", "aliases": ["html5"] },
+      { "name": "CSS", "aliases": ["css3", "scss", "sass"] },
+      { "name": "JavaScript", "aliases": ["js", "es6", "ecmascript"] },
+      { "name": "TypeScript", "aliases": ["ts"] },
+      { "name": "Frontend framework (React / Angular / Vue)", "aliases": ["react", "reactjs", "react.js", "angular", "vue", "vue.js", "svelte", "next.js", "nextjs"], "matchName": false },
+      { "name": "Responsive design", "aliases": ["responsive", "mobile-first", "media queries", "flexbox", "css grid"] },
+      { "name": "REST API integration", "aliases": ["rest api", "restful", "fetch api", "axios", "api integration"] },
+      { "name": "Git", "aliases": ["github", "gitlab", "version control"] }
+    ],
+    "supportingSkills": [
+      { "name": "CSS framework (Tailwind / Bootstrap / Material UI)", "aliases": ["tailwind", "tailwindcss", "bootstrap", "material ui", "mui", "chakra ui"], "matchName": false },
+      { "name": "State management", "aliases": ["redux", "zustand", "context api", "ngrx", "pinia"] },
+      { "name": "Frontend testing", "aliases": ["jest", "react testing library", "vitest", "cypress", "playwright"] },
+      { "name": "Web accessibility", "aliases": ["a11y", "wcag", "aria", "accessibility"] },
+      { "name": "Performance optimization", "aliases": ["lighthouse", "web vitals", "lazy loading", "code splitting"] },
+      { "name": "Build tools", "aliases": ["webpack", "vite", "npm", "babel"] },
+      { "name": "Figma / UI design", "aliases": ["figma", "wireframe", "ui/ux"] }
+    ]
+  },
+  {
+    "id": "backend",
+    "label": "Backend Development",
+    "description": "Designs and builds server-side applications, APIs and databases.",
+    "roleKeywords": ["backend", "back end", "api developer", "java developer", "python developer", "node developer", "nodejs developer", "server side"],
+    "coreSkills": [
+      { "name": "Backend language (Java / Python / Node.js / C# / Go)", "aliases": ["java", "python", "node.js", "nodejs", "c#", "golang", "php", "kotlin", "typescript"], "matchName": false },
+      { "name": "Backend framework (Spring Boot / Express / Django / FastAPI)", "aliases": ["spring boot", "spring", "express", "expressjs", "django", "flask", "fastapi", "nestjs", "asp.net", ".net", "laravel"], "matchName": false },
+      { "name": "REST API design", "aliases": ["rest", "restful", "rest api", "api development", "openapi", "swagger", "graphql"] },
+      { "name": "SQL databases", "aliases": ["sql", "mysql", "postgresql", "postgres", "sql server", "sqlite", "oracle"] },
+      { "name": "Database design", "aliases": ["normalization", "er diagram", "schema design", "indexing", "database design", "database structures", "database management", "database optimization", "database schema"] },
+      { "name": "Authentication & authorization", "aliases": ["jwt", "oauth", "oauth2", "rbac", "authentication", "authorization", "session management"] },
+      { "name": "Data structures & algorithms", "aliases": ["dsa", "data structures", "algorithms"] },
+      { "name": "Git", "aliases": ["github", "gitlab", "version control"] }
+    ],
+    "supportingSkills": [
+      { "name": "NoSQL databases", "aliases": ["mongodb", "redis", "dynamodb", "cassandra", "nosql"] },
+      { "name": "Docker", "aliases": ["containerization", "dockerfile", "docker compose"] },
+      { "name": "Caching", "aliases": ["redis", "memcached", "caching"] },
+      { "name": "Message queues", "aliases": ["kafka", "rabbitmq", "sqs", "message queue"] },
+      { "name": "Microservices", "aliases": ["microservice", "service-oriented", "api gateway"] },
+      { "name": "Unit testing", "aliases": ["junit", "pytest", "mocha", "jest", "unit test", "unit testing", "mockito"] },
+      { "name": "CI/CD", "aliases": ["ci/cd", "github actions", "jenkins", "gitlab ci"] },
+      { "name": "Cloud (AWS / Azure / GCP)", "aliases": ["aws", "azure", "gcp", "google cloud"], "matchName": false }
+    ]
+  },
+  {
+    "id": "full-stack",
+    "label": "Full Stack Development",
+    "description": "Builds complete web applications across frontend, backend and database layers.",
+    "roleKeywords": ["full stack", "fullstack", "mern", "mean", "web application developer"],
+    "coreSkills": [
+      { "name": "JavaScript / TypeScript", "aliases": ["javascript", "typescript", "js", "ts", "es6"], "matchName": false },
+      { "name": "HTML & CSS", "aliases": ["html", "html5", "css", "css3", "tailwind", "bootstrap"], "matchName": false },
+      { "name": "Frontend framework (React / Angular / Vue / Next.js)", "aliases": ["react", "reactjs", "angular", "vue", "next.js", "nextjs", "svelte"], "matchName": false },
+      { "name": "Backend framework (Node / Express / Django / Spring)", "aliases": ["node.js", "nodejs", "express", "expressjs", "django", "flask", "fastapi", "spring boot", "nestjs", "laravel", ".net"], "matchName": false },
+      { "name": "REST APIs", "aliases": ["rest", "restful", "rest api", "api development", "graphql"] },
+      { "name": "Database (SQL / NoSQL)", "aliases": ["sql", "mysql", "postgresql", "postgres", "mongodb", "supabase", "firebase", "sqlite"], "matchName": false },
+      { "name": "Authentication", "aliases": ["jwt", "oauth", "authentication", "authorization", "session"] },
+      { "name": "Git", "aliases": ["github", "gitlab", "version control"] }
+    ],
+    "supportingSkills": [
+      { "name": "Deployment (Vercel / AWS / Netlify)", "aliases": ["vercel", "aws", "azure", "netlify", "heroku", "render", "deployed", "deployment"], "matchName": false },
+      { "name": "Docker", "aliases": ["containerization", "dockerfile"] },
+      { "name": "CI/CD", "aliases": ["ci/cd", "github actions", "jenkins"] },
+      { "name": "Testing", "aliases": ["jest", "cypress", "playwright", "junit", "vitest", "unit test"] },
+      { "name": "State management", "aliases": ["redux", "zustand", "context api"] },
+      { "name": "System design basics", "aliases": ["system design", "scalability", "microservices", "caching"] },
+      { "name": "Real-time features", "aliases": ["websocket", "websockets", "socket.io", "server-sent events"] }
+    ]
+  },
+  {
+    "id": "mobile",
+    "label": "Mobile App Development",
+    "description": "Builds Android, iOS and cross-platform mobile applications.",
+    "roleKeywords": ["mobile", "android developer", "ios developer", "flutter developer", "react native", "app developer"],
+    "coreSkills": [
+      { "name": "Mobile framework (Android / Flutter / React Native / iOS)", "aliases": ["android", "android studio", "jetpack compose", "flutter", "react native", "expo", "ios", "swiftui", "xcode"], "matchName": false },
+      { "name": "Mobile language (Kotlin / Java / Dart / Swift)", "aliases": ["kotlin", "java", "dart", "swift", "javascript", "typescript"], "matchName": false },
+      { "name": "REST API integration", "aliases": ["retrofit", "dio", "rest api", "axios", "okhttp", "api integration"] },
+      { "name": "App architecture & state management", "aliases": ["mvvm", "mvc", "bloc", "provider", "riverpod", "redux", "viewmodel", "clean architecture"] },
+      { "name": "Local storage", "aliases": ["sqlite", "room", "sharedpreferences", "hive", "async storage", "core data"] },
+      { "name": "Firebase", "aliases": ["firebase", "firestore", "fcm", "push notifications"] },
+      { "name": "Git", "aliases": ["github", "gitlab", "version control"] }
+    ],
+    "supportingSkills": [
+      { "name": "UI/UX principles", "aliases": ["material design", "figma", "responsive ui", "human interface guidelines"] },
+      { "name": "App store publishing", "aliases": ["play store", "app store", "google play", "testflight"] },
+      { "name": "Mobile testing", "aliases": ["espresso", "xctest", "flutter test", "detox", "appium"] },
+      { "name": "Mobile CI/CD", "aliases": ["fastlane", "codemagic", "github actions", "bitrise"] },
+      { "name": "Maps / device APIs", "aliases": ["google maps", "camera api", "gps", "location services", "bluetooth"] },
+      { "name": "Performance & offline support", "aliases": ["offline", "caching", "lazy loading", "app performance"] }
+    ]
+  },
+  {
+    "id": "data-science",
+    "label": "Data Science & Analytics",
+    "description": "Analyzes data, builds statistical and predictive models, and communicates insights.",
+    "roleKeywords": ["data scientist", "data science", "data analyst", "data analytics", "business analyst", "analytics"],
+    "coreSkills": [
+      { "name": "Python", "aliases": ["python3"] },
+      { "name": "Pandas", "aliases": ["dataframe"] },
+      { "name": "NumPy", "aliases": ["numpy"] },
+      { "name": "SQL", "aliases": ["mysql", "postgresql", "postgres", "sql server"] },
+      { "name": "Statistics", "aliases": ["hypothesis testing", "probability", "regression analysis", "statistical analysis", "a/b testing"] },
+      { "name": "Data visualization", "aliases": ["matplotlib", "seaborn", "plotly", "power bi", "tableau", "dashboard"] },
+      { "name": "Machine learning", "aliases": ["scikit-learn", "sklearn", "ml", "xgboost", "random forest", "classification", "clustering"] },
+      { "name": "EDA & data cleaning", "aliases": ["exploratory data analysis", "eda", "data cleaning", "data wrangling", "feature engineering", "preprocessing"] }
+    ],
+    "supportingSkills": [
+      { "name": "Jupyter / Colab", "aliases": ["jupyter", "colab", "notebook"] },
+      { "name": "Excel", "aliases": ["microsoft excel", "pivot table", "vlookup", "advanced excel"] },
+      { "name": "Deep learning", "aliases": ["tensorflow", "pytorch", "keras", "neural network"] },
+      { "name": "Big data tools", "aliases": ["spark", "pyspark", "hadoop", "hive"] },
+      { "name": "R", "aliases": ["r programming", "rstudio", "tidyverse", "ggplot"], "matchName": false },
+      { "name": "Data storytelling", "aliases": ["insights", "storytelling", "stakeholder", "kpi"] },
+      { "name": "Git", "aliases": ["github", "version control"] }
+    ]
+  },
+  {
+    "id": "ml-ai",
+    "label": "Machine Learning & AI",
+    "description": "Builds, trains, evaluates and deploys machine learning and AI systems.",
+    "roleKeywords": ["machine learning", "ml engineer", "ai engineer", "artificial intelligence", "deep learning", "nlp", "computer vision", "generative ai", "genai", "llm"],
+    "coreSkills": [
+      { "name": "Python", "aliases": ["python3"] },
+      { "name": "Classical ML algorithms", "aliases": ["machine learning", "scikit-learn", "sklearn", "xgboost", "random forest", "svm", "decision tree"] },
+      { "name": "Deep learning frameworks (PyTorch / TensorFlow)", "aliases": ["pytorch", "tensorflow", "keras", "deep learning", "neural network", "cnn", "rnn", "lstm"], "matchName": false },
+      { "name": "NumPy / Pandas", "aliases": ["numpy", "pandas"], "matchName": false },
+      { "name": "Math foundations", "aliases": ["linear algebra", "calculus", "probability", "statistics", "optimization"] },
+      { "name": "Model evaluation", "aliases": ["precision", "recall", "f1", "cross-validation", "roc", "auc", "confusion matrix", "hyperparameter"] },
+      { "name": "NLP or computer vision", "aliases": ["nlp", "natural language processing", "computer vision", "opencv", "transformers", "hugging face", "bert", "yolo"], "matchName": false },
+      { "name": "Git", "aliases": ["github", "version control"] }
+    ],
+    "supportingSkills": [
+      { "name": "LLMs & generative AI", "aliases": ["llm", "langchain", "rag", "openai api", "gemini", "prompt engineering", "generative ai", "fine-tuning", "fine tuning"] },
+      { "name": "MLOps", "aliases": ["mlflow", "dvc", "kubeflow", "mlops", "model deployment"] },
+      { "name": "Model serving", "aliases": ["fastapi", "flask", "docker", "streamlit", "gradio", "model serving"] },
+      { "name": "Vector databases", "aliases": ["pinecone", "faiss", "chroma", "pgvector", "vector database", "embeddings"] },
+      { "name": "Cloud ML", "aliases": ["sagemaker", "vertex ai", "azure ml", "google colab"] },
+      { "name": "Research / competitions", "aliases": ["kaggle", "research paper", "publication", "arxiv"] }
+    ]
+  },
+  {
+    "id": "data-engineering",
+    "label": "Data Engineering",
+    "description": "Builds reliable data pipelines, warehouses and data platforms.",
+    "roleKeywords": ["data engineer", "data engineering", "etl developer", "big data", "data pipeline", "database developer"],
+    "coreSkills": [
+      { "name": "SQL", "aliases": ["mysql", "postgresql", "postgres", "sql server", "t-sql", "pl/sql"] },
+      { "name": "Python", "aliases": ["python3", "scala"] },
+      { "name": "ETL / ELT pipelines", "aliases": ["etl", "elt", "data pipeline", "data pipelines", "pipeline"] },
+      { "name": "Data warehousing", "aliases": ["data warehouse", "snowflake", "bigquery", "redshift", "star schema", "olap"] },
+      { "name": "Apache Spark", "aliases": ["spark", "pyspark"] },
+      { "name": "Workflow orchestration", "aliases": ["airflow", "dagster", "prefect", "orchestration"] },
+      { "name": "Data modeling", "aliases": ["data modeling", "dimensional modeling", "schema design", "normalization"] },
+      { "name": "Git", "aliases": ["github", "version control"] }
+    ],
+    "supportingSkills": [
+      { "name": "Streaming", "aliases": ["kafka", "kinesis", "flink", "streaming", "pub/sub"] },
+      { "name": "Cloud data services (AWS / Azure / GCP)", "aliases": ["aws", "azure", "gcp", "glue", "data factory", "dataflow"], "matchName": false },
+      { "name": "dbt", "aliases": ["dbt"] },
+      { "name": "Hadoop ecosystem", "aliases": ["hadoop", "hive", "hdfs", "hbase"] },
+      { "name": "Data quality", "aliases": ["data quality", "great expectations", "data validation", "data governance"] },
+      { "name": "Docker", "aliases": ["containerization"] },
+      { "name": "CI/CD", "aliases": ["ci/cd", "github actions", "jenkins"] }
+    ]
+  },
+  {
+    "id": "devops-cloud",
+    "label": "DevOps & Cloud",
+    "description": "Automates build, deployment and infrastructure, and runs reliable cloud systems.",
+    "roleKeywords": ["devops", "cloud engineer", "cloud", "site reliability", "sre", "platform engineer", "system administrator", "infrastructure"],
+    "coreSkills": [
+      { "name": "Linux & shell scripting", "aliases": ["linux", "ubuntu", "bash", "shell scripting", "shell script", "unix"] },
+      { "name": "Git", "aliases": ["github", "gitlab", "version control"] },
+      { "name": "CI/CD pipelines", "aliases": ["ci/cd", "jenkins", "github actions", "gitlab ci", "circleci", "pipeline"] },
+      { "name": "Docker", "aliases": ["containerization", "dockerfile", "docker compose", "containers"] },
+      { "name": "Kubernetes", "aliases": ["k8s", "helm", "kubectl", "eks", "aks", "gke"] },
+      { "name": "Cloud platform (AWS / Azure / GCP)", "aliases": ["aws", "azure", "gcp", "google cloud", "ec2", "s3"], "matchName": false },
+      { "name": "Infrastructure as Code", "aliases": ["terraform", "ansible", "cloudformation", "pulumi", "infrastructure as code", "iac"] },
+      { "name": "Scripting (Python / Bash)", "aliases": ["python", "bash", "powershell"], "matchName": false }
+    ],
+    "supportingSkills": [
+      { "name": "Monitoring & logging", "aliases": ["prometheus", "grafana", "datadog", "elk", "cloudwatch", "splunk", "monitoring"] },
+      { "name": "Networking", "aliases": ["tcp/ip", "dns", "load balancer", "nginx", "vpc", "firewall"] },
+      { "name": "DevSecOps", "aliases": ["devsecops", "iam", "vault", "trivy", "sonarqube", "owasp"] },
+      { "name": "GitOps", "aliases": ["gitops", "argocd", "flux"] },
+      { "name": "SRE practices", "aliases": ["sre", "incident response", "slo", "sla", "on-call"] },
+      { "name": "Cloud cost optimization", "aliases": ["cost optimization", "finops", "auto scaling", "autoscaling"] }
+    ]
+  },
+  {
+    "id": "cybersecurity",
+    "label": "Cybersecurity",
+    "description": "Protects systems and applications through testing, monitoring and secure design.",
+    "roleKeywords": ["cyber security", "cybersecurity", "security analyst", "security engineer", "penetration tester", "ethical hacker", "soc analyst", "infosec", "information security"],
+    "coreSkills": [
+      { "name": "Networking fundamentals", "aliases": ["tcp/ip", "dns", "http", "https", "firewall", "vpn", "osi model", "subnetting", "networking"] },
+      { "name": "Linux", "aliases": ["kali", "ubuntu", "bash", "unix"] },
+      { "name": "OWASP Top 10 / web security", "aliases": ["owasp", "xss", "sql injection", "csrf", "web security", "web application security"] },
+      { "name": "Vulnerability assessment & pentesting", "aliases": ["vulnerability assessment", "vapt", "penetration testing", "pentest", "pentesting", "nessus", "openvas"] },
+      { "name": "Security tools", "aliases": ["wireshark", "nmap", "burp suite", "metasploit", "nikto", "john the ripper", "hydra"] },
+      { "name": "Cryptography", "aliases": ["cryptography", "encryption", "pki", "tls", "ssl", "hashing", "aes", "rsa"] },
+      { "name": "Scripting", "aliases": ["python", "bash", "powershell"], "matchName": false },
+      { "name": "Security frameworks & standards", "aliases": ["nist", "iso 27001", "mitre att&ck", "cis controls", "gdpr", "pci dss"] }
+    ],
+    "supportingSkills": [
+      { "name": "SIEM & monitoring", "aliases": ["siem", "splunk", "qradar", "elk", "wazuh", "soc"] },
+      { "name": "Incident response & forensics", "aliases": ["incident response", "forensics", "digital forensics", "autopsy"] },
+      { "name": "Cloud security", "aliases": ["cloud security", "iam", "aws security", "azure security"] },
+      { "name": "CTF / labs", "aliases": ["ctf", "hackthebox", "hack the box", "tryhackme", "try hack me"] },
+      { "name": "Security certifications", "aliases": ["ceh", "security+", "comptia security", "oscp", "cissp", "ccna"] },
+      { "name": "Identity & access management", "aliases": ["iam", "active directory", "mfa", "sso", "ldap"] }
+    ]
+  },
+  {
+    "id": "qa-automation",
+    "label": "QA & Test Automation",
+    "description": "Ensures software quality through manual and automated testing.",
+    "roleKeywords": ["qa", "quality assurance", "test engineer", "software tester", "sdet", "automation tester", "test automation"],
+    "coreSkills": [
+      { "name": "Testing fundamentals", "aliases": ["test cases", "test case", "test plan", "stlc", "sdlc", "regression testing", "functional testing", "manual testing", "test scenarios"] },
+      { "name": "Automation framework (Selenium / Cypress / Playwright)", "aliases": ["selenium", "cypress", "playwright", "testng", "pytest", "robot framework", "webdriver"], "matchName": false },
+      { "name": "Programming language (Java / Python / JavaScript)", "aliases": ["java", "python", "javascript", "typescript"], "matchName": false },
+      { "name": "API testing", "aliases": ["postman", "rest assured", "api testing", "soapui", "newman"] },
+      { "name": "SQL", "aliases": ["mysql", "postgresql", "sql server", "database testing"] },
+      { "name": "Bug tracking", "aliases": ["jira", "bugzilla", "defect tracking", "bug report", "defect"] },
+      { "name": "Git", "aliases": ["github", "gitlab", "version control"] },
+      { "name": "CI integration", "aliases": ["jenkins", "github actions", "ci/cd", "gitlab ci"] }
+    ],
+    "supportingSkills": [
+      { "name": "BDD", "aliases": ["cucumber", "bdd", "gherkin", "behave"] },
+      { "name": "Performance testing", "aliases": ["jmeter", "k6", "load testing", "locust", "performance testing", "gatling"] },
+      { "name": "Mobile testing", "aliases": ["appium", "mobile testing", "browserstack"] },
+      { "name": "Test management", "aliases": ["testrail", "zephyr", "qtest", "test management"] },
+      { "name": "Agile / Scrum", "aliases": ["agile", "scrum", "sprint", "kanban"] },
+      { "name": "Security testing basics", "aliases": ["security testing", "owasp", "zap", "burp suite"] }
+    ]
+  }
+]

@@ -7,3 +7,5 @@ export * as jobService from "./job.service";
 export * as applicationService from "./application.service";
 export * as assessmentService from "./assessment.service";
 export * as offerService from "./offer.service";
+export * as atsService from './ats.service';
+export * as atsJobService from "./atsJob.service";
