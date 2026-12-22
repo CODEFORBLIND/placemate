@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
+import { InlineDataBar } from "@/components/data-viz";
 import { StatusBadge, ScoreValue } from "@/components/status-badges";
 import { apiData, ApiError, openStudentResume } from "@/lib/client-api";
 
@@ -110,12 +111,12 @@ export default function PcStudentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Student Directory
+        <h1 className="text-[22px] font-semibold tracking-tight">
+          Student directory
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Monitor student readiness, ATS scores, assessment performance, and
-          placement status.
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          Monitor academic eligibility, ATS scores, assessment readiness, and
+          placement outcomes.
         </p>
       </div>
 
@@ -163,7 +164,7 @@ export default function PcStudentsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -180,8 +181,8 @@ export default function PcStudentsPage() {
               <TableRow>
                 <TableHead>Student</TableHead>
                 <TableHead>Course &amp; Roll</TableHead>
-                <TableHead>CGPA / BL</TableHead>
-                <TableHead>ATS Score</TableHead>
+                <TableHead className="text-right">CGPA / BL</TableHead>
+                <TableHead className="text-right">ATS Score</TableHead>
                 <TableHead>Assessment</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -194,21 +195,21 @@ export default function PcStudentsPage() {
                     <div className="font-medium text-foreground">
                       {s.full_name}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-[12px] text-muted-foreground">
                       {s.email ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm">{s.course_name}</div>
-                    <div className="font-mono text-xs text-muted-foreground">
+                    <div className="text-[13px]">{s.course_name}</div>
+                    <div className="font-mono text-[12px] text-muted-foreground">
                       {s.roll_no}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
                     {s.cgpa ?? "—"} / {s.active_backlogs}
                   </TableCell>
-                  <TableCell>
-                    <ScoreValue value={s.atsScore} />
+                  <TableCell className="text-right">
+                    <InlineDataBar value={s.atsScore} />
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={s.category} />
@@ -230,7 +231,6 @@ export default function PcStudentsPage() {
                         <Button
                           size="xs"
                           variant="ghost"
-                          className="text-blue-400"
                           onClick={() => openStudentResume(s.id)}
                         >
                           <FileText className="mr-1 h-3.5 w-3.5" />

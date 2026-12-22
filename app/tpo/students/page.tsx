@@ -14,7 +14,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/feedback";
-import { StatusBadge, ScoreValue } from "@/components/status-badges";
+import { InlineDataBar } from "@/components/data-viz";
+import { StatusBadge } from "@/components/status-badges";
 import { apiData, ApiError, openStudentResume } from "@/lib/client-api";
 
 type StudentRow = {
@@ -66,10 +67,10 @@ export default function TpoStudentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Student Readiness
+        <h1 className="text-[22px] font-semibold tracking-tight">
+          Student readiness
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
           Read-only cohort view of academic eligibility, ATS scores, assessment
           performance, and placement status.
         </p>
@@ -106,7 +107,7 @@ export default function TpoStudentsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -119,8 +120,8 @@ export default function TpoStudentsPage() {
               <TableRow>
                 <TableHead>Student</TableHead>
                 <TableHead>Course &amp; Roll</TableHead>
-                <TableHead>CGPA / BL</TableHead>
-                <TableHead>ATS Score</TableHead>
+                <TableHead className="text-right">CGPA / BL</TableHead>
+                <TableHead className="text-right">ATS Score</TableHead>
                 <TableHead>Assessment</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Resume</TableHead>
@@ -131,21 +132,21 @@ export default function TpoStudentsPage() {
                 <TableRow key={s.id}>
                   <TableCell>
                     <div className="font-medium">{s.full_name}</div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-[12px] text-muted-foreground">
                       {s.email ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm">{s.course_name}</div>
-                    <div className="font-mono text-xs text-muted-foreground">
+                    <div className="text-[13px]">{s.course_name}</div>
+                    <div className="font-mono text-[12px] text-muted-foreground">
                       {s.roll_no}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
                     {s.cgpa ?? "—"} / {s.active_backlogs}
                   </TableCell>
-                  <TableCell>
-                    <ScoreValue value={s.atsScore} />
+                  <TableCell className="text-right">
+                    <InlineDataBar value={s.atsScore} />
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={s.category} />
@@ -158,14 +159,13 @@ export default function TpoStudentsPage() {
                       <Button
                         size="xs"
                         variant="ghost"
-                        className="text-primary"
                         onClick={() => openStudentResume(s.id)}
                       >
                         <FileText className="mr-1 h-3.5 w-3.5" />
                         PDF
                       </Button>
                     ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
+                      <span className="text-[12px] text-muted-foreground">—</span>
                     )}
                   </TableCell>
                 </TableRow>

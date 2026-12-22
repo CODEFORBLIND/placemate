@@ -101,12 +101,12 @@ export default function TpoOffersPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Offers &amp; Placement Outcomes
+          <h1 className="text-[22px] font-semibold tracking-tight">
+            Offers &amp; outcomes
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Read-only record of all student offers across drives, ready for
-            departmental reporting.
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            Read-only record of all student offers across drives, exportable as
+            CSV.
           </p>
         </div>
 
@@ -128,7 +128,7 @@ export default function TpoOffersPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (

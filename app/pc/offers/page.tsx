@@ -60,10 +60,9 @@ export default function PcOffersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Offers</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          All campus offers issued through the Placement Cell and their student
-          acceptance status.
+        <h1 className="text-[22px] font-semibold tracking-tight">Offers</h1>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          All campus offers issued and their student acceptance status.
         </p>
       </div>
 
@@ -74,7 +73,7 @@ export default function PcOffersPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -96,9 +95,9 @@ export default function PcOffersPage() {
               <TableRow>
                 <TableHead>Student</TableHead>
                 <TableHead>Company &amp; Role</TableHead>
-                <TableHead>Monthly Pay</TableHead>
-                <TableHead>Joining</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Monthly Pay</TableHead>
+                <TableHead className="text-right">Joining</TableHead>
+                <TableHead className="text-right">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -108,38 +107,31 @@ export default function PcOffersPage() {
                     <div className="font-medium text-foreground">
                       {offer.student?.full_name ?? "—"}
                     </div>
-                    <div className="font-mono text-xs text-muted-foreground">
+                    <div className="font-mono text-[12px] text-muted-foreground">
                       {offer.student?.roll_no ?? "—"} ·{" "}
                       {offer.student?.course_name}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-foreground">
+                      <span className="text-[13px] text-foreground">
                         {offer.role_offered}
                       </span>
-                      {offer.is_ppo && (
-                        <Badge
-                          variant="outline"
-                          className="border-blue-500/30 bg-blue-500/10 text-blue-300 text-[10px] h-4 px-1.5"
-                        >
-                          PPO
-                        </Badge>
-                      )}
+                      {offer.is_ppo && <Badge variant="secondary">PPO</Badge>}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-[12px] text-muted-foreground">
                       {offer.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
                     {offer.stipend
                       ? `₹ ${offer.stipend.toLocaleString("en-IN")}`
                       : "—"}
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
+                  <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
                     {formatDate(offer.joining_date)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-right">
                     <StatusBadge status={offer.status} />
                   </TableCell>
                 </TableRow>

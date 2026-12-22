@@ -31,7 +31,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
-import { StatusBadge, ScoreValue, formatDate } from "@/components/status-badges";
+import { InlineDataBar } from "@/components/data-viz";
+import { StatusBadge, formatDate } from "@/components/status-badges";
 import {
   apiData,
   apiRequest,
@@ -177,10 +178,10 @@ export default function PcApplicationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Applications</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Review applicants across drives, move them through interview stages,
-          and issue offers.
+        <h1 className="text-[22px] font-semibold tracking-tight">Applications</h1>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          Advance candidates through interview stages and issue placement
+          offers.
         </p>
       </div>
 
@@ -221,7 +222,7 @@ export default function PcApplicationsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -238,10 +239,10 @@ export default function PcApplicationsPage() {
               <TableRow>
                 <TableHead>Applicant</TableHead>
                 <TableHead>Drive</TableHead>
-                <TableHead>ATS</TableHead>
-                <TableHead>Applied</TableHead>
+                <TableHead className="text-right">ATS</TableHead>
+                <TableHead className="text-right">Applied</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Pipeline Actions</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -251,23 +252,23 @@ export default function PcApplicationsPage() {
                     <div className="font-medium text-foreground">
                       {app.student?.full_name ?? "—"}
                     </div>
-                    <div className="font-mono text-xs text-muted-foreground">
-                      {app.student?.roll_no ?? "—"} • {app.student?.course_name}{" "}
-                      {app.student?.cgpa ? `• ${app.student.cgpa} CGPA` : ""}
+                    <div className="font-mono text-[12px] text-muted-foreground">
+                      {app.student?.roll_no ?? "—"} · {app.student?.course_name}{" "}
+                      {app.student?.cgpa ? `· ${app.student.cgpa} CGPA` : ""}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm text-foreground">
+                    <div className="text-[13px] text-foreground">
                       {app.job?.title ?? "—"}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-[12px] text-muted-foreground">
                       {app.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <ScoreValue value={app.atsScore} />
+                  <TableCell className="text-right">
+                    <InlineDataBar value={app.atsScore} />
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
+                  <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
                     {formatDate(app.applied_on)}
                   </TableCell>
                   <TableCell>

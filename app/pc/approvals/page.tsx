@@ -159,12 +159,12 @@ export default function PcApprovalsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Student Approval Queue
+        <h1 className="text-[22px] font-semibold tracking-tight">
+          Approval queue
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
           Verify academic details and PDF resumes before granting students
-          access to placement drives.
+          access to drives.
         </p>
       </div>
 
@@ -192,7 +192,7 @@ export default function PcApprovalsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -246,7 +246,6 @@ export default function PcApprovalsPage() {
                       <Button
                         variant="ghost"
                         size="xs"
-                        className="text-blue-400"
                         onClick={() => handleViewResume(s.id)}
                       >
                         <FileText className="mr-1 h-3.5 w-3.5" />

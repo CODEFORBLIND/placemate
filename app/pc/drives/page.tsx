@@ -34,7 +34,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
-import { StatusBadge, ScoreValue, formatDate } from "@/components/status-badges";
+import { InlineDataBar } from "@/components/data-viz";
+import { StatusBadge, ScoreValue, formatDate, formatJobMode } from "@/components/status-badges";
 import { apiData, apiRequest, ApiError } from "@/lib/client-api";
 
 type Company = {
@@ -345,12 +346,12 @@ export default function PcDrivesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-[22px] font-semibold tracking-tight">
             Drives &amp; Companies
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Create or edit placement drives, manage partner companies, and
-            inspect AI candidate rankings.
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            Publish placement drives, manage partner companies, and inspect
+            vector-ranked candidates.
           </p>
         </div>
 
@@ -395,7 +396,7 @@ export default function PcDrivesPage() {
         </TabsList>
 
         <TabsContent value="drives">
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
             {loading ? (
               <div className="p-5 space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -412,9 +413,10 @@ export default function PcDrivesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Role &amp; Company</TableHead>
-                    <TableHead>Type &amp; CTC</TableHead>
-                    <TableHead>Criteria</TableHead>
-                    <TableHead>Deadline</TableHead>
+                    <TableHead>Mode</TableHead>
+                    <TableHead className="text-right">CTC / Stipend</TableHead>
+                    <TableHead className="text-right">Criteria</TableHead>
+                    <TableHead className="text-right">Deadline</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -426,41 +428,32 @@ export default function PcDrivesPage() {
                         <div className="font-medium text-foreground">
                           {job.title}
                         </div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-[12px] text-muted-foreground">
                           {job.company?.name ?? "—"} · {job.location || "TBD"}
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <StatusBadge status={job.employment_type} />
-                          <span className="font-mono text-xs text-foreground">
-                            {job.ctc ? `₹ ${job.ctc}` : ""}
-                          </span>
-                        </div>
+                      <TableCell className="text-[12px] text-muted-foreground">
+                        {formatJobMode(job.employment_type, job.job_type)}
                       </TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">
+                      <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                        {job.ctc ? `₹ ${job.ctc}` : "—"}
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-[12px] tabular-nums text-muted-foreground">
                         {job.min_cgpa !== null
-                          ? `≥${job.min_cgpa} CGPA`
-                          : "Any CGPA"}{" "}
-                        ·{" "}
+                          ? `≥${job.min_cgpa}`
+                          : "Any"}{" "}
+                        /{" "}
                         {job.max_backlogs !== null
                           ? `≤${job.max_backlogs} BL`
-                          : "Any BL"}
+                          : "Any"}
                       </TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">
+                      <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
                         {formatDate(job.application_deadline)}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={
-                            job.is_active
-                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                              : "border-border bg-secondary text-muted-foreground"
-                          }
-                        >
-                          {job.is_active ? "Active" : "Closed"}
-                        </Badge>
+                        <StatusBadge
+                          status={job.is_active ? "Active" : "Draft"}
+                        />
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="inline-flex items-center gap-1.5">
@@ -469,8 +462,7 @@ export default function PcDrivesPage() {
                             variant="outline"
                             onClick={() => handleInspectMatches(job)}
                           >
-                            <Sparkles className="mr-1 h-3 w-3 text-blue-400" />
-                            AI Matches
+                            Matches
                           </Button>
                           <Button
                             size="xs"
@@ -498,7 +490,7 @@ export default function PcDrivesPage() {
         </TabsContent>
 
         <TabsContent value="companies">
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
             {loading ? (
               <div className="p-5 space-y-3">
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -894,7 +886,7 @@ export default function PcDrivesPage() {
                           <ScoreValue value={c.atsScore} />
                         </TableCell>
                         <TableCell className="text-right">
-                          <ScoreValue value={c.matchScore} />
+                          <InlineDataBar value={c.matchScore} />
                         </TableCell>
                       </TableRow>
                     ))}
