@@ -158,7 +158,7 @@ function LoginFormContent() {
             }}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-2 mb-5">
+            <TabsList className="mb-5">
               <TabsTrigger value="login">Sign in</TabsTrigger>
               <TabsTrigger value="signup">Student sign up</TabsTrigger>
             </TabsList>

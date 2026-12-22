@@ -94,9 +94,9 @@ export default function StudentOffersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">My Offers</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Review placement offers issued by companies and submit your decision.
+        <h1 className="text-[22px] font-semibold tracking-tight">Offers</h1>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          Review official offers and submit your acceptance decision.
         </p>
       </div>
 

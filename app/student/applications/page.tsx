@@ -92,16 +92,16 @@ export default function StudentApplicationsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            My Applications
+          <h1 className="text-[22px] font-semibold tracking-tight">
+            Applications
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Track status updates from the Placement Cell across every drive.
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            Status updates across every drive you applied to.
           </p>
         </div>
         <Link href="/student">
           <Button variant="outline" size="sm">
-            Browse more drives
+            Browse drives
           </Button>
         </Link>
       </div>
@@ -131,7 +131,7 @@ export default function StudentApplicationsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (

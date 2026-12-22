@@ -4,23 +4,24 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  ArrowRight,
-  Award,
-  Briefcase,
-  Calendar,
   CheckCircle2,
   Loader2,
-  MapPin,
   RefreshCw,
   Search,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +31,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
-import { StatusBadge, ScoreValue, formatDate } from "@/components/status-badges";
+import { InlineDataBar } from "@/components/data-viz";
+import {
+  StatusBadge,
+  formatDate,
+  formatJobMode,
+} from "@/components/status-badges";
 import { apiData, apiRequest, ApiError } from "@/lib/client-api";
 
 type StudentJob = {
@@ -113,7 +119,6 @@ export default function StudentJobsPage() {
     fetchJobs();
   }, [fetchJobs]);
 
-  // Client-side search across role title, company name, industry, location, and description
   const visibleJobs = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return jobs;
@@ -175,12 +180,12 @@ export default function StudentJobsPage() {
     try {
       await apiRequest("/api/agents/matcher", { method: "POST", body: "{}" });
       await fetchJobs();
-      setNotice("AI match scores refreshed from your profile and resume.");
+      setNotice("Vector match scores updated from your profile and resume.");
     } catch (err) {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Could not refresh AI match scores.",
+          : "Could not refresh vector match scores.",
       );
     } finally {
       setSyncingEmbeddings(false);
@@ -199,7 +204,7 @@ export default function StudentJobsPage() {
       setExplainError(
         err instanceof ApiError
           ? err.message
-          : "Could not generate AI match analysis.",
+          : "Could not generate match explanation.",
       );
     } finally {
       setLoadingExplain(false);
@@ -208,89 +213,75 @@ export default function StudentJobsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Header Row */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Placement Drives
+          <h1 className="text-[22px] font-semibold tracking-tight">
+            Placement drives
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Active campus roles ranked by pgvector resume similarity and
-            eligibility.
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            {loading
+              ? "Loading active campus drives..."
+              : `${eligibleCount} eligible of ${jobs.length} active drive${jobs.length === 1 ? "" : "s"}${pendingOffersCount > 0 ? ` · ${pendingOffersCount} pending offer awaiting response` : ""}`}
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleSyncMatches}
-          disabled={syncingEmbeddings}
-        >
-          <RefreshCw
-            className={`mr-1.5 h-3.5 w-3.5 ${syncingEmbeddings ? "animate-spin" : ""}`}
-          />
-          Refresh AI matches
-        </Button>
+        <div className="flex items-center gap-2">
+          {pendingOffersCount > 0 && (
+            <Link href="/student/offers">
+              <Button size="sm">Review pending offer</Button>
+            </Link>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSyncMatches}
+            disabled={syncingEmbeddings}
+          >
+            <RefreshCw
+              className={`mr-1.5 h-3.5 w-3.5 ${syncingEmbeddings ? "animate-spin" : ""}`}
+            />
+            Sync vector matches
+          </Button>
+        </div>
       </div>
 
-      {/* Pending Offer Banner */}
-      {pendingOffersCount > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm">
-          <div className="flex items-center gap-2.5 text-emerald-200">
-            <Award className="h-4 w-4 text-emerald-400 shrink-0" />
-            <span>
-              You have{" "}
-              <strong className="font-semibold text-white">
-                {pendingOffersCount} pending placement offer
-                {pendingOffersCount > 1 ? "s" : ""}
-              </strong>{" "}
-              waiting for your decision.
-            </span>
-          </div>
-          <Link href="/student/offers">
-            <Button size="xs" variant="secondary">
-              Review offers
-              <ArrowRight className="ml-1 h-3 w-3" />
-            </Button>
-          </Link>
-        </div>
-      )}
-
-      {/* Unified Hairline Metric Strip */}
-      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      {/* Hairline KPI Strip */}
+      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-4">
-          <div className="text-xs text-muted-foreground">Active drives</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+          <div className="text-[12px] text-muted-foreground">Active drives</div>
+          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
             {loading ? "—" : jobs.length}
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs text-muted-foreground">Eligible for you</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-emerald-400">
+          <div className="text-[12px] text-muted-foreground">Eligible</div>
+          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
             {loading ? "—" : eligibleCount}
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs text-muted-foreground">Applied</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-blue-400">
+          <div className="text-[12px] text-muted-foreground">Applied</div>
+          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
             {loading ? "—" : appliedCount}
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs text-muted-foreground">Pending offers</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+          <div className="text-[12px] text-muted-foreground">Pending offers</div>
+          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
             {loading ? "—" : pendingOffersCount}
           </div>
         </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Filter Toolbar */}
+      <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search role, company, location, or skill..."
+            placeholder="Filter by role, company, location, or skill..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-card"
+            className="h-8 pl-8.5"
           />
         </div>
 
@@ -299,7 +290,7 @@ export default function StudentJobsPage() {
             aria-label="Employment type"
             value={employmentType}
             onChange={(e) => setEmploymentType(e.target.value)}
-            className="bg-card"
+            className="h-8"
           >
             <option value="">All types</option>
             <option value="FULL_TIME">Full-time</option>
@@ -312,30 +303,30 @@ export default function StudentJobsPage() {
             aria-label="Sort drives"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "match" | "recent")}
-            className="bg-card"
+            className="h-8"
           >
-            <option value="match">Sort: AI match</option>
+            <option value="match">Sort: Vector match</option>
             <option value="recent">Sort: Newest</option>
           </NativeSelect>
         </div>
 
-        <div className="flex items-center gap-2 rounded-md border border-border bg-card px-3 h-9">
+        <div className="flex h-8 items-center gap-2 rounded-md border border-input bg-[#0d0d0f] px-3">
           <Switch
             id="eligible-only"
             checked={eligibleOnly}
             onCheckedChange={setEligibleOnly}
           />
-          <Label htmlFor="eligible-only" className="text-xs cursor-pointer">
+          <Label htmlFor="eligible-only" className="text-[12px] cursor-pointer">
             Eligible only
           </Label>
         </div>
       </div>
 
       {!loading && jobs.length > 0 && !hasAnyMatchScore && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-4 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2.5 text-[12px] text-muted-foreground">
           <span>
-            Vector match scores are not computed yet for your profile or active
-            drives.
+            Vector similarity scores are not computed yet for your profile or
+            these drives.
           </span>
           <Button
             size="xs"
@@ -343,149 +334,138 @@ export default function StudentJobsPage() {
             disabled={syncingEmbeddings}
             onClick={handleSyncMatches}
           >
-            Compute match scores
+            Compute now
           </Button>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-rose-300">
-          <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
+        <div className="flex items-center gap-2 rounded-md border border-[#442029] bg-[#241216] px-3.5 py-2.5 text-[13px] text-[#f2788e]">
+          <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-300">
+        <div className="flex items-center gap-2 rounded-md border border-[#193c28] bg-[#102419] px-3.5 py-2.5 text-[13px] text-[#45c47c]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
 
-      {/* Structured Drive Feed */}
-      {loading ? (
-        <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="p-5 space-y-2.5">
-              <Skeleton className="h-5 w-64" />
-              <Skeleton className="h-4 w-96" />
-            </div>
-          ))}
-        </div>
-      ) : visibleJobs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card py-14 text-center px-4">
-          <Briefcase className="h-8 w-8 text-muted-foreground mb-3" />
-          <p className="text-sm font-medium">No matching placement drives</p>
-          <p className="mt-1 text-xs text-muted-foreground max-w-sm">
-            Clear your search or turn off the eligible-only filter to view all
-            open drives.
-          </p>
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border">
-          {visibleJobs.map((job) => (
-            <div
-              key={job.id}
-              className="flex flex-col gap-4 p-5 transition-colors hover:bg-muted/25 md:flex-row md:items-center md:justify-between"
-            >
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedJob(job);
-                      setAiExplanation(null);
-                      setExplainError(null);
-                    }}
-                    className="text-left text-base font-semibold tracking-tight text-foreground hover:text-blue-400 transition-colors"
-                  >
-                    {job.title}
-                  </button>
-                  <StatusBadge status={job.employment_type} />
-                  <StatusBadge status={job.job_type} />
-                  {job.hasApplied && job.applicationStatus && (
-                    <StatusBadge status={job.applicationStatus} />
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground/85">
-                    {job.company?.name ?? "Campus Partner"}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3" />
-                    {job.location || "TBD"}
-                  </span>
-                  {job.ctc && (
-                    <span className="font-mono font-medium text-foreground">
-                      ₹ {job.ctc}
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar className="h-3 w-3" />
-                    Due {formatDate(job.application_deadline)}
-                  </span>
-                </div>
-
-                <p className="line-clamp-1 text-sm text-muted-foreground max-w-2xl">
-                  {job.description}
-                </p>
-
-                {!job.eligible && job.ineligibilityReasons.length > 0 && (
-                  <p className="text-xs text-rose-400">
-                    Ineligible: {job.ineligibilityReasons[0]}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0 md:flex-col md:items-end">
-                {job.matchScore !== null && (
-                  <Badge
-                    variant="outline"
-                    className="border-blue-500/30 bg-blue-500/10 text-blue-300 font-mono tabular-nums"
-                  >
-                    <Sparkles className="mr-1 h-3 w-3" />
-                    {job.matchScore}% match
-                  </Badge>
-                )}
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setSelectedJob(job);
-                      setAiExplanation(null);
-                      setExplainError(null);
-                    }}
-                  >
-                    Details &amp; AI fit
-                  </Button>
-
-                  {job.hasApplied ? (
-                    <Button size="sm" variant="secondary" disabled>
-                      Applied
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      disabled={!job.eligible || applyingId === job.id}
-                      onClick={() => handleApply(job.id)}
+      {/* Enterprise Drives Table */}
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
+        {loading ? (
+          <div className="p-4 space-y-2.5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-11 w-full" />
+            ))}
+          </div>
+        ) : visibleJobs.length === 0 ? (
+          <div className="py-12 text-center text-[13px] text-muted-foreground px-4">
+            No drives match your current filters. Clear search or disable
+            &ldquo;Eligible only&rdquo; to inspect all active roles.
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Role &amp; Company</TableHead>
+                <TableHead>Location &amp; Mode</TableHead>
+                <TableHead className="text-right">CTC / Stipend</TableHead>
+                <TableHead className="text-right">Deadline</TableHead>
+                <TableHead className="text-right">Vector match</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibleJobs.map((job) => (
+                <TableRow key={job.id}>
+                  <TableCell>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedJob(job);
+                        setAiExplanation(null);
+                        setExplainError(null);
+                      }}
+                      className="text-left font-medium text-foreground hover:underline"
                     >
-                      {applyingId === job.id && (
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      {job.title}
+                    </button>
+                    <div className="text-[12px] text-muted-foreground">
+                      {job.company?.name ?? "Campus Partner"}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-[13px] text-foreground">
+                      {job.location || "TBD"}
+                    </div>
+                    <div className="text-[12px] text-muted-foreground">
+                      {formatJobMode(job.employment_type, job.job_type)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                    {job.ctc ? `₹ ${job.ctc}` : "—"}
+                  </TableCell>
+                  <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                    {formatDate(job.application_deadline)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <InlineDataBar value={job.matchScore} />
+                  </TableCell>
+                  <TableCell>
+                    {job.hasApplied && job.applicationStatus ? (
+                      <StatusBadge status={job.applicationStatus} />
+                    ) : job.eligible ? (
+                      <span className="text-[12px] text-[#45c47c]">
+                        Eligible
+                      </span>
+                    ) : (
+                      <span
+                        className="text-[12px] text-[#e86b82]"
+                        title={job.ineligibilityReasons.join(" · ")}
+                      >
+                        Ineligible
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="inline-flex items-center gap-1.5">
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedJob(job);
+                          setAiExplanation(null);
+                          setExplainError(null);
+                        }}
+                      >
+                        Details
+                      </Button>
+                      {!job.hasApplied && (
+                        <Button
+                          size="xs"
+                          disabled={!job.eligible || applyingId === job.id}
+                          onClick={() => handleApply(job.id)}
+                        >
+                          {applyingId === job.id && (
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          )}
+                          Apply
+                        </Button>
                       )}
-                      {job.eligible ? "Apply" : "Not eligible"}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
 
-      {/* Job Detail & AI Fit Dialog */}
+      {/* Role Details & AI Fit Dialog */}
       <Dialog
         open={Boolean(selectedJob)}
         onOpenChange={(open) => {
@@ -498,76 +478,63 @@ export default function StudentJobsPage() {
               <DialogTitle>{selectedJob.title}</DialogTitle>
               <DialogDescription>
                 {selectedJob.company?.name ?? "Campus Partner"} ·{" "}
-                {selectedJob.location || "Location TBD"}
+                {formatJobMode(
+                  selectedJob.employment_type,
+                  selectedJob.job_type,
+                )}{" "}
+                · {selectedJob.location || "Location TBD"}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="mt-4 space-y-5 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge status={selectedJob.employment_type} />
-                <StatusBadge status={selectedJob.job_type} />
-                {selectedJob.ctc && (
-                  <Badge variant="secondary" className="font-mono">
-                    ₹ {selectedJob.ctc}
-                  </Badge>
-                )}
-                {selectedJob.matchScore !== null && (
-                  <Badge
-                    variant="outline"
-                    className="border-blue-500/30 bg-blue-500/10 text-blue-300 font-mono"
-                  >
-                    <Sparkles className="mr-1 h-3 w-3" />
-                    <ScoreValue
-                      value={selectedJob.matchScore}
-                      className="text-blue-300"
-                    />{" "}
-                    vector match
-                  </Badge>
-                )}
+            <div className="mt-4 space-y-5 text-[13px]">
+              <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-md border border-border bg-[#0d0d0f] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="p-3">
+                  <div className="text-[11px] text-muted-foreground">CTC</div>
+                  <div className="mt-0.5 font-mono text-[13px] font-medium">
+                    {selectedJob.ctc ? `₹ ${selectedJob.ctc}` : "—"}
+                  </div>
+                </div>
+                <div className="p-3">
+                  <div className="text-[11px] text-muted-foreground">
+                    Min CGPA
+                  </div>
+                  <div className="mt-0.5 tabular-nums font-medium">
+                    {selectedJob.min_cgpa ?? "None"}
+                  </div>
+                </div>
+                <div className="p-3">
+                  <div className="text-[11px] text-muted-foreground">
+                    Max backlogs
+                  </div>
+                  <div className="mt-0.5 tabular-nums font-medium">
+                    {selectedJob.max_backlogs ?? "None"}
+                  </div>
+                </div>
+                <div className="p-3">
+                  <div className="text-[11px] text-muted-foreground">
+                    Vector match
+                  </div>
+                  <div className="mt-0.5 tabular-nums font-medium">
+                    {selectedJob.matchScore !== null
+                      ? `${selectedJob.matchScore}%`
+                      : "—"}
+                  </div>
+                </div>
               </div>
 
               <div>
-                <h3 className="text-xs font-medium text-muted-foreground mb-1.5">
+                <h3 className="text-[12px] font-medium text-muted-foreground mb-1.5">
                   Role description
                 </h3>
-                <p className="leading-relaxed text-foreground whitespace-pre-line">
+                <p className="leading-[1.6] text-foreground whitespace-pre-line">
                   {selectedJob.description}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-background/60 p-3.5 text-xs">
-                <div>
-                  <span className="text-muted-foreground">Min CGPA: </span>
-                  <span className="font-mono text-foreground">
-                    {selectedJob.min_cgpa ?? "No minimum"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Max backlogs: </span>
-                  <span className="font-mono text-foreground">
-                    {selectedJob.max_backlogs ?? "No limit"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Courses: </span>
-                  <span className="text-foreground">
-                    {selectedJob.preferred_courses?.join(", ") || "All"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Deadline: </span>
-                  <span className="font-mono text-foreground">
-                    {formatDate(selectedJob.application_deadline)}
-                  </span>
-                </div>
-              </div>
-
-              {/* AI Match Explanation */}
-              <div className="rounded-lg border border-blue-500/25 bg-blue-500/5 p-4 space-y-2.5">
+              <div className="rounded-md border border-border bg-[#0d0d0f] p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-blue-300">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    AI Match Advisor
+                  <span className="text-[12px] font-medium text-foreground">
+                    Match assessment
                   </span>
                   {!aiExplanation && (
                     <Button
@@ -579,31 +546,32 @@ export default function StudentJobsPage() {
                       {loadingExplain && (
                         <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
                       )}
-                      Explain my fit
+                      Analyze my fit
                     </Button>
                   )}
                 </div>
 
                 {explainError && (
-                  <p className="text-xs text-rose-400">{explainError}</p>
+                  <p className="text-[12px] text-[#e86b82]">{explainError}</p>
                 )}
 
                 {aiExplanation ? (
-                  <p className="text-sm leading-relaxed text-foreground">
+                  <p className="text-[13px] leading-[1.6] text-[#d4d4dc]">
                     {aiExplanation}
                   </p>
                 ) : (
-                  <p className="text-xs text-muted-foreground">
-                    Compare your parsed resume against this role to see matching
-                    strengths and preparation gaps.
+                  <p className="text-[12px] text-muted-foreground">
+                    Compare your parsed resume against this role description to
+                    highlight matching strengths and skills to revise before
+                    interviews.
                   </p>
                 )}
               </div>
 
               {!selectedJob.eligible &&
                 selectedJob.ineligibilityReasons.length > 0 && (
-                  <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200 space-y-1">
-                    <div className="font-medium">Why you are not eligible:</div>
+                  <div className="rounded-md border border-[#442029] bg-[#241216] p-3 text-[12px] text-[#f2788e] space-y-1">
+                    <div className="font-medium">Ineligible for this drive:</div>
                     <ul className="list-disc pl-4 space-y-0.5">
                       {selectedJob.ineligibilityReasons.map((r, i) => (
                         <li key={i}>{r}</li>
@@ -619,7 +587,7 @@ export default function StudentJobsPage() {
               </Button>
               {selectedJob.hasApplied ? (
                 <Button variant="secondary" disabled>
-                  Already applied
+                  Applied
                 </Button>
               ) : (
                 <Button
@@ -629,9 +597,9 @@ export default function StudentJobsPage() {
                   onClick={() => handleApply(selectedJob.id)}
                 >
                   {applyingId === selectedJob.id && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                   )}
-                  Apply for this role
+                  Apply for role
                 </Button>
               )}
             </DialogFooter>

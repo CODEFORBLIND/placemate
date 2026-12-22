@@ -2,33 +2,45 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { BrandMark } from "@/components/brand-mark";
+import { InlineDataBar } from "@/components/data-viz";
+import { StatusBadge } from "@/components/status-badges";
 import { useAuth, homeRouteForSession } from "@/components/auth-provider";
 
-const SAMPLE_DRIVES = [
+const PREVIEW_DRIVES = [
   {
     role: "Frontend Software Engineer",
     company: "Vercel Labs",
+    mode: "Full-time · Remote",
     ctc: "14.0 LPA",
     match: 91,
-    status: "Eligible",
+    status: "APPROVED",
   },
   {
     role: "Machine Learning Engineer",
     company: "Nimbus AI",
+    mode: "Full-time · Hybrid",
     ctc: "18.5 LPA",
     match: 84,
-    status: "Eligible",
+    status: "SHORTLISTED",
   },
   {
     role: "Backend Developer (Node.js)",
     company: "Corewave Systems",
+    mode: "Full-time · On-site",
     ctc: "12.0 LPA",
     match: 78,
-    status: "Eligible",
+    status: "APPLIED",
+  },
+  {
+    role: "Data Science & Analytics Intern",
+    company: "Quantel Analytics",
+    mode: "Internship · Hybrid",
+    ctc: "35k / mo",
+    match: 73,
+    status: "APPLIED",
   },
 ];
 
@@ -39,15 +51,15 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <header className="border-b border-border">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <BrandMark className="h-7 w-7" />
-            <span className="text-sm font-semibold tracking-tight">
+            <BrandMark />
+            <span className="text-[14px] font-semibold tracking-tight">
               PlaceMate
             </span>
           </Link>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {!loading && session ? (
               <Link href={portalHref}>
                 <Button size="sm">
@@ -63,7 +75,7 @@ export default function HomePage() {
                   </Button>
                 </Link>
                 <Link href="/login?tab=signup">
-                  <Button size="sm">Create student account</Button>
+                  <Button size="sm">Register</Button>
                 </Link>
               </>
             )}
@@ -71,39 +83,38 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-14 lg:py-20">
-        {/* Asymmetric Hero: Editorial Left + Live Console Preview Right */}
-        <section className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-[42px] sm:leading-[1.12]">
-              Campus placement operations built for computer science cohorts.
+      <main className="mx-auto w-full max-w-[1160px] flex-1 px-6 py-16 lg:py-24">
+        <section className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <h1 className="text-[32px] font-semibold tracking-[-0.025em] leading-[1.15] text-foreground sm:text-[38px]">
+              Campus placements for Pune University Computer Science.
             </h1>
-            <p className="text-base leading-relaxed text-muted-foreground max-w-lg">
-              PlaceMate connects Savitribai Phule Pune University MCA and MSc
-              students, Placement Cell members, and the Training &amp; Placement
-              Officer in dedicated role workspaces—with automated resume
-              evaluation, pgvector job matching, and AI technical screening.
+            <p className="text-[15px] leading-[1.6] text-muted-foreground">
+              Operational software for MCA and MSc placement cycles. Students
+              verify profiles and match with drives; Placement Cell members run
+              shortlists and offers; the TPO monitors outcomes in a read-only
+              console.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
               {!loading && session ? (
                 <Link href={portalHref}>
-                  <Button size="lg">
-                    Continue to your portal
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                  <Button size="default">
+                    Continue to workspace
+                    <ArrowRight className="ml-1.5 h-4 w-4" />
                   </Button>
                 </Link>
               ) : (
                 <>
-                  <Link href="/login?tab=signup">
-                    <Button size="lg">
-                      Register as a student
-                      <ArrowRight className="ml-2 h-4 w-4" />
+                  <Link href="/login">
+                    <Button size="default">
+                      Sign in to portal
+                      <ArrowRight className="ml-1.5 h-4 w-4" />
                     </Button>
                   </Link>
-                  <Link href="/login">
-                    <Button variant="outline" size="lg">
-                      Sign in
+                  <Link href="/login?tab=signup">
+                    <Button variant="outline" size="default">
+                      Student registration
                     </Button>
                   </Link>
                 </>
@@ -111,179 +122,105 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Product Preview Artifact */}
-          <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-3 text-xs">
+          {/* Real App Table Fragment (data-ui) */}
+          <div className="lg:col-span-7" data-ui="true">
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3 text-[12px]">
                 <span className="font-medium text-foreground">
-                  Active Drives — Vector Match Ranking
+                  Active drives · 2026 Placement Cycle
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-blue-400">
-                  <Sparkles className="h-3 w-3" />
-                  pgvector 1536d
+                <span className="text-muted-foreground tabular-nums">
+                  Ranked by pgvector similarity
                 </span>
               </div>
 
-              <div className="divide-y divide-border">
-                {SAMPLE_DRIVES.map((item) => (
-                  <div
-                    key={item.role}
-                    className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <div className="truncate font-medium text-foreground">
-                        {item.role}
-                      </div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">
-                        {item.company} ·{" "}
-                        <span className="font-mono text-foreground/80">
-                          ₹ {item.ctc}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {item.status}
-                      </span>
-                      <Badge
-                        variant="outline"
-                        className="border-blue-500/30 bg-blue-500/10 text-blue-300 font-mono tabular-nums"
-                      >
-                        {item.match}% fit
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-muted/20 text-xs">
-                <div className="px-4 py-3">
-                  <div className="text-muted-foreground">ATS Score</div>
-                  <div className="mt-0.5 font-mono text-base font-semibold text-foreground tabular-nums">
-                    86/100
-                  </div>
-                </div>
-                <div className="px-4 py-3">
-                  <div className="text-muted-foreground">Role Fit</div>
-                  <div className="mt-0.5 font-mono text-base font-semibold text-blue-400 tabular-nums">
-                    89%
-                  </div>
-                </div>
-                <div className="px-4 py-3">
-                  <div className="text-muted-foreground">Tutor Avg</div>
-                  <div className="mt-0.5 font-mono text-base font-semibold text-emerald-400 tabular-nums">
-                    4.5/5
-                  </div>
-                </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[13px]">
+                  <thead>
+                    <tr className="border-b border-border text-[12px] text-muted-foreground">
+                      <th className="h-9 px-4 text-left font-normal">Role</th>
+                      <th className="h-9 px-4 text-right font-normal">CTC</th>
+                      <th className="h-9 px-4 text-right font-normal">Match</th>
+                      <th className="h-9 px-4 text-right font-normal">State</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#19191d]">
+                    {PREVIEW_DRIVES.map((row) => (
+                      <tr key={row.role} className="hover:bg-[#151518]">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-foreground">
+                            {row.role}
+                          </div>
+                          <div className="text-[12px] text-muted-foreground">
+                            {row.company} · {row.mode}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-foreground">
+                          ₹ {row.ctc}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <InlineDataBar value={row.match} />
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <StatusBadge status={row.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Dedicated Role Workspaces — Hairline Ledger (no card grid repetition) */}
-        <section className="mt-20 border-t border-border pt-12">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="text-lg font-semibold tracking-tight">
-              Three isolated workspaces
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Every role sees only the workflows and permissions built for them.
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 divide-y divide-border border-y border-border md:grid-cols-3 md:divide-x md:divide-y-0">
-            <div className="py-6 md:pr-8">
-              <div className="text-sm font-semibold text-foreground">
-                Student Portal
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Self-register, upload a PDF resume for PC approval, browse
-                eligible drives ranked by vector similarity, accept offers, and
-                upskill with ATS, Tutor, and Improvisor agents.
-              </p>
-            </div>
-
-            <div className="py-6 md:px-8">
-              <div className="text-sm font-semibold text-foreground">
-                Placement Cell Portal
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Review student profiles and PDFs in the approval queue, manage
-                partner companies and placement drives, shortlist candidates
-                with AI matching, and issue offers.
-              </p>
-            </div>
-
-            <div className="py-6 md:pl-8">
-              <div className="text-sm font-semibold text-foreground">
-                Admin (TPO) Oversight
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Read-only executive dashboard tracking placement rates, active
-                drives, student readiness benchmarks, and offer outcomes with
-                instant CSV export.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Four AI Agents — Clean 2x2 Structural List */}
-        <section className="mt-16">
-          <h2 className="text-lg font-semibold tracking-tight">
-            Multi-agent intelligence
+        {/* Role Workspaces */}
+        <section className="mt-20 border-t border-border pt-10">
+          <h2 className="text-[16px] font-semibold tracking-tight">
+            Role-separated workspaces
           </h2>
-          <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
-            <div className="border-t border-border pt-4">
-              <div className="text-sm font-semibold text-foreground">
-                ATS Resume Evaluator
+          <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-3">
+            <div className="space-y-1.5">
+              <div className="text-[14px] font-medium text-foreground">
+                Students
               </div>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Parses PDF structure and evaluates readability, impact metrics,
-                domain skill coverage, and missing core competencies in a single
-                cached pass.
+              <p className="text-[13px] leading-[1.6] text-muted-foreground">
+                Complete academic verification, run ATS resume audits, discover
+                eligible drives sorted by semantic vector match, take 5-question
+                technical screenings, and respond to offers.
               </p>
             </div>
 
-            <div className="border-t border-border pt-4">
-              <div className="text-sm font-semibold text-foreground">
-                Job-Resume Vector Matcher
+            <div className="space-y-1.5">
+              <div className="text-[14px] font-medium text-foreground">
+                Placement Cell Members
               </div>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Embeds student profiles and job descriptions into 1536-dim
-                pgvector indices to rank role fit and generate tailored gap
-                explanations.
+              <p className="text-[13px] leading-[1.6] text-muted-foreground">
+                Review student profiles and PDF resumes in the approval queue,
+                manage partner companies and drives, inspect AI-ranked candidate
+                shortlists, and issue offers.
               </p>
             </div>
 
-            <div className="border-t border-border pt-4">
-              <div className="text-sm font-semibold text-foreground">
-                Tutor Practice Agent
+            <div className="space-y-1.5">
+              <div className="text-[14px] font-medium text-foreground">
+                Admin (TPO Oversight)
               </div>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Builds 5 scenario-based technical and behavioral MCQs from each
-                student&apos;s strongest claimed resume skills and grades with
-                detailed explanations.
-              </p>
-            </div>
-
-            <div className="border-t border-border pt-4">
-              <div className="text-sm font-semibold text-foreground">
-                Improvisor Career Coach
-              </div>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Synthesizes resume baseline and completed assessment history
-                into a concise, cached skill trajectory verdict.
+              <p className="text-[13px] leading-[1.6] text-muted-foreground">
+                Read-only departmental visibility across placement rates,
+                pipeline funnels, active drives, student readiness benchmarks,
+                and exportable CSV offer ledgers.
               </p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 text-xs text-muted-foreground sm:flex-row">
-          <span>PlaceMate · Campus Placement Automation</span>
-          <span>Department of Computer Science, Savitribai Phule Pune University</span>
+      <footer className="border-t border-border py-5">
+        <div className="mx-auto flex max-w-[1160px] flex-col items-center justify-between gap-2 px-6 text-[12px] text-muted-foreground sm:flex-row">
+          <span>PlaceMate</span>
+          <span>
+            Department of Computer Science, Savitribai Phule Pune University
+          </span>
         </div>
       </footer>
     </div>
