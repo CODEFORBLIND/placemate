@@ -1,19 +1,44 @@
-import { GoogleGenAI, type GenerateContentResponse, type Part } from "@google/genai";
+import {
+  GoogleGenAI,
+  type GenerateContentResponse,
+  type Part,
+} from "@google/genai";
 import { z } from "zod";
 import { AppError } from "@/services/errors";
 import { parseQuotaError, type QuotaInfo } from "./ai-quota";
 
 export const AI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-// Optional. Free-tier quotas are counted per model, so a second model keeps the queue moving when
-// the primary one hits its daily limit. Scores can differ slightly between models (see meta.model).
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "";
+export const EMBEDDING_MODEL =
+  process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001";
+export const EMBEDDING_DIMENSIONS = 1536;
 
-// Optional: cap "thinking" tokens (they are billed as output). Unset = model default.
-const THINKING_BUDGET = process.env.GEMINI_THINKING_BUDGET ? Number(process.env.GEMINI_THINKING_BUDGET) : undefined;
+const THINKING_BUDGET = process.env.GEMINI_THINKING_BUDGET
+  ? Number(process.env.GEMINI_THINKING_BUDGET)
+  : undefined;
 
-export type AiUsage = { calls: number; promptTokens: number; outputTokens: number; totalTokens: number };
+export type AiUsage = {
+  calls: number;
+  promptTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+};
 
-/** Thrown for 429s. `kind` tells the queue whether to retry in seconds or in hours. */
+/** Returns true when Gemini API key is present in the environment. */
+export function isAiConfigured(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY?.trim());
+}
+
+/** Returns true when presentation/demo mode is active (bypasses 24h agent cooldowns). */
+export function isDemoMode(): boolean {
+  return (
+    process.env.DEMO_MODE === "true" ||
+    process.env.DISABLE_AGENT_COOLDOWNS === "true" ||
+    process.env.DISABLE_ASSESSMENT_COOLDOWN === "true"
+  );
+}
+
+/** Thrown for 429 quota limits so callers/queues know whether to wait seconds or hours. */
 export class AiQuotaError extends AppError {
   kind: QuotaInfo["kind"];
   retryAfterSeconds: number;
@@ -41,118 +66,157 @@ function getClient(): GoogleGenAI {
 }
 
 function toJsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema) as Record<string, unknown>;
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema) as Record<
+    string,
+    unknown
+  >;
   return rest;
 }
 
-function statusOf(error: unknown): number | undefined {
+function getHttpStatus(error: unknown): number | undefined {
   return (error as { status?: number })?.status;
 }
 
-function quotaOf(error: unknown): QuotaInfo | null {
-  return parseQuotaError(statusOf(error), error instanceof Error ? error.message : "");
+function getQuotaInfo(error: unknown): QuotaInfo | null {
+  const message = error instanceof Error ? error.message : "";
+  return parseQuotaError(getHttpStatus(error), message);
 }
 
-function apiFailure(label: string, error: unknown, model: string): AppError {
-  const quota = quotaOf(error);
+function toAiAppError(label: string, error: unknown, model: string): AppError {
+  const quota = getQuotaInfo(error);
   if (quota) {
-    console.warn(`[ai:${label}] ${quota.kind} quota hit on ${model}; retry in ${quota.retryAfterSeconds}s`);
+    console.warn(
+      `[ai:${label}] ${quota.kind} quota hit on ${model}; retry in ${quota.retryAfterSeconds}s`,
+    );
     return new AiQuotaError(quota);
   }
+
   const message = error instanceof Error ? error.message : String(error);
-  if (statusOf(error) === 404 || /is not found|not supported for generateContent/i.test(message)) {
-    console.error(`[ai:${label}] model "${model}" is not available. Check GEMINI_MODEL (retired models return 404).`);
-    return new AppError("The configured AI model is not available. Please contact the administrator.", 500);
+  const status = getHttpStatus(error);
+
+  if (
+    status === 404 ||
+    /is not found|not supported for generateContent/i.test(message)
+  ) {
+    console.error(`[ai:${label}] model "${model}" is not available.`);
+    return new AppError(
+      "The configured AI model is not available. Please contact the administrator.",
+      500,
+    );
   }
-  console.error(`[ai:${label}] request failed`, message.slice(0, 500));
-  return new AppError("The AI service is temporarily unavailable. Please try again.", 502);
+
+  console.error(`[ai:${label}] request failed:`, message.slice(0, 500));
+  return new AppError(
+    "The AI service is temporarily unavailable. Please try again.",
+    502,
+  );
 }
 
-// Large nested schemas can be rejected by Gemini's structured-output engine.
 function isSchemaRejection(error: unknown): boolean {
   const message = error instanceof Error ? error.message : "";
-  return statusOf(error) === 400 && /schema|too many states|nesting|complex|constraint/i.test(message);
+  return (
+    getHttpStatus(error) === 400 &&
+    /schema|too many states|nesting|complex|constraint/i.test(message)
+  );
 }
 
 type GenerateJsonOptions<S extends z.ZodType> = {
-  label: string; // logs/errors only
+  label: string;
   schema: S;
   system: string;
   parts: Part[];
-  temperature?: number; // default 0: deterministic as far as the API allows
-  retries?: number; // extra attempts after the first (default 1)
+  temperature?: number;
+  retries?: number;
 };
 
 /**
- * Schema-constrained generation + Zod validation.
- * - Temperature defaults to 0. (Gemini is still not bit-for-bit deterministic; the result cache is.)
- * - Retries once on invalid/truncated output, telling the model what was wrong.
- * - If the API rejects the schema as too complex, falls back to JSON mode with the schema in the prompt.
- * - 429s throw AiQuotaError (minute vs daily); on a daily quota it first tries GEMINI_FALLBACK_MODEL.
- * - Returns token usage and the model that actually answered.
+ * Generates structured JSON validated against a Zod schema.
+ * Retries once on malformed/truncated output and falls back cleanly if
+ * Gemini rejects a complex JSON schema or hits a daily quota with a fallback model configured.
  */
 export async function generateJson<S extends z.ZodType>(
   opts: GenerateJsonOptions<S>,
 ): Promise<{ data: z.infer<S>; usage: AiUsage; model: string }> {
   const ai = getClient();
   const jsonSchema = toJsonSchema(opts.schema);
-  const attempts = (opts.retries ?? 1) + 1;
-  const usage: AiUsage = { calls: 0, promptTokens: 0, outputTokens: 0, totalTokens: 0 };
+  const maxAttempts = (opts.retries ?? 1) + 1;
+  const usage: AiUsage = {
+    calls: 0,
+    promptTokens: 0,
+    outputTokens: 0,
+    totalTokens: 0,
+  };
+
   let model = AI_MODEL;
-  let nativeSchema = true;
+  let useNativeSchema = true;
   let lastProblem = "";
 
-  const callModel = (parts: Part[]): Promise<GenerateContentResponse> =>
-    ai.models.generateContent({
+  const callModel = (parts: Part[]): Promise<GenerateContentResponse> => {
+    const systemInstruction = useNativeSchema
+      ? opts.system
+      : `${opts.system}\n\nReturn ONLY one JSON object (no prose, no code fences) matching this JSON Schema:\n${JSON.stringify(jsonSchema)}`;
+
+    return ai.models.generateContent({
       model,
       contents: [{ role: "user", parts }],
       config: {
-        systemInstruction: nativeSchema
-          ? opts.system
-          : `${opts.system}\n\nReturn ONLY one JSON object (no prose, no code fences) matching this JSON Schema:\n${JSON.stringify(jsonSchema)}`,
+        systemInstruction,
         responseMimeType: "application/json",
-        ...(nativeSchema ? { responseJsonSchema: jsonSchema } : {}),
+        ...(useNativeSchema ? { responseJsonSchema: jsonSchema } : {}),
         temperature: opts.temperature ?? 0,
         ...(THINKING_BUDGET !== undefined && !Number.isNaN(THINKING_BUDGET)
           ? { thinkingConfig: { thinkingBudget: THINKING_BUDGET } }
           : {}),
       },
     });
+  };
 
-  /** One request, with the two recoverable API failures handled in place. */
-  const request = async (parts: Part[]): Promise<GenerateContentResponse> => {
+  const requestWithRecovery = async (
+    parts: Part[],
+  ): Promise<GenerateContentResponse> => {
     try {
       return await callModel(parts);
     } catch (error) {
-      const quota = quotaOf(error);
+      const quota = getQuotaInfo(error);
       if (quota?.kind === "daily" && FALLBACK_MODEL && model !== FALLBACK_MODEL) {
-        console.warn(`[ai:${opts.label}] daily quota on ${model}; switching to ${FALLBACK_MODEL}`);
+        console.warn(
+          `[ai:${opts.label}] daily quota on ${model}; switching to ${FALLBACK_MODEL}`,
+        );
         model = FALLBACK_MODEL;
         try {
           return await callModel(parts);
-        } catch (error2) {
-          throw apiFailure(opts.label, error2, model);
+        } catch (fallbackError) {
+          throw toAiAppError(opts.label, fallbackError, model);
         }
       }
-      if (nativeSchema && isSchemaRejection(error)) {
-        console.warn(`[ai:${opts.label}] schema rejected by API; retrying in JSON mode`);
-        nativeSchema = false;
+
+      if (useNativeSchema && isSchemaRejection(error)) {
+        console.warn(
+          `[ai:${opts.label}] schema rejected by API; retrying in plain JSON mode`,
+        );
+        useNativeSchema = false;
         try {
           return await callModel(parts);
-        } catch (error2) {
-          throw apiFailure(opts.label, error2, model);
+        } catch (jsonModeError) {
+          throw toAiAppError(opts.label, jsonModeError, model);
         }
       }
-      throw apiFailure(opts.label, error, model);
+
+      throw toAiAppError(opts.label, error, model);
     }
   };
 
-  for (let attempt = 0; attempt < attempts; attempt++) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const parts: Part[] = lastProblem
-      ? [...opts.parts, { text: `Your previous output was invalid (${lastProblem}). Return corrected JSON only.` }]
+      ? [
+          ...opts.parts,
+          {
+            text: `Your previous output was invalid (${lastProblem}). Return corrected JSON only.`,
+          },
+        ]
       : opts.parts;
 
-    const response = await request(parts);
+    const response = await requestWithRecovery(parts);
     usage.calls += 1;
     usage.promptTokens += response.usageMetadata?.promptTokenCount ?? 0;
     usage.outputTokens += response.usageMetadata?.candidatesTokenCount ?? 0;
@@ -162,26 +226,34 @@ export async function generateJson<S extends z.ZodType>(
       lastProblem = "output was truncated; be more concise";
       continue;
     }
-    const text = response.text?.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "").trim();
-    if (!text) {
+
+    const rawText = response.text
+      ?.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "")
+      .trim();
+    if (!rawText) {
       lastProblem = "empty response";
       continue;
     }
 
     try {
-      const parsed = opts.schema.safeParse(JSON.parse(text));
-      if (parsed.success) return { data: parsed.data, usage, model };
+      const parsed = opts.schema.safeParse(JSON.parse(rawText));
+      if (parsed.success) {
+        return { data: parsed.data, usage, model };
+      }
       lastProblem = parsed.error.issues
         .slice(0, 3)
-        .map((i) => `${i.path.join(".") || "root"}: ${i.message}`)
+        .map((issue) => `${issue.path.join(".") || "root"}: ${issue.message}`)
         .join("; ");
     } catch {
       lastProblem = "not valid JSON";
     }
   }
 
-  console.error(`[ai:${opts.label}] gave up: ${lastProblem}`);
-  throw new AppError("The AI returned an unusable response. Please try again.", 502);
+  console.error(`[ai:${opts.label}] failed validation: ${lastProblem}`);
+  throw new AppError(
+    "The AI returned an unusable response. Please try again.",
+    502,
+  );
 }
 
 type GenerateTextOptions = {
@@ -192,22 +264,19 @@ type GenerateTextOptions = {
   model?: string;
 };
 
-/**
- * Standard text generation.
- * Used for when we want a plain text response (like a paragraph or essay) rather than strict JSON.
- */
+/** Generates a plain text response (used by coaching and match explanation prompts). */
 export async function generateText(opts: GenerateTextOptions): Promise<string> {
   const ai = getClient();
   const label = opts.label || "text-gen";
   const targetModel = opts.model || AI_MODEL;
-  
+
   try {
     const response = await ai.models.generateContent({
       model: targetModel,
       contents: [{ role: "user", parts: [{ text: opts.prompt }] }],
       config: {
         ...(opts.system ? { systemInstruction: opts.system } : {}),
-        temperature: opts.temperature ?? 0.7,
+        temperature: opts.temperature ?? 0.5,
       },
     });
 
@@ -218,13 +287,44 @@ export async function generateText(opts: GenerateTextOptions): Promise<string> {
 
     return text;
   } catch (error) {
-    const quota = quotaOf(error);
-    if (quota) {
-      console.warn(`[ai:${label}] ${quota.kind} quota hit; retry in ${quota.retryAfterSeconds}s`);
-      throw new AiQuotaError(quota);
-    }
-    
-    console.error(`[ai:${label}] request failed`, error instanceof Error ? error.message : String(error));
-    throw new AppError("The AI service is temporarily unavailable. Please try again.", 502);
+    throw toAiAppError(label, error, targetModel);
   }
+}
+
+/**
+ * Generates a 1536-dimensional embedding vector using Gemini for pgvector similarity search.
+ */
+export async function generateEmbedding(text: string): Promise<number[]> {
+  const cleaned = text.replace(/\s+/g, " ").trim();
+  if (!cleaned) {
+    throw new AppError("Cannot generate embedding for empty text", 400);
+  }
+
+  const ai = getClient();
+
+  try {
+    const response = await ai.models.embedContent({
+      model: EMBEDDING_MODEL,
+      contents: cleaned.slice(0, 8000),
+      config: {
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+      },
+    });
+
+    const values = response.embeddings?.[0]?.values;
+    if (!values || values.length !== EMBEDDING_DIMENSIONS) {
+      throw new Error(
+        `Unexpected embedding dimension: got ${values?.length ?? 0}, expected ${EMBEDDING_DIMENSIONS}`,
+      );
+    }
+
+    return values;
+  } catch (error) {
+    throw toAiAppError("embedding", error, EMBEDDING_MODEL);
+  }
+}
+
+/** Formats a numeric vector array into the pgvector literal format "[0.1,0.2,...]". */
+export function toPgVector(values: number[]): string {
+  return `[${values.join(",")}]`;
 }

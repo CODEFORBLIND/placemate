@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import type { AtsAnalysis } from "@/schemas/ats.schema";
+import type { Json } from "@/types/database";
 
 // Service-role access only: the table has RLS enabled with no policies (see the migration).
 // Not part of the generated Database types yet, so the row type is declared here.
@@ -66,7 +67,7 @@ export async function findActiveByKey(
     .neq("status", "failed")
     .maybeSingle();
   if (error) throw new Error(`Failed to fetch analysis: ${error.message}`);
-  return data as ResumeAnalysisRow | null;
+  return data as unknown as ResumeAnalysisRow | null;
 }
 
 /**
@@ -95,13 +96,13 @@ export async function insertQueued(input: NewAnalysis): Promise<{ row: ResumeAna
     }
     throw new Error(`Failed to queue analysis: ${error.message}`);
   }
-  return { row: data as ResumeAnalysisRow, created: true };
+  return { row: data as unknown as ResumeAnalysisRow, created: true };
 }
 
 export async function findByIdForStudent(id: number, studentId: number): Promise<ResumeAnalysisRow | null> {
   const { data, error } = await db().from(TABLE).select("*").eq("id", id).eq("student_id", studentId).maybeSingle();
   if (error) throw new Error(`Failed to fetch analysis: ${error.message}`);
-  return data as ResumeAnalysisRow | null;
+  return data as unknown as ResumeAnalysisRow | null;
 }
 
 export async function findLatest(studentId: number): Promise<ResumeAnalysisRow | null> {
@@ -113,7 +114,7 @@ export async function findLatest(studentId: number): Promise<ResumeAnalysisRow |
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(`Failed to fetch analysis: ${error.message}`);
-  return data as ResumeAnalysisRow | null;
+  return data as unknown as ResumeAnalysisRow | null;
 }
 
 export async function findLatestDone(studentId: number): Promise<ResumeAnalysisRow | null> {
@@ -126,7 +127,38 @@ export async function findLatestDone(studentId: number): Promise<ResumeAnalysisR
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(`Failed to fetch analysis: ${error.message}`);
-  return data as ResumeAnalysisRow | null;
+  return data as unknown as ResumeAnalysisRow | null;
+}
+
+/** Batch helper: returns the latest completed ATS & role-fit scores for a set of student IDs. */
+export async function findLatestScoresByStudentIds(
+  studentIds: number[],
+): Promise<Map<number, { atsScore: number | null; roleFitScore: number | null; domainId: string | null }>> {
+  const map = new Map<
+    number,
+    { atsScore: number | null; roleFitScore: number | null; domainId: string | null }
+  >();
+  if (studentIds.length === 0) return map;
+
+  const { data, error } = await db()
+    .from(TABLE)
+    .select("student_id, ats_score, role_fit_score, domain_id, completed_at")
+    .in("student_id", studentIds)
+    .eq("status", "done")
+    .order("completed_at", { ascending: false });
+
+  if (error) throw new Error(`Failed to fetch analysis scores: ${error.message}`);
+
+  for (const row of data ?? []) {
+    if (!map.has(row.student_id)) {
+      map.set(row.student_id, {
+        atsScore: row.ats_score,
+        roleFitScore: row.role_fit_score,
+        domainId: row.domain_id,
+      });
+    }
+  }
+  return map;
 }
 
 /** Rows created since `since`, any status: the basis of the per-student hourly limit. */
@@ -147,7 +179,7 @@ export async function countCreatedSince(studentId: number, since: Date): Promise
 export async function claim(id: number): Promise<ResumeAnalysisRow | null> {
   const { data: row, error } = await db().from(TABLE).select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(`Failed to fetch analysis: ${error.message}`);
-  const current = row as ResumeAnalysisRow | null;
+  const current = row as unknown as ResumeAnalysisRow | null;
   if (!current || current.status !== "queued" || new Date(current.run_after) > new Date()) return null;
 
   const now = nowIso();
@@ -165,7 +197,7 @@ export async function claim(id: number): Promise<ResumeAnalysisRow | null> {
     .eq("attempts", current.attempts)
     .select("*");
   if (updateError) throw new Error(`Failed to claim analysis: ${updateError.message}`);
-  return data && data.length ? (data[0] as ResumeAnalysisRow) : null;
+  return data && data.length ? (data[0] as unknown as ResumeAnalysisRow) : null;
 }
 
 export async function markDone(id: number, analysis: AtsAnalysis): Promise<void> {
@@ -174,7 +206,7 @@ export async function markDone(id: number, analysis: AtsAnalysis): Promise<void>
     .from(TABLE)
     .update({
       status: "done",
-      result: analysis,
+      result: analysis as unknown as Json,
       ats_score: analysis.atsScore,
       role_fit_score: analysis.roleFit.score,
       domain_id: analysis.domain.id,
