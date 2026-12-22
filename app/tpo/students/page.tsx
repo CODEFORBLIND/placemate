@@ -71,8 +71,8 @@ export default function TpoStudentsPage() {
           Student readiness
         </h1>
         <p className="mt-1 text-[15px] text-muted-foreground">
-          Read-only cohort view of academic eligibility, ATS scores, assessment
-          performance, and placement status.
+          Read-only list of students with academic eligibility, resume scores,
+          quiz performance, and placement status.
         </p>
       </div>
 

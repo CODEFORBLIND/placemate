@@ -14,7 +14,7 @@ const STUDENT_NAV: NavItem[] = [
   { href: "/student", label: "Jobs", icon: Briefcase },
   { href: "/student/applications", label: "Applications", icon: FileCheck2 },
   { href: "/student/offers", label: "Offers", icon: Award },
-  { href: "/student/ai", label: "AI Career Studio", icon: Sparkles },
+  { href: "/student/ai", label: "Career Studio", icon: Sparkles },
   { href: "/student/settings", label: "Settings", icon: Settings },
 ];
 

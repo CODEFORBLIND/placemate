@@ -127,7 +127,7 @@ export function AppShell({
                   PlaceMate
                 </span>
                 {portalBadge && (
-                  <span className="rounded-[4px] border border-[#3b82f6]/35 bg-[#131d33] px-1.5 py-0.5 text-[11px] font-medium text-[#60a5fa] leading-none">
+                  <span className="rounded-[4px] border border-border bg-[#16161a] px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground leading-none">
                     {portalBadge}
                   </span>
                 )}
@@ -151,21 +151,21 @@ export function AppShell({
                 className={cn(
                   "flex h-[42px] items-center justify-between rounded-md border px-3 text-[15px] transition-colors",
                   active
-                    ? "border-[#2563eb]/35 bg-[#141a29] font-medium text-white"
-                    : "border-transparent font-normal text-[#a0a0ae] hover:bg-[#14151c] hover:text-foreground",
+                    ? "border-[#2a2a30] bg-[#18181c] font-medium text-white"
+                    : "border-transparent font-normal text-[#a0a0aa] hover:bg-[#141418] hover:text-foreground",
                 )}
               >
                 <span className="flex items-center gap-3">
                   <Icon
                     className={cn(
                       "h-[18px] w-[18px]",
-                      active ? "text-[#60a5fa]" : "text-[#7c7c8c]",
+                      active ? "text-foreground" : "text-[#7a7a85]",
                     )}
                   />
                   {item.label}
                 </span>
                 {item.badge !== undefined && item.badge !== 0 && (
-                  <span className="rounded-[4px] bg-[#1e263b] px-2 py-0.5 text-[12px] font-medium text-[#93c5fd] tabular-nums">
+                  <span className="rounded-[4px] bg-[#222227] px-2 py-0.5 text-[12px] font-medium text-foreground tabular-nums">
                     {item.badge}
                   </span>
                 )}
@@ -177,7 +177,7 @@ export function AppShell({
 
       <div className="border-t border-sidebar-border p-4 space-y-2">
         <div className="flex items-center gap-3 px-1.5 py-1">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#2c354f] bg-[#141926] text-[12px] font-semibold text-[#93c5fd]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-[#16161a] text-[12px] font-semibold text-foreground">
             {initialsOf(session.student?.full_name, session.user.email)}
           </div>
           <div className="min-w-0 flex-1">
@@ -247,7 +247,7 @@ export function AppShell({
             </span>
           </div>
           {portalBadge && (
-            <span className="rounded-[4px] border border-[#3b82f6]/35 bg-[#131d33] px-2 py-0.5 text-[12px] text-[#60a5fa]">
+            <span className="rounded-[4px] border border-border bg-[#16161a] px-2 py-0.5 text-[12px] text-muted-foreground">
               {portalBadge}
             </span>
           )}

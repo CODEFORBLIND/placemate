@@ -192,11 +192,7 @@ export default function PcApprovalsPage() {
         </div>
       )}
 
-      <div
-        className={`overflow-hidden rounded-lg border border-border bg-card ${
-          students.length > 0 ? "border-t-2 border-t-[#3b82f6]" : ""
-        }`}
-      >
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (

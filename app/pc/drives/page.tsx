@@ -261,7 +261,7 @@ export default function PcDrivesPage() {
           method: "PATCH",
           body: JSON.stringify(basePayload),
         });
-        setNotice("Placement drive updated and vector embedding refreshed.");
+        setNotice("Placement drive updated and student match scores refreshed.");
       } else {
         await apiRequest("/api/jobs", {
           method: "POST",
@@ -271,7 +271,7 @@ export default function PcDrivesPage() {
             isActive: true,
           }),
         });
-        setNotice("Placement drive published and indexed for AI matching.");
+        setNotice("Placement drive published and ready for student matching.");
       }
       setJobOpen(false);
       await loadAll();
@@ -351,7 +351,7 @@ export default function PcDrivesPage() {
           </h1>
           <p className="mt-1 text-[15px] text-muted-foreground">
             Publish placement drives, manage partner companies, and click any
-            drive to inspect AI-ranked candidates.
+            drive to see the best-matching students.
           </p>
         </div>
 
@@ -670,8 +670,8 @@ export default function PcDrivesPage() {
               {editingJobId ? "Edit placement drive" : "Create placement drive"}
             </DialogTitle>
             <DialogDescription>
-              The pgvector embedding is synced automatically for student AI
-              matching.
+              Eligible students will automatically see how well their resume
+              matches this role.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveJob} className="mt-4 space-y-4">
@@ -847,13 +847,12 @@ export default function PcDrivesPage() {
         {matchJob && (
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-blue-400" />
-                AI-Matched Candidates — {matchJob.title}
+              <DialogTitle>
+                Top Matching Candidates — {matchJob.title}
               </DialogTitle>
               <DialogDescription>
-                Approved students ranked by pgvector cosine similarity against
-                this role description.
+                Approved students ranked by how closely their resume and skills
+                match this role.
               </DialogDescription>
             </DialogHeader>
 
@@ -865,8 +864,9 @@ export default function PcDrivesPage() {
                 </div>
               ) : candidates.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground px-4">
-                  No student vector embeddings found yet. Run &ldquo;Sync AI
-                  vectors&rdquo; from Overview to embed profiles and drives.
+                  No match scores calculated yet. Click &ldquo;Update match
+                  scores&rdquo; on the Operations page to rank students for this
+                  drive.
                 </p>
               ) : (
                 <Table>

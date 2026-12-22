@@ -11,7 +11,7 @@ function NativeSelect({ className, children, ...props }: NativeSelectProps) {
       <select
         data-slot="select"
         className={cn(
-          "h-10 w-full appearance-none rounded-md border border-input bg-[#0d0d11] px-3.5 pr-9 text-[14px] text-foreground transition-colors outline-none hover:border-[#3e3e4d] focus-visible:border-[#3b82f6] focus-visible:ring-2 focus-visible:ring-[#3b82f6]/25 disabled:cursor-not-allowed disabled:opacity-50",
+          "h-10 w-full appearance-none rounded-md border border-input bg-[#0d0d10] px-3.5 pr-9 text-[14px] text-foreground transition-colors outline-none hover:border-[#3e3e46] focus-visible:border-[#71717a] focus-visible:ring-2 focus-visible:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         {...props}

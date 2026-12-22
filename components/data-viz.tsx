@@ -1,7 +1,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
-/** Compact 4px cobalt inline data bar paired with a readable tabular figure. */
+/** Compact 4px inline data bar paired with a readable tabular figure. */
 export function InlineDataBar({
   value,
   max = 100,
@@ -16,7 +16,7 @@ export function InlineDataBar({
   className?: string;
 }) {
   if (value === null || value === undefined) {
-    return <span className="text-[#6e6e7a] tabular-nums text-[14px]">—</span>;
+    return <span className="text-[#6e6e78] tabular-nums text-[14px]">—</span>;
   }
 
   const pct = Math.max(0, Math.min(100, Math.round((value / max) * 100)));
@@ -25,7 +25,7 @@ export function InlineDataBar({
       ? "bg-[#3fc07a]"
       : tone === "neutral"
         ? "bg-[#71717a]"
-        : "bg-[#3b82f6]";
+        : "bg-[#d4d4d8]";
 
   return (
     <div
@@ -40,7 +40,7 @@ export function InlineDataBar({
           {suffix}
         </span>
       </span>
-      <div className="h-[4px] w-16 overflow-hidden rounded-[2px] bg-[#222430]">
+      <div className="h-[4px] w-16 overflow-hidden rounded-[2px] bg-[#222227]">
         <div
           className={cn("h-full rounded-[2px]", fillColor)}
           style={{ width: `${pct}%` }}
@@ -50,7 +50,7 @@ export function InlineDataBar({
   );
 }
 
-/** Horizontal enterprise placement funnel chart using cobalt pipeline bars and emerald outcome. */
+/** Horizontal placement funnel chart using neutral pipeline bars and emerald outcome. */
 export function PlacementFunnelChart({
   stages,
 }: {
@@ -78,11 +78,11 @@ export function PlacementFunnelChart({
                 {stage.count}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-[3px] bg-[#1b1d27]">
+            <div className="h-2 w-full overflow-hidden rounded-[3px] bg-[#1a1a1f]">
               <div
                 className={cn(
                   "h-full rounded-[3px]",
-                  stage.highlight ? "bg-[#3fc07a]" : "bg-[#3b82f6]",
+                  stage.highlight ? "bg-[#3fc07a]" : "bg-[#d4d4d8]",
                 )}
                 style={{ width: `${stage.count === 0 ? 0 : Math.max(3, pct)}%` }}
               />
@@ -94,14 +94,14 @@ export function PlacementFunnelChart({
   );
 }
 
-/** Enterprise horizontal rubric bar list for ATS score breakdown. */
+/** Horizontal rubric bar list for resume score breakdown. */
 export function RubricBarList({
   items,
 }: {
   items: { key: string; label: string; score: number; max: number }[];
 }) {
   return (
-    <div className="divide-y divide-[#1e202b] border-y border-border">
+    <div className="divide-y divide-[#1a1a1e] border-y border-border">
       {items.map((item) => {
         const pct = Math.max(
           0,
@@ -115,9 +115,9 @@ export function RubricBarList({
             <span className="text-foreground truncate font-medium">
               {item.label}
             </span>
-            <div className="h-2 w-full overflow-hidden rounded-[3px] bg-[#1c1e29]">
+            <div className="h-2 w-full overflow-hidden rounded-[3px] bg-[#1c1c21]">
               <div
-                className="h-full rounded-[3px] bg-[#3b82f6]"
+                className="h-full rounded-[3px] bg-[#d4d4d8]"
                 style={{ width: `${pct}%` }}
               />
             </div>

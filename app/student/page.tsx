@@ -181,12 +181,12 @@ export default function StudentJobsPage() {
     try {
       await apiRequest("/api/agents/matcher", { method: "POST", body: "{}" });
       await fetchJobs();
-      setNotice("Vector match scores updated from your profile and resume.");
+      setNotice("Match scores updated using your latest profile and resume.");
     } catch (err) {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Could not refresh vector match scores.",
+          : "Could not refresh match scores.",
       );
     } finally {
       setSyncingEmbeddings(false);
@@ -241,13 +241,13 @@ export default function StudentJobsPage() {
             <RefreshCw
               className={`mr-1.5 h-4 w-4 ${syncingEmbeddings ? "animate-spin" : ""}`}
             />
-            Sync vector matches
+            Update match scores
           </Button>
         </div>
       </div>
 
       {/* Interactive Hairline KPI Strip */}
-      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <button
           type="button"
           onClick={() => {
@@ -255,11 +255,11 @@ export default function StudentJobsPage() {
             setEmploymentType("");
             setSearch("");
           }}
-          className="group p-6 text-left transition-colors hover:bg-[#161925]"
+          className="group p-6 text-left transition-colors hover:bg-[#16161a]"
         >
           <div className="flex items-center justify-between text-[13px] text-muted-foreground">
             <span>Active drives</span>
-            <span className="text-[11px] text-[#60a5fa] opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="text-[12px] text-foreground opacity-0 group-hover:opacity-100 transition-opacity">
               Show all
             </span>
           </div>
@@ -271,11 +271,11 @@ export default function StudentJobsPage() {
         <button
           type="button"
           onClick={() => setEligibleOnly((v) => !v)}
-          className={`group p-6 text-left transition-colors hover:bg-[#161925] ${eligibleOnly ? "bg-[#131a2c]" : ""}`}
+          className={`group p-6 text-left transition-colors hover:bg-[#16161a] ${eligibleOnly ? "bg-[#18181d]" : ""}`}
         >
           <div className="flex items-center justify-between text-[13px] text-muted-foreground">
             <span>Eligible for you</span>
-            <span className="text-[11px] text-[#60a5fa]">
+            <span className="text-[12px] text-muted-foreground group-hover:text-foreground">
               {eligibleOnly ? "Filtered" : "Filter"}
             </span>
           </div>
@@ -286,24 +286,24 @@ export default function StudentJobsPage() {
 
         <Link
           href="/student/applications"
-          className="group p-6 text-left transition-colors hover:bg-[#161925]"
+          className="group p-6 text-left transition-colors hover:bg-[#16161a]"
         >
           <div className="flex items-center justify-between text-[13px] text-muted-foreground">
             <span>Applied</span>
-            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
           </div>
-          <div className="mt-2 text-[32px] font-semibold leading-none tabular-nums text-[#60a5fa]">
+          <div className="mt-2 text-[32px] font-semibold leading-none tabular-nums text-foreground">
             {loading ? "—" : appliedCount}
           </div>
         </Link>
 
         <Link
           href="/student/offers"
-          className="group p-6 text-left transition-colors hover:bg-[#161925]"
+          className="group p-6 text-left transition-colors hover:bg-[#16161a]"
         >
           <div className="flex items-center justify-between text-[13px] text-muted-foreground">
             <span>Pending offers</span>
-            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
           </div>
           <div className="mt-2 text-[32px] font-semibold leading-none tabular-nums">
             {loading ? "—" : pendingOffersCount}
@@ -341,12 +341,12 @@ export default function StudentJobsPage() {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "match" | "recent")}
           >
-            <option value="match">Sort: Vector match</option>
+            <option value="match">Sort: Best match</option>
             <option value="recent">Sort: Newest</option>
           </NativeSelect>
         </div>
 
-        <div className="flex h-10 items-center gap-2.5 rounded-md border border-input bg-[#0d0d11] px-3.5">
+        <div className="flex h-10 items-center gap-2.5 rounded-md border border-input bg-[#0d0d10] px-3.5">
           <Switch
             id="eligible-only"
             checked={eligibleOnly}
@@ -359,18 +359,18 @@ export default function StudentJobsPage() {
       </div>
 
       {!loading && jobs.length > 0 && !hasAnyMatchScore && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2.5 text-[12px] text-muted-foreground">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-[13px] text-muted-foreground">
           <span>
-            Vector similarity scores are not computed yet for your profile or
-            these drives.
+            Match scores haven&apos;t been calculated for your profile and these
+            drives yet.
           </span>
           <Button
-            size="xs"
+            size="sm"
             variant="outline"
             disabled={syncingEmbeddings}
             onClick={handleSyncMatches}
           >
-            Compute now
+            Calculate matches
           </Button>
         </div>
       )}
@@ -410,7 +410,7 @@ export default function StudentJobsPage() {
                 <TableHead>Location &amp; Mode</TableHead>
                 <TableHead className="text-right">CTC / Stipend</TableHead>
                 <TableHead className="text-right">Deadline</TableHead>
-                <TableHead className="text-right">Vector match</TableHead>
+                <TableHead className="text-right">Resume match</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Action</TableHead>
               </TableRow>
@@ -551,7 +551,7 @@ export default function StudentJobsPage() {
                 </div>
                 <div className="p-3">
                   <div className="text-[11px] text-muted-foreground">
-                    Vector match
+                    Resume match
                   </div>
                   <div className="mt-0.5 tabular-nums font-medium">
                     {selectedJob.matchScore !== null
@@ -600,9 +600,8 @@ export default function StudentJobsPage() {
                   </p>
                 ) : (
                   <p className="text-[12px] text-muted-foreground">
-                    Compare your parsed resume against this role description to
-                    highlight matching strengths and skills to revise before
-                    interviews.
+                    See how well your resume matches this role and which topics
+                    to review before interviews.
                   </p>
                 )}
               </div>

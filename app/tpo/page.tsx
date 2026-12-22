@@ -103,7 +103,7 @@ export default function TpoOverviewPage() {
           </p>
         </div>
         <Link href="/tpo/offers">
-          <Button variant="outline">Offers ledger &amp; CSV export</Button>
+          <Button variant="outline">View all offers &amp; export CSV</Button>
         </Link>
       </div>
 
@@ -114,14 +114,14 @@ export default function TpoOverviewPage() {
         </div>
       )}
 
-      {/* Unified Hairline KPI Strip — every cell navigates to its detail ledger */}
+      {/* Unified Hairline KPI Strip — every cell navigates to its detail view */}
       {loading || !stats ? (
         <Skeleton className="h-[112px] w-full rounded-lg" />
       ) : (
-        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           <Link
             href="/tpo/offers"
-            className="block p-6 transition-colors hover:bg-[#191d28]"
+            className="block p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="text-[13px] font-medium text-muted-foreground">
               Placement rate
@@ -136,12 +136,12 @@ export default function TpoOverviewPage() {
 
           <Link
             href="/tpo/drives"
-            className="block p-6 transition-colors hover:bg-[#191d28]"
+            className="block p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="text-[13px] font-medium text-muted-foreground">
               Active drives
             </div>
-            <div className="mt-1.5 text-[34px] font-medium leading-tight tabular-nums text-[#60a5fa]">
+            <div className="mt-1.5 text-[34px] font-medium leading-tight tabular-nums text-foreground">
               {stats.activeJobs}
             </div>
             <div className="mt-1.5 text-[13px] text-muted-foreground tabular-nums">
@@ -151,10 +151,10 @@ export default function TpoOverviewPage() {
 
           <Link
             href="/tpo/students"
-            className="block p-6 transition-colors hover:bg-[#191d28]"
+            className="block p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="text-[13px] font-medium text-muted-foreground">
-              Registered cohort
+              Registered students
             </div>
             <div className="mt-1.5 text-[34px] font-medium leading-tight tabular-nums">
               {stats.totalStudents}
@@ -166,7 +166,7 @@ export default function TpoOverviewPage() {
 
           <Link
             href="/tpo/offers"
-            className="block p-6 transition-colors hover:bg-[#191d28]"
+            className="block p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="text-[13px] font-medium text-muted-foreground">
               Applications
@@ -183,11 +183,11 @@ export default function TpoOverviewPage() {
 
       {/* Executive Row: Placement Funnel + Active Drives */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-5 rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card">
+        <div className="lg:col-span-5 rounded-lg border border-border bg-card">
           <div className="border-b border-border px-6 py-4">
             <h2 className="text-[16px] font-semibold">Placement funnel</h2>
             <p className="text-[13px] text-muted-foreground mt-0.5">
-              Cohort conversion from registration to accepted offers.
+              Student progress from registration to accepted offers.
             </p>
           </div>
           <div className="p-6">
@@ -228,7 +228,7 @@ export default function TpoOverviewPage() {
             </div>
             <Link
               href="/tpo/drives"
-              className="text-[13px] font-medium text-[#60a5fa] hover:text-[#93c5fd] transition-colors"
+              className="text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               View all
             </Link>
@@ -288,9 +288,9 @@ export default function TpoOverviewPage() {
           <h2 className="text-[16px] font-semibold">Recent offers</h2>
           <Link
             href="/tpo/offers"
-            className="text-[13px] font-medium text-[#60a5fa] hover:text-[#93c5fd] transition-colors"
+            className="text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            Full ledger
+            View all
           </Link>
         </div>
 

@@ -206,8 +206,8 @@ export default function OnboardingPage() {
   // PENDING APPROVAL WAITING STATE
   if (student?.profile_status === "PENDING_APPROVAL") {
     return (
-      <div className="min-h-screen bg-background text-foreground cobalt-grid-bg flex flex-col items-center justify-center p-6">
-        <Card className="w-full max-w-xl border-border border-t-2 border-t-[#3b82f6] bg-card shadow-none">
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6">
+        <Card className="w-full max-w-xl border-border bg-card shadow-none">
           <CardHeader className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -293,7 +293,7 @@ export default function OnboardingPage() {
 
   // PROFILE CREATION / DRAFT EDIT STATE
   return (
-    <div className="min-h-screen bg-background text-foreground cobalt-grid-bg flex flex-col items-center justify-center p-6 py-12">
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 py-12">
       <div className="w-full max-w-2xl space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -310,7 +310,7 @@ export default function OnboardingPage() {
           </Button>
         </div>
 
-        <Card className="border-border border-t-2 border-t-[#3b82f6] bg-card shadow-none">
+        <Card className="border-border bg-card shadow-none">
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -472,7 +472,7 @@ export default function OnboardingPage() {
                   onChange={(e) => setPreferredRoles(e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Used by the ATS Agent and Job-Resume Matcher to calibrate your target domain.
+                  Helps us recommend relevant drives and tailor your resume feedback.
                 </p>
               </div>
 

@@ -105,17 +105,8 @@ function LoginFormContent() {
 
   return (
     <div className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Architectural Cobalt Brand Panel */}
-      <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between overflow-hidden border-r border-border bg-[#0c0d13] p-12">
-        <div
-          aria-hidden="true"
-          className="cobalt-grid-bg pointer-events-none absolute inset-0 opacity-65"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#2563eb]/15 blur-[100px]"
-        />
-
+      {/* Left Monochrome Brand Panel */}
+      <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between overflow-hidden border-r border-border bg-[#0d0d10] p-12">
         <Link href="/" className="relative flex items-center gap-3">
           <BrandMark className="h-8 w-8" />
           <span className="text-[16px] font-semibold tracking-tight">
@@ -125,12 +116,12 @@ function LoginFormContent() {
 
         <div className="relative space-y-5 max-w-md">
           <h1 className="text-[32px] font-semibold tracking-tight leading-[1.15]">
-            One login, routed directly to your role workspace.
+            Sign in once and go straight to your workspace.
           </h1>
           <p className="text-[15px] leading-[1.6] text-muted-foreground">
-            Students discover vector-matched drives and run AI career prep.
-            Placement Cell members manage approvals, drives, and offers. The TPO
-            views live departmental placement outcomes.
+            Students browse matching drives, review resumes, and take practice
+            quizzes. Placement Cell members approve profiles, post drives, and
+            issue offers. The TPO tracks live placement progress.
           </p>
         </div>
 

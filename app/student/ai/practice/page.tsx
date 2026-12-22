@@ -224,10 +224,9 @@ export default function StudentPracticePage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
-        <h2 className="text-lg font-semibold">Preparing practice assessment</h2>
+        <h2 className="text-lg font-semibold">Preparing practice quiz</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Tutor Agent is generating 5 tailored scenario questions from your
-          resume...
+          Generating 5 tailored questions based on the skills in your resume...
         </p>
       </div>
     );
@@ -256,7 +255,7 @@ export default function StudentPracticePage() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => router.push("/student/ai")}>
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to AI Studio
+            Back to Career Studio
           </Button>
           {lockInfo.report.length > 0 && (
             <Button onClick={() => setShowLockedReport((v) => !v)}>
@@ -281,7 +280,7 @@ export default function StudentPracticePage() {
         </p>
         <Button variant="outline" onClick={() => router.push("/student/ai")}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Return to AI Studio
+          Return to Career Studio
         </Button>
       </div>
     );
@@ -301,7 +300,7 @@ export default function StudentPracticePage() {
         </p>
         <Button onClick={() => router.push("/student/ai")}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Return to AI Career Studio
+          Return to Career Studio
         </Button>
         {report.length > 0 && <DetailedReportList report={report} />}
       </div>
@@ -335,7 +334,7 @@ export default function StudentPracticePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px] items-start">
-        <Card className="border-border border-t-2 border-t-[#3b82f6] bg-card shadow-none">
+        <Card className="border-border bg-card shadow-none">
           <CardContent className="p-7 space-y-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">

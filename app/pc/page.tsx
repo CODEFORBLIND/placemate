@@ -144,13 +144,13 @@ export default function PcOverviewPage() {
         body: JSON.stringify({ backfill: true }),
       });
       setNotice(
-        `Vector sync complete: ${res.jobsEmbedded} drive(s) and ${res.studentsEmbedded} student(s) embedded.`,
+        `Match scores refreshed for ${res.jobsEmbedded} drive(s) and ${res.studentsEmbedded} student(s).`,
       );
     } catch (err) {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Could not synchronize embeddings.",
+          : "Could not refresh match scores.",
       );
     } finally {
       setSyncing(false);
@@ -187,7 +187,7 @@ export default function PcOverviewPage() {
             <RefreshCw
               className={`mr-1.5 h-4 w-4 ${syncing ? "animate-spin" : ""}`}
             />
-            Sync vector matches
+            Update match scores
           </Button>
           <Link href="/pc/drives">
             <Button size="default">
@@ -216,14 +216,14 @@ export default function PcOverviewPage() {
       {loading || !stats ? (
         <Skeleton className="h-[116px] w-full rounded-lg" />
       ) : (
-        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           <Link
             href="/pc/approvals"
-            className="group p-6 transition-colors hover:bg-[#161925]"
+            className="group p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="flex items-center justify-between text-[13px] text-muted-foreground">
               <span>Pending approvals</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
             </div>
             <div
               className={`mt-2 text-[34px] font-semibold leading-none tabular-nums ${stats.pendingApprovals > 0 ? "text-[#e5a835]" : "text-foreground"}`}
@@ -237,13 +237,13 @@ export default function PcOverviewPage() {
 
           <Link
             href="/pc/drives"
-            className="group p-6 transition-colors hover:bg-[#161925]"
+            className="group p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="flex items-center justify-between text-[13px] text-muted-foreground">
               <span>Active drives</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
             </div>
-            <div className="mt-2 text-[34px] font-semibold leading-none tabular-nums text-[#60a5fa]">
+            <div className="mt-2 text-[34px] font-semibold leading-none tabular-nums text-foreground">
               {stats.activeJobs}
             </div>
             <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
@@ -253,11 +253,11 @@ export default function PcOverviewPage() {
 
           <Link
             href="/pc/applications"
-            className="group p-6 transition-colors hover:bg-[#161925]"
+            className="group p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="flex items-center justify-between text-[13px] text-muted-foreground">
               <span>Applications</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
             </div>
             <div className="mt-2 text-[34px] font-semibold leading-none tabular-nums">
               {stats.totalApplications}
@@ -269,17 +269,17 @@ export default function PcOverviewPage() {
 
           <Link
             href="/pc/offers"
-            className="group p-6 transition-colors hover:bg-[#161925]"
+            className="group p-6 transition-colors hover:bg-[#16161a]"
           >
             <div className="flex items-center justify-between text-[13px] text-muted-foreground">
               <span>Students placed</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
             </div>
             <div className="mt-2 text-[34px] font-semibold leading-none tabular-nums text-[#45c47c]">
               {stats.studentsPlaced}
             </div>
             <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
-              {placementPct}% of eligible cohort
+              {placementPct}% of eligible students
             </div>
           </Link>
         </div>
@@ -293,7 +293,7 @@ export default function PcOverviewPage() {
             <h2 className="text-[16px] font-semibold">Approval queue</h2>
             <Link
               href="/pc/approvals"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-[#60a5fa] hover:underline"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               Open queue
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -363,7 +363,7 @@ export default function PcOverviewPage() {
             <h2 className="text-[16px] font-semibold">Recent applications</h2>
             <Link
               href="/pc/applications"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-[#60a5fa] hover:underline"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               Manage pipeline
               <ArrowUpRight className="h-3.5 w-3.5" />

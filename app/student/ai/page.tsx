@@ -262,11 +262,11 @@ export default function StudentAiStudioPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight">
-            AI Career Studio
+            Career Studio
           </h1>
           <p className="mt-1.5 text-[15px] text-muted-foreground">
-            Resume rubric evaluation, technical MCQ screening, and trajectory
-            coaching.
+            Get resume feedback, take tailored practice quizzes, and see what to
+            work on next.
           </p>
         </div>
 
@@ -314,24 +314,24 @@ export default function StudentAiStudioPage() {
       )}
 
       {isRunning && (
-        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-4 py-3 text-[13px] text-foreground">
-          <Loader2 className="h-4 w-4 animate-spin text-[#3b82f6] shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-4 py-3 text-[14px] text-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-foreground shrink-0" />
           <span>
-            Analyzing resume PDF and updating pgvector job-match embedding...
+            Reviewing your resume PDF and updating your drive match scores...
           </span>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT 7 COLS: ATS REPORT */}
-        <div className="lg:col-span-7 rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card">
+        <div className="lg:col-span-7 rounded-lg border border-border bg-card">
           <div className="flex items-center justify-between border-b border-border px-6 py-5">
             <div>
-              <h2 className="text-[18px] font-semibold">ATS Resume Audit</h2>
+              <h2 className="text-[18px] font-semibold">Resume Review</h2>
               <p className="text-[13px] text-muted-foreground mt-0.5">
                 {analysis
-                  ? `${analysis.domain.label} · Analyzed ${formatDate(analysis.meta.generatedAt)} · ${analysis.source.pageCount} page${analysis.source.pageCount === 1 ? "" : "s"}`
-                  : "Upload a PDF or run analysis on your profile resume."}
+                  ? `${analysis.domain.label} · Reviewed ${formatDate(analysis.meta.generatedAt)} · ${analysis.source.pageCount} page${analysis.source.pageCount === 1 ? "" : "s"}`
+                  : "Upload a PDF or check the resume saved on your profile."}
               </p>
             </div>
             {analysis && (
@@ -347,10 +347,10 @@ export default function StudentAiStudioPage() {
               </div>
             ) : !analysis ? (
               <div className="rounded-md border border-dashed border-border py-12 px-4 text-center">
-                <p className="text-[14px] font-medium">No resume analyzed yet</p>
-                <p className="mt-1 text-[12px] text-muted-foreground max-w-sm mx-auto">
-                  Analyze your resume PDF to compute Document Quality, Role Fit,
-                  missing core skills, and pgvector drive match scores.
+                <p className="text-[15px] font-medium">No resume reviewed yet</p>
+                <p className="mt-1 text-[13px] text-muted-foreground max-w-sm mx-auto">
+                  Review your resume PDF to get your quality score, missing
+                  skills, and personalized drive match scores.
                 </p>
                 <div className="mt-4 flex justify-center gap-2">
                   <Button
@@ -412,7 +412,7 @@ export default function StudentAiStudioPage() {
 
                 <Tabs defaultValue="breakdown" className="w-full">
                   <TabsList>
-                    <TabsTrigger value="breakdown">Rubric &amp; Checks</TabsTrigger>
+                    <TabsTrigger value="breakdown">Score breakdown</TabsTrigger>
                     <TabsTrigger value="skills">
                       Skills ({analysis.skills.matched.length}/
                       {analysis.skills.matched.length +
@@ -572,11 +572,11 @@ export default function StudentAiStudioPage() {
           <div className="rounded-lg border border-border bg-card">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
-                <h2 className="text-[15px] font-semibold">
-                  Technical screening
+                <h2 className="text-[16px] font-semibold">
+                  Practice quiz
                 </h2>
-                <p className="text-[12px] text-muted-foreground mt-0.5">
-                  5 scenario MCQs built from your claimed skills.
+                <p className="text-[13px] text-muted-foreground mt-0.5">
+                  5 questions tailored to the skills on your resume.
                 </p>
               </div>
               {history?.demoMode && (
@@ -626,9 +626,9 @@ export default function StudentAiStudioPage() {
                   </div>
                 </div>
               ) : (
-                <p className="text-[12px] text-muted-foreground">
-                  Complete one screening to establish your assessment baseline
-                  and unlock the trajectory report below.
+                <p className="text-[13px] text-muted-foreground">
+                  Take one practice quiz to check your readiness and unlock your
+                  personal coaching plan below.
                 </p>
               )}
             </div>
@@ -638,11 +638,11 @@ export default function StudentAiStudioPage() {
           <div className="rounded-lg border border-border bg-card">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
-                <h2 className="text-[15px] font-semibold">
-                  Trajectory coaching
+                <h2 className="text-[16px] font-semibold">
+                  Personal coaching
                 </h2>
-                <p className="text-[12px] text-muted-foreground mt-0.5">
-                  Resume baseline combined with recent test scores.
+                <p className="text-[13px] text-muted-foreground mt-0.5">
+                  Next steps based on your resume and recent quiz scores.
                 </p>
               </div>
               {improvisor?.report && (

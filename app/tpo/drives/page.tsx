@@ -120,7 +120,7 @@ export default function TpoDrivesPage() {
         </h1>
         <p className="mt-1 text-[15px] text-muted-foreground">
           Read-only record of campus drives, eligibility criteria, and partner
-          companies. Click any drive to inspect top AI-matched students.
+          companies. Click any drive to see the best-matching students.
         </p>
       </div>
 
@@ -288,9 +288,10 @@ export default function TpoDrivesPage() {
         {matchJob && (
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Top AI-Matched Students — {matchJob.title}</DialogTitle>
+              <DialogTitle>Top Matching Students — {matchJob.title}</DialogTitle>
               <DialogDescription>
-                Read-only pgvector similarity preview for this placement drive.
+                Approved students ranked by how closely their resume matches
+                this placement drive.
               </DialogDescription>
             </DialogHeader>
             <div className="mt-4">
@@ -301,7 +302,7 @@ export default function TpoDrivesPage() {
                 </div>
               ) : candidates.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  No vector matches available for this drive yet.
+                  No match scores calculated for this drive yet.
                 </p>
               ) : (
                 <Table>

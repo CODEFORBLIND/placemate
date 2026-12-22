@@ -137,11 +137,7 @@ export default function StudentOffersPage() {
           {offers.map((offer) => (
             <Card
               key={offer.id}
-              className={`border-border bg-card shadow-none ${
-                offer.status === "PENDING"
-                  ? "border-t-2 border-t-[#3b82f6]"
-                  : ""
-              }`}
+              className="border-border bg-card shadow-none"
             >
               <CardHeader>
                 <div className="flex items-start justify-between gap-3">

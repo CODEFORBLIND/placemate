@@ -58,8 +58,8 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       className={cn(
         "relative inline-flex items-center justify-center gap-2 pb-3 pt-1 text-[14px] font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-45",
         "data-active:text-foreground",
-        "after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-[#3b82f6] after:opacity-0 after:transition-opacity data-active:after:opacity-100",
-        "in-data-[variant=segmented]:rounded-[4px] in-data-[variant=segmented]:px-3.5 in-data-[variant=segmented]:py-1.5 in-data-[variant=segmented]:after:hidden in-data-[variant=segmented]:data-active:bg-[#1e2436] in-data-[variant=segmented]:data-active:text-white",
+        "after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-foreground after:opacity-0 after:transition-opacity data-active:after:opacity-100",
+        "in-data-[variant=segmented]:rounded-[4px] in-data-[variant=segmented]:px-3.5 in-data-[variant=segmented]:py-1.5 in-data-[variant=segmented]:after:hidden in-data-[variant=segmented]:data-active:bg-[#222228] in-data-[variant=segmented]:data-active:text-white",
         className,
       )}
       {...props}
