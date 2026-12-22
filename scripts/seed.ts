@@ -186,7 +186,24 @@ async function main() {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const db = getSupabaseAdmin();
 
-  // 1. Seed PC Coordinator + 4 Demo Students
+  // 1. Seed TPO Admin (COORDINATOR) + PC Member (MEMBER) + 4 Demo Students
+  await upsertStudent({
+    email: "tpo@unipune.ac.in",
+    passwordHash,
+    fullName: "Dr. Meera Kulkarni",
+    rollNo: "TPO-001",
+    contactNo: "+91 98765 00000",
+    courseName: "MCA",
+    enrollmentYear: 2020,
+    graduationYear: 2026,
+    cgpa: 9.5,
+    backlogs: 0,
+    activeBacklogs: 0,
+    preferredRoles: ["Placement Oversight"],
+    profileStatus: "APPROVED",
+    pcRole: "COORDINATOR",
+  });
+
   await upsertStudent({
     email: "pc@unipune.ac.in",
     passwordHash,
@@ -201,7 +218,7 @@ async function main() {
     activeBacklogs: 0,
     preferredRoles: ["Full Stack Developer", "Backend Engineer"],
     profileStatus: "APPROVED",
-    pcRole: "COORDINATOR",
+    pcRole: "MEMBER",
   });
 
   const aaravId = await upsertStudent({
@@ -444,7 +461,8 @@ async function main() {
   console.log("Embeddings backfilled:", embedSummary);
 
   console.log("\nSeed complete! Demo accounts (password: password123):");
-  console.log("  PC Coordinator : pc@unipune.ac.in");
+  console.log("  Admin (TPO)    : tpo@unipune.ac.in");
+  console.log("  PC Member      : pc@unipune.ac.in");
   console.log("  Student (Placed): aarav@unipune.ac.in");
   console.log("  Student (Active): diya@unipune.ac.in");
   console.log("  Student (Pending): kabir@unipune.ac.in");

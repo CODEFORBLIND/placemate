@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AuthProvider } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
-
-const geistMonoHeading = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-heading",
-});
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -20,32 +16,32 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PlaceMate",
-  description: "Multi-Agent Placement Cell Automation Platform",
+  title: "PlaceMate — Campus Placement Platform",
+  description:
+    "Placement Cell automation and AI career readiness platform for Pune University Computer Science.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
       className={cn(
-        "h-full",
-        "antialiased",
+        "dark h-full antialiased",
         geistSans.variable,
         geistMono.variable,
-        geistMonoHeading.variable,
       )}
       suppressHydrationWarning
     >
-      <head />
-      <body className="min-h-full flex flex-col overflow-clip">
+      <body className="min-h-full bg-background text-foreground font-sans">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="dark"
+          forcedTheme="dark"
           disableTransitionOnChange
         >
-          {children}
+          <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
       </body>
     </html>
