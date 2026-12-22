@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { AiQuotaError } from "@/lib/ai";
+import { AiQuotaError, isDemoMode } from "@/lib/ai";
 import { MAX_RESUME_BYTES, assertPdfBytes } from "@/lib/ats/resume-parser";
 import { decideNext, type Failure } from "@/lib/ats/queue-policy";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -9,6 +9,7 @@ import { ATS_RUBRIC_VERSION, type AtsAnalysis } from "@/schemas/ats.schema";
 import { analyzeResume, resolveKnownDomain } from "./ats.service";
 import { AppError, NotFoundError, ValidationError } from "./errors";
 import * as studentService from "./student.service";
+import * as matcherService from "./matcher.service";
 
 const BUCKET = "resumes";
 const MAX_NEW_ANALYSES_PER_HOUR = 5;
@@ -134,9 +135,11 @@ export async function submit(input: SubmitInput): Promise<{ job: JobView; should
     };
   }
 
-  const recent = await repo.countCreatedSince(studentId, new Date(Date.now() - 60 * 60 * 1000));
-  if (recent >= MAX_NEW_ANALYSES_PER_HOUR)
-    throw new AppError("You have analysed your resume several times in the last hour. Please try again later.", 429);
+  if (!isDemoMode()) {
+    const recent = await repo.countCreatedSince(studentId, new Date(Date.now() - 60 * 60 * 1000));
+    if (recent >= MAX_NEW_ANALYSES_PER_HOUR)
+      throw new AppError("You have analysed your resume several times in the last hour. Please try again later.", 429);
+  }
 
   const { row, created } = await repo.insertQueued({
     studentId,
@@ -225,6 +228,13 @@ export async function runJob(jobId: number): Promise<void> {
       return analyzeResume(bytes, { domainOverride: job.domain_override, preferredRoles: job.preferred_roles });
     });
     await repo.markDone(job.id, analysis);
+    // Keep the student's pgvector profile embedding in sync with their newly parsed resume
+    await matcherService.syncStudentEmbedding(job.student_id, analysis).catch((err) => {
+      console.warn(
+        `[ats] job ${job.id}: student embedding sync skipped:`,
+        err instanceof Error ? err.message : err,
+      );
+    });
     console.info(
       `[ats] job ${job.id} done in ${Math.round((Date.now() - started) / 1000)}s ` +
         `(${analysis.meta.model}, ${analysis.meta.usage.totalTokens} tokens)`,

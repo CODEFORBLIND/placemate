@@ -12,14 +12,25 @@ import {
 export type { RecordAssessmentInput, UpdateAssessmentInput };
 export type { Assessment };
 
+export type PerformanceLevel = "Best" | "Average" | "Poor" | "Not assessed";
+
 export type Performance = {
   studentId: number;
   total: number;
   averagePercent: number;
   highestPercent: number;
   latestPercent: number | null;
-  level: "Best" | "Average" | "Poor" | "Not assessed";
+  level: PerformanceLevel;
 };
+
+export function classifyPerformanceLevel(
+  averagePercent: number | null,
+): PerformanceLevel {
+  if (averagePercent === null) return "Not assessed";
+  if (averagePercent >= 80) return "Best";
+  if (averagePercent < 50) return "Poor";
+  return "Average";
+}
 
 export async function getById(id: number): Promise<Assessment> {
   const assessment = await assessmentRepo.findById(id);
@@ -43,6 +54,7 @@ export async function record(
   const data = validate(recordAssessmentSchema, input);
   const student = await studentRepo.findById(data.studentId);
   if (!student) throw new NotFoundError("Student", data.studentId);
+
   return assessmentRepo.create({
     student_id: data.studentId,
     title: data.title,
@@ -59,10 +71,13 @@ export async function update(
 ): Promise<Assessment> {
   const current = await getById(id);
   const data = validate(updateAssessmentSchema, input);
+
   const score = data.score ?? current.score;
   const maxScore = data.maxScore ?? current.max_score;
-  if (score > maxScore)
+  if (score > maxScore) {
     throw new ValidationError("Score cannot exceed max score");
+  }
+
   return assessmentRepo.update(id, {
     title: data.title,
     summary: data.summary,
@@ -72,11 +87,16 @@ export async function update(
   });
 }
 
+/**
+ * Calculates performance metrics across completed assessments only
+ * (in-progress Tutor Agent sessions are excluded).
+ */
 export async function performance(studentId: number): Promise<Performance> {
   const student = await studentRepo.findById(studentId);
   if (!student) throw new NotFoundError("Student", studentId);
-  const list = await assessmentRepo.findByStudentId(studentId, 1, 200);
-  if (list.length === 0)
+
+  const completed = await assessmentRepo.findCompletedByStudentId(studentId, 200);
+  if (completed.length === 0) {
     return {
       studentId,
       total: 0,
@@ -85,17 +105,20 @@ export async function performance(studentId: number): Promise<Performance> {
       latestPercent: null,
       level: "Not assessed",
     };
-  const percents = list.map((a) => (a.score / a.max_score) * 100);
+  }
+
+  const percents = completed.map((a) => (a.score / a.max_score) * 100);
   const average = Math.round(
     percents.reduce((sum, p) => sum + p, 0) / percents.length,
   );
+
   return {
     studentId,
-    total: list.length,
+    total: completed.length,
     averagePercent: average,
     highestPercent: Math.round(Math.max(...percents)),
     latestPercent: Math.round(percents[0]),
-    level: average >= 80 ? "Best" : average < 50 ? "Poor" : "Average",
+    level: classifyPerformanceLevel(average),
   };
 }
 

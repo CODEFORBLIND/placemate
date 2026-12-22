@@ -1,6 +1,6 @@
 import * as offerRepo from "@/repositories/offer.repository";
 import * as applicationRepo from "@/repositories/application.repository";
-import type { Offer } from "@/repositories/offer.repository";
+import type { Offer, OfferWithDetails } from "@/repositories/offer.repository";
 import {
   NotFoundError,
   ValidationError,
@@ -18,7 +18,7 @@ import {
 } from "@/schemas/offer.schema";
 
 export type { CreateOfferInput, RespondOfferInput, UpdateOfferInput };
-export type { Offer };
+export type { Offer, OfferWithDetails };
 
 export async function getById(id: number): Promise<Offer> {
   const offer = await offerRepo.findById(id);
@@ -36,11 +36,14 @@ export async function listByStudent(
   studentId: number,
   page = 1,
   limit = 20,
-): Promise<Offer[]> {
+): Promise<OfferWithDetails[]> {
   return offerRepo.findByStudentId(studentId, page, limit);
 }
 
-export async function list(page = 1, limit = 20): Promise<Offer[]> {
+export async function list(
+  page = 1,
+  limit = 20,
+): Promise<OfferWithDetails[]> {
   return offerRepo.findMany(page, limit);
 }
 
