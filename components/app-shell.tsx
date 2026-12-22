@@ -38,10 +38,10 @@ function initialsOf(name?: string | null, email?: string) {
 }
 
 /**
- * Open-plane dark enterprise shell:
- * - Same #0a0a0b ground for sidebar and canvas, separated by a single 1px rule
- * - Zero redundant empty top bar on desktop; folds cleanly to a 48px bar on mobile
- * - Active nav indicated by brightness + subtle neutral pill (zero coloured chrome)
+ * Scaled enterprise workspace shell:
+ * - 264px sidebar with comfortable 42px nav targets and 15px labels
+ * - Cobalt accent used architecturally on brand mark and active nav focus
+ * - Generous 1360px canvas for clear readability on laptops and projectors
  */
 export function AppShell({
   allowedRole,
@@ -82,18 +82,18 @@ export function AppShell({
   ) {
     return (
       <div className="flex min-h-screen bg-background">
-        <div className="hidden w-[228px] border-r border-sidebar-border p-4 lg:block">
-          <Skeleton className="mb-6 h-6 w-28" />
-          <div className="space-y-1.5">
+        <div className="hidden w-[264px] border-r border-sidebar-border p-5 lg:block">
+          <Skeleton className="mb-8 h-8 w-36" />
+          <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-8 w-full" />
+              <Skeleton key={i} className="h-10 w-full" />
             ))}
           </div>
         </div>
-        <div className="flex-1 px-8 py-8 max-w-[1200px] space-y-6">
-          <Skeleton className="h-7 w-48" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-64 w-full" />
+        <div className="flex-1 px-10 py-10 max-w-[1360px] space-y-6">
+          <Skeleton className="h-9 w-60" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-72 w-full" />
         </div>
       </div>
     );
@@ -115,33 +115,31 @@ export function AppShell({
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-sidebar text-sidebar-foreground">
       <div>
-        {/* Product identity + workspace scope */}
-        <div className="px-4 pt-5 pb-4">
+        <div className="border-b border-sidebar-border px-5 py-5">
           <Link
             href={navItems[0]?.href ?? "/"}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-3"
           >
-            <BrandMark />
+            <BrandMark className="h-8 w-8" />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[14px] font-semibold tracking-tight text-foreground">
+                <span className="text-[16px] font-semibold tracking-tight text-foreground">
                   PlaceMate
                 </span>
                 {portalBadge && (
-                  <span className="rounded-[4px] border border-[#2a2a30] px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground leading-none">
+                  <span className="rounded-[4px] border border-[#3b82f6]/35 bg-[#131d33] px-1.5 py-0.5 text-[11px] font-medium text-[#60a5fa] leading-none">
                     {portalBadge}
                   </span>
                 )}
               </div>
-              <div className="mt-0.5 truncate text-[12px] text-muted-foreground">
+              <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
                 SPPU CS · {portalLabel}
               </div>
             </div>
           </Link>
         </div>
 
-        {/* Navigation links — brightness-based active state, zero coloured left bars */}
-        <nav className="space-y-0.5 px-2.5 pt-2" aria-label={portalLabel}>
+        <nav className="space-y-1 px-3 pt-4" aria-label={portalLabel}>
           {navItems.map((item) => {
             const active = isActive(item.href);
             const Icon = item.icon;
@@ -151,23 +149,23 @@ export function AppShell({
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex h-[34px] items-center justify-between rounded-[6px] px-2.5 text-[13px] transition-colors",
+                  "flex h-[42px] items-center justify-between rounded-md border px-3 text-[15px] transition-colors",
                   active
-                    ? "bg-[#1a1a1f] font-medium text-white"
-                    : "font-normal text-[#9a9aa4] hover:bg-[#141417] hover:text-[#e4e4e7]",
+                    ? "border-[#2563eb]/35 bg-[#141a29] font-medium text-white"
+                    : "border-transparent font-normal text-[#a0a0ae] hover:bg-[#14151c] hover:text-foreground",
                 )}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex items-center gap-3">
                   <Icon
                     className={cn(
-                      "h-4 w-4",
-                      active ? "text-white" : "text-[#7a7a85]",
+                      "h-[18px] w-[18px]",
+                      active ? "text-[#60a5fa]" : "text-[#7c7c8c]",
                     )}
                   />
                   {item.label}
                 </span>
                 {item.badge !== undefined && item.badge !== 0 && (
-                  <span className="rounded-[4px] bg-[#242429] px-1.5 py-0.5 text-[11px] font-medium text-foreground tabular-nums">
+                  <span className="rounded-[4px] bg-[#1e263b] px-2 py-0.5 text-[12px] font-medium text-[#93c5fd] tabular-nums">
                     {item.badge}
                   </span>
                 )}
@@ -177,17 +175,16 @@ export function AppShell({
         </nav>
       </div>
 
-      {/* Account footer */}
-      <div className="border-t border-sidebar-border px-3 py-3 space-y-1.5">
-        <div className="flex items-center gap-2.5 px-1.5 py-1">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#2a2a30] bg-[#16161a] text-[11px] font-medium text-[#d4d4dc]">
+      <div className="border-t border-sidebar-border p-4 space-y-2">
+        <div className="flex items-center gap-3 px-1.5 py-1">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#2c354f] bg-[#141926] text-[12px] font-semibold text-[#93c5fd]">
             {initialsOf(session.student?.full_name, session.user.email)}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-medium text-foreground leading-tight">
+            <div className="truncate text-[14px] font-medium text-foreground leading-tight">
               {displayName}
             </div>
-            <div className="truncate font-mono text-[11px] text-muted-foreground">
+            <div className="truncate font-mono text-[12px] text-muted-foreground">
               {subLabel}
             </div>
           </div>
@@ -195,9 +192,9 @@ export function AppShell({
         <button
           type="button"
           onClick={() => router.push("/logout")}
-          className="flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-[12px] text-muted-foreground transition-colors hover:bg-[#141417] hover:text-foreground"
+          className="flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-[#161720] hover:text-foreground"
         >
-          <LogOut className="h-3.5 w-3.5" />
+          <LogOut className="h-4 w-4" />
           Sign out
         </button>
       </div>
@@ -207,7 +204,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {/* Desktop sidebar */}
-      <aside className="hidden w-[228px] shrink-0 border-r border-sidebar-border lg:block">
+      <aside className="hidden w-[264px] shrink-0 border-r border-sidebar-border lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
@@ -218,14 +215,14 @@ export function AppShell({
             className="fixed inset-0 bg-black/75"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-[240px] max-w-[82vw] border-r border-sidebar-border">
+          <div className="relative z-10 w-[264px] max-w-[85vw] border-r border-sidebar-border">
             <button
               type="button"
               aria-label="Close navigation"
               onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-4 z-20 rounded-md p-1 text-muted-foreground hover:bg-[#1a1a1f] hover:text-foreground"
+              className="absolute right-3 top-4 z-20 rounded-md p-1.5 text-muted-foreground hover:bg-[#1a1a22] hover:text-foreground"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
             {sidebarContent}
           </div>
@@ -234,29 +231,29 @@ export function AppShell({
 
       {/* Main canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile-only compact 48px bar */}
-        <header className="flex h-12 items-center justify-between border-b border-border bg-background px-4 lg:hidden">
-          <div className="flex items-center gap-2.5">
+        {/* Mobile header */}
+        <header className="flex h-14 items-center justify-between border-b border-border bg-background px-4 lg:hidden">
+          <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon-sm"
               aria-label="Open navigation"
               onClick={() => setMobileOpen(true)}
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </Button>
-            <span className="text-[14px] font-semibold">
+            <span className="text-[16px] font-semibold">
               {activeNav?.label ?? portalLabel}
             </span>
           </div>
           {portalBadge && (
-            <span className="rounded-[4px] border border-[#2a2a30] px-1.5 py-0.5 text-[11px] text-muted-foreground">
+            <span className="rounded-[4px] border border-[#3b82f6]/35 bg-[#131d33] px-2 py-0.5 text-[12px] text-[#60a5fa]">
               {portalBadge}
             </span>
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 py-6 sm:px-6 lg:px-9 lg:py-8">
+        <main className="mx-auto w-full max-w-[1360px] flex-1 px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
           {children}
         </main>
       </div>

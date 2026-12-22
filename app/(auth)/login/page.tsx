@@ -12,16 +12,24 @@ import { BrandMark } from "@/components/brand-mark";
 import { apiRequest, ApiError } from "@/lib/client-api";
 import { useAuth, homeRouteForSession } from "@/components/auth-provider";
 
+const DEMO_ROLE_EMAILS: Record<string, string> = {
+  student: "diya@unipune.ac.in",
+  pc: "pc@unipune.ac.in",
+  tpo: "tpo@unipune.ac.in",
+};
+
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { session, loading, refresh } = useAuth();
 
   const initialTab = searchParams.get("tab") === "signup" ? "signup" : "login";
-  const [tab, setTab] = useState<"login" | "signup">(initialTab);
+  const roleParam = searchParams.get("role") ?? "";
+  const prefilledEmail = DEMO_ROLE_EMAILS[roleParam] ?? "";
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [tab, setTab] = useState<"login" | "signup">(initialTab);
+  const [email, setEmail] = useState(prefilledEmail);
+  const [password, setPassword] = useState(prefilledEmail ? "password123" : "");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,56 +105,67 @@ function LoginFormContent() {
 
   return (
     <div className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Context Panel (Desktop) */}
-      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between border-r border-border bg-sidebar p-10">
-        <Link href="/" className="flex items-center gap-2.5">
-          <BrandMark className="h-7 w-7" />
-          <span className="text-sm font-semibold tracking-tight">PlaceMate</span>
+      {/* Left Architectural Cobalt Brand Panel */}
+      <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between overflow-hidden border-r border-border bg-[#0c0d13] p-12">
+        <div
+          aria-hidden="true"
+          className="cobalt-grid-bg pointer-events-none absolute inset-0 opacity-65"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#2563eb]/15 blur-[100px]"
+        />
+
+        <Link href="/" className="relative flex items-center gap-3">
+          <BrandMark className="h-8 w-8" />
+          <span className="text-[16px] font-semibold tracking-tight">
+            PlaceMate
+          </span>
         </Link>
 
-        <div className="space-y-4 max-w-sm">
-          <h1 className="text-2xl font-semibold tracking-tight leading-snug">
-            One account, routed straight to your placement workspace.
+        <div className="relative space-y-5 max-w-md">
+          <h1 className="text-[32px] font-semibold tracking-tight leading-[1.15]">
+            One login, routed directly to your role workspace.
           </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Students track applications, offers, and AI career readiness.
-            Placement Cell members verify profiles and run drives. The TPO views
-            department-wide outcomes in a clean read-only console.
+          <p className="text-[15px] leading-[1.6] text-muted-foreground">
+            Students discover vector-matched drives and run AI career prep.
+            Placement Cell members manage approvals, drives, and offers. The TPO
+            views live departmental placement outcomes.
           </p>
         </div>
 
-        <div className="text-xs text-muted-foreground">
+        <div className="relative text-[13px] text-muted-foreground">
           Department of Computer Science · Savitribai Phule Pune University
         </div>
       </div>
 
-      {/* Right Auth Form */}
-      <div className="lg:col-span-7 flex flex-col items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-sm space-y-6">
+      {/* Right Auth Column */}
+      <div className="lg:col-span-7 flex flex-col items-center justify-center p-6 sm:p-12">
+        <div className="w-full max-w-[440px] space-y-7">
           <div className="flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-2 text-[14px] text-muted-foreground hover:text-foreground transition-colors"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Overview
+              <ArrowLeft className="h-4 w-4" />
+              Back to home
             </Link>
             <div className="flex items-center gap-2 lg:hidden">
-              <BrandMark className="h-6 w-6" />
-              <span className="text-sm font-semibold">PlaceMate</span>
+              <BrandMark className="h-7 w-7" />
+              <span className="text-[15px] font-semibold">PlaceMate</span>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight">
+          <div className="space-y-1.5">
+            <h2 className="text-[28px] font-semibold tracking-tight">
               {tab === "login"
                 ? "Sign in to PlaceMate"
                 : "Create student account"}
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               {tab === "login"
-                ? "Enter your university credentials to continue."
-                : "Next, fill your academic profile and upload your PDF resume."}
+                ? "Use your university credentials or pick a seeded demo role below."
+                : "Next, complete your academic profile and upload your resume PDF."}
             </p>
           </div>
 
@@ -158,22 +177,24 @@ function LoginFormContent() {
             }}
             className="w-full"
           >
-            <TabsList className="mb-5">
+            <TabsList className="mb-2">
               <TabsTrigger value="login">Sign in</TabsTrigger>
               <TabsTrigger value="signup">Student sign up</TabsTrigger>
             </TabsList>
 
             {error && (
-              <div className="mb-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-rose-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+              <div className="flex items-start gap-2.5 rounded-md border border-[#4c202c] bg-[#261218] px-4 py-3 text-[14px] text-[#f47b92]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             <TabsContent value="login">
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="login-email">University email</Label>
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="login-email" className="text-[14px]">
+                    University email
+                  </Label>
                   <Input
                     id="login-email"
                     type="email"
@@ -184,8 +205,10 @@ function LoginFormContent() {
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="login-password">Password</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="login-password" className="text-[14px]">
+                    Password
+                  </Label>
                   <Input
                     id="login-password"
                     type="password"
@@ -196,7 +219,12 @@ function LoginFormContent() {
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={submitting}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={submitting}
+                >
                   {submitting && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
@@ -204,15 +232,15 @@ function LoginFormContent() {
                 </Button>
               </form>
 
-              <div className="mt-7 border-t border-border pt-5">
-                <p className="text-xs text-muted-foreground mb-2.5">
-                  Quick-fill demo accounts:
+              <div className="mt-8 border-t border-border pt-6">
+                <p className="text-[13px] text-muted-foreground mb-3">
+                  Quick-fill demo role:
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-2.5">
                   <Button
                     type="button"
                     variant="outline"
-                    size="xs"
+                    size="sm"
                     onClick={() => fillDemo("diya@unipune.ac.in")}
                   >
                     Student
@@ -220,7 +248,7 @@ function LoginFormContent() {
                   <Button
                     type="button"
                     variant="outline"
-                    size="xs"
+                    size="sm"
                     onClick={() => fillDemo("pc@unipune.ac.in")}
                   >
                     PC Member
@@ -228,7 +256,7 @@ function LoginFormContent() {
                   <Button
                     type="button"
                     variant="outline"
-                    size="xs"
+                    size="sm"
                     onClick={() => fillDemo("tpo@unipune.ac.in")}
                   >
                     TPO Admin
@@ -238,9 +266,11 @@ function LoginFormContent() {
             </TabsContent>
 
             <TabsContent value="signup">
-              <form onSubmit={handleSignup} className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-email">University email</Label>
+              <form onSubmit={handleSignup} className="space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="signup-email" className="text-[14px]">
+                    University email
+                  </Label>
                   <Input
                     id="signup-email"
                     type="email"
@@ -251,8 +281,10 @@ function LoginFormContent() {
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-password">Password</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-password" className="text-[14px]">
+                    Password
+                  </Label>
                   <Input
                     id="signup-password"
                     type="password"
@@ -263,8 +295,10 @@ function LoginFormContent() {
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-confirm">Confirm password</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-confirm" className="text-[14px]">
+                    Confirm password
+                  </Label>
                   <Input
                     id="signup-confirm"
                     type="password"
@@ -275,7 +309,12 @@ function LoginFormContent() {
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={submitting}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={submitting}
+                >
                   {submitting && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}

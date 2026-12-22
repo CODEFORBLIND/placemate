@@ -41,47 +41,47 @@
 }
 
 /*
- * True neutral dark enterprise palette:
- * - Zero navy/slate tint, zero neon chrome
- * - Inverted crisp white primary button (#FAFAFA on #0A0A0A)
- * - Colour reserved strictly for data marks and semantic status
+ * Enterprise Dark + Electric Cobalt Accent System
+ * - Neutral obsidian surfaces (#09090B / #111115) for calm legibility
+ * - Electric Cobalt (#2563EB / #3B82F6 / #60A5FA) as architectural signature
  */
 :root,
 .dark {
   --radius: 6px;
-  --background: #0a0a0b;
-  --foreground: #f4f4f5;
-  --card: #111113;
-  --card-foreground: #f4f4f5;
-  --popover: #161619;
-  --popover-foreground: #f4f4f5;
-  --primary: #fafafa;
-  --primary-foreground: #09090b;
-  --secondary: #1b1b1e;
-  --secondary-foreground: #e4e4e7;
-  --muted: #161618;
-  --muted-foreground: #9a9aa4;
-  --accent: #1d1d21;
-  --accent-foreground: #f4f4f5;
+  --background: #09090b;
+  --foreground: #f4f4f6;
+  --card: #111115;
+  --card-foreground: #f4f4f6;
+  --popover: #15151b;
+  --popover-foreground: #f4f4f6;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #1a1a21;
+  --secondary-foreground: #e6e6ec;
+  --muted: #16161c;
+  --muted-foreground: #9c9caa;
+  --accent: #1c1d26;
+  --accent-foreground: #f4f4f6;
   --destructive: #e5566f;
-  --border: #222226;
-  --input: #2d2d33;
-  --ring: #71717a;
+  --border: #23232c;
+  --input: #2e2e39;
+  --ring: #3b82f6;
 
-  /* Data & semantic tokens */
-  --data-accent: #3b82f6;
+  --cobalt: #3b82f6;
+  --cobalt-soft: #60a5fa;
+  --cobalt-deep: #1d4ed8;
   --positive: #3fc07a;
-  --warning: #e5a00d;
-  --negative: #e5566f;
+  --warning: #e5a835;
+  --negative: #e86b82;
 
-  --sidebar: #0a0a0b;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #fafafa;
-  --sidebar-primary-foreground: #09090b;
-  --sidebar-accent: #18181b;
+  --sidebar: #0c0c10;
+  --sidebar-foreground: #f4f4f6;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #161822;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e1e22;
-  --sidebar-ring: #71717a;
+  --sidebar-border: #1e1e26;
+  --sidebar-ring: #3b82f6;
 }
 
 @layer base {
@@ -96,12 +96,11 @@
 
   body {
     @apply bg-background text-foreground;
-    caret-color: #fafafa;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    caret-color: #60a5fa;
   }
 
   ::selection {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(59, 130, 246, 0.32);
     color: #ffffff;
   }
 
@@ -111,26 +110,34 @@
   }
 
   a {
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #0a0a0b;
+    background: #09090b;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #26262b;
+    background: #272732;
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3a42;
+    background: #3b82f6;
   }
+}
+
+/* Subtle architectural grid for hero showcase */
+.cobalt-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .tabular-nums {

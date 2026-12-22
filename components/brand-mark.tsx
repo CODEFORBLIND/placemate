@@ -1,28 +1,30 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
-/** Minimal monochrome architectural mark for PlaceMate (no coloured box). */
+/** Precision geometric brand mark using cobalt stroke and crisp white star core. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 28 28"
       fill="none"
       aria-hidden="true"
-      className={cn("h-5 w-5 shrink-0 text-foreground", className)}
+      className={cn("h-7 w-7 shrink-0", className)}
     >
       <rect
-        x="2"
-        y="2"
-        width="20"
-        height="20"
-        rx="4"
-        stroke="currentColor"
+        x="1.25"
+        y="1.25"
+        width="25.5"
+        height="25.5"
+        rx="6"
+        fill="#131929"
+        stroke="#3B82F6"
         strokeWidth="1.5"
       />
       <path
-        d="M12 6.2L13.7 10.3L17.8 12L13.7 13.7L12 17.8L10.3 13.7L6.2 12L10.3 10.3L12 6.2Z"
-        fill="currentColor"
+        d="M14 6.2L16.1 11.9L21.8 14L16.1 16.1L14 21.8L11.9 16.1L6.2 14L11.9 11.9L14 6.2Z"
+        fill="#60A5FA"
       />
+      <circle cx="14" cy="14" r="2" fill="#FFFFFF" />
     </svg>
   );
 }

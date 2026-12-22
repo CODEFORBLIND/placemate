@@ -20,7 +20,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "PlaceMate — SPPU Computer Science Placements",
   description:
-    "Placement Cell operations and student career readiness system for Savitribai Phule Pune University.",
+    "Placement Cell operations and AI career readiness platform for Savitribai Phule Pune University.",
 };
 
 export default function RootLayout({
@@ -36,7 +36,7 @@ export default function RootLayout({
       )}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background text-foreground font-sans text-[14px] leading-[1.5]">
+      <body className="min-h-full bg-background text-foreground font-sans text-[15px] leading-[1.55]">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

@@ -13,7 +13,7 @@ function Tabs({
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
-      className={cn("group/tabs flex flex-col gap-4", className)}
+      className={cn("group/tabs flex flex-col gap-5", className)}
       {...props}
     />
   );
@@ -25,9 +25,9 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default:
-          "w-full gap-5 border-b border-border bg-transparent p-0 rounded-none",
+          "w-full gap-7 border-b border-border bg-transparent p-0 rounded-none",
         segmented:
-          "w-fit gap-0.5 rounded-md border border-border bg-[#111113] p-0.5",
+          "w-fit gap-1 rounded-md border border-border bg-[#111115] p-1",
       },
     },
     defaultVariants: {
@@ -56,10 +56,10 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex items-center justify-center gap-1.5 pb-2.5 pt-1 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-45",
+        "relative inline-flex items-center justify-center gap-2 pb-3 pt-1 text-[14px] font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-45",
         "data-active:text-foreground",
-        "after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-foreground after:opacity-0 after:transition-opacity data-active:after:opacity-100",
-        "in-data-[variant=segmented]:rounded-[4px] in-data-[variant=segmented]:px-3 in-data-[variant=segmented]:py-1.5 in-data-[variant=segmented]:after:hidden in-data-[variant=segmented]:data-active:bg-[#222227]",
+        "after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-[#3b82f6] after:opacity-0 after:transition-opacity data-active:after:opacity-100",
+        "in-data-[variant=segmented]:rounded-[4px] in-data-[variant=segmented]:px-3.5 in-data-[variant=segmented]:py-1.5 in-data-[variant=segmented]:after:hidden in-data-[variant=segmented]:data-active:bg-[#1e2436] in-data-[variant=segmented]:data-active:text-white",
         className,
       )}
       {...props}
@@ -71,7 +71,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn("flex-1 text-[15px] outline-none", className)}
       {...props}
     />
   );
