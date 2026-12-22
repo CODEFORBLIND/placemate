@@ -1,567 +1,615 @@
 export type Json =
-    | string
-    | number
-    | boolean
-    | null
-    | { [key: string]: Json | undefined }
-    | Json[]
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
 
 export type Database = {
-    // Allows to automatically instantiate createClient with right options
-    // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-    __InternalSupabase: {
-        PostgrestVersion: "14.17"
-    }
-    graphql_public: {
-        Tables: {
-            [_ in never]: never
-        }
-        Views: {
-            [_ in never]: never
-        }
-        Functions: {
-            graphql: {
-                Args: {
-                    extensions?: Json
-                    operationName?: string
-                    query?: string
-                    variables?: Json
-                }
-                Returns: Json
-            }
-        }
-        Enums: {
-            [_ in never]: never
-        }
-        CompositeTypes: {
-            [_ in never]: never
-        }
-    }
-    public: {
-        Tables: {
-            applications: {
-                Row: {
-                    applied_on: string
-                    created_at: string
-                    id: number
-                    job_id: number
-                    remark: string | null
-                    status: Database["public"]["Enums"]["application_status"]
-                    student_id: number
-                    updated_at: string
-                }
-                Insert: {
-                    applied_on?: string
-                    created_at?: string
-                    id?: never
-                    job_id: number
-                    remark?: string | null
-                    status?: Database["public"]["Enums"]["application_status"]
-                    student_id: number
-                    updated_at?: string
-                }
-                Update: {
-                    applied_on?: string
-                    created_at?: string
-                    id?: never
-                    job_id?: number
-                    remark?: string | null
-                    status?: Database["public"]["Enums"]["application_status"]
-                    student_id?: number
-                    updated_at?: string
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "applications_job_id_fkey"
-                        columns: ["job_id"]
-                        isOneToOne: false
-                        referencedRelation: "jobs"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "applications_student_id_fkey"
-                        columns: ["student_id"]
-                        isOneToOne: false
-                        referencedRelation: "students"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            assessments: {
-                Row: {
-                    completed_at: string
-                    created_at: string
-                    id: number
-                    max_score: number
-                    score: number
-                    student_id: number
-                    summary: string | null
-                    title: string
-                    updated_at: string
-                }
-                Insert: {
-                    completed_at: string
-                    created_at?: string
-                    id?: never
-                    max_score: number
-                    score: number
-                    student_id: number
-                    summary?: string | null
-                    title: string
-                    updated_at?: string
-                }
-                Update: {
-                    completed_at?: string
-                    created_at?: string
-                    id?: never
-                    max_score?: number
-                    score?: number
-                    student_id?: number
-                    summary?: string | null
-                    title?: string
-                    updated_at?: string
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "assessments_student_id_fkey"
-                        columns: ["student_id"]
-                        isOneToOne: false
-                        referencedRelation: "students"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            companies: {
-                Row: {
-                    contact_email: string | null
-                    contact_no: string | null
-                    created_at: string
-                    description: string | null
-                    id: number
-                    industry: string | null
-                    is_hiring: boolean
-                    location: string | null
-                    name: string
-                    updated_at: string
-                    website: string | null
-                }
-                Insert: {
-                    contact_email?: string | null
-                    contact_no?: string | null
-                    created_at?: string
-                    description?: string | null
-                    id?: never
-                    industry?: string | null
-                    is_hiring?: boolean
-                    location?: string | null
-                    name: string
-                    updated_at?: string
-                    website?: string | null
-                }
-                Update: {
-                    contact_email?: string | null
-                    contact_no?: string | null
-                    created_at?: string
-                    description?: string | null
-                    id?: never
-                    industry?: string | null
-                    is_hiring?: boolean
-                    location?: string | null
-                    name?: string
-                    updated_at?: string
-                    website?: string | null
-                }
-                Relationships: []
-            }
-            jobs: {
-                Row: {
-                    application_deadline: string | null
-                    company_id: number
-                    created_at: string
-                    description: string
-                    id: number
-                    is_active: boolean
-                    job_embedding: string | null
-                    job_type: Database["public"]["Enums"]["job_type"]
-                    location: string | null
-                    max_backlogs: number | null
-                    min_cgpa: number | null
-                    preferred_courses: Database["public"]["Enums"]["course"][] | null
-                    title: string
-                    updated_at: string
-                }
-                Insert: {
-                    application_deadline?: string | null
-                    company_id: number
-                    created_at?: string
-                    description: string
-                    id?: never
-                    is_active?: boolean
-                    job_embedding?: string | null
-                    job_type: Database["public"]["Enums"]["job_type"]
-                    location?: string | null
-                    max_backlogs?: number | null
-                    min_cgpa?: number | null
-                    preferred_courses?: Database["public"]["Enums"]["course"][] | null
-                    title: string
-                    updated_at?: string
-                }
-                Update: {
-                    application_deadline?: string | null
-                    company_id?: number
-                    created_at?: string
-                    description?: string
-                    id?: never
-                    is_active?: boolean
-                    job_embedding?: string | null
-                    job_type?: Database["public"]["Enums"]["job_type"]
-                    location?: string | null
-                    max_backlogs?: number | null
-                    min_cgpa?: number | null
-                    preferred_courses?: Database["public"]["Enums"]["course"][] | null
-                    title?: string
-                    updated_at?: string
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "jobs_company_id_fkey"
-                        columns: ["company_id"]
-                        isOneToOne: false
-                        referencedRelation: "companies"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            offers: {
-                Row: {
-                    application_id: number
-                    created_at: string
-                    id: number
-                    internship_duration: number | null
-                    is_ppo: boolean
-                    joining_date: string | null
-                    offered_on: string
-                    role_offered: string
-                    status: Database["public"]["Enums"]["offer_status"]
-                    stipend: number | null
-                    updated_at: string
-                }
-                Insert: {
-                    application_id: number
-                    created_at?: string
-                    id?: never
-                    internship_duration?: number | null
-                    is_ppo?: boolean
-                    joining_date?: string | null
-                    offered_on?: string
-                    role_offered: string
-                    status?: Database["public"]["Enums"]["offer_status"]
-                    stipend?: number | null
-                    updated_at?: string
-                }
-                Update: {
-                    application_id?: number
-                    created_at?: string
-                    id?: never
-                    internship_duration?: number | null
-                    is_ppo?: boolean
-                    joining_date?: string | null
-                    offered_on?: string
-                    role_offered?: string
-                    status?: Database["public"]["Enums"]["offer_status"]
-                    stipend?: number | null
-                    updated_at?: string
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "offers_application_id_fkey"
-                        columns: ["application_id"]
-                        isOneToOne: true
-                        referencedRelation: "applications"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            students: {
-                Row: {
-                    active_backlogs: number
-                    backlogs: number
-                    cgpa: number | null
-                    contact_no: string | null
-                    course_name: Database["public"]["Enums"]["course"]
-                    created_at: string
-                    enrollment_year: number
-                    full_name: string
-                    graduation_year: number
-                    id: number
-                    pc_role: Database["public"]["Enums"]["pc_role"] | null
-                    preferred_roles: string[] | null
-                    profile_embedding: string | null
-                    profile_remark: string | null
-                    profile_status: Database["public"]["Enums"]["profile_status"]
-                    resume_storage_path: string | null
-                    roll_no: string
-                    updated_at: string
-                    user_id: number
-                }
-                Insert: {
-                    active_backlogs?: number
-                    backlogs?: number
-                    cgpa?: number | null
-                    contact_no?: string | null
-                    course_name: Database["public"]["Enums"]["course"]
-                    created_at?: string
-                    enrollment_year: number
-                    full_name: string
-                    graduation_year: number
-                    id?: never
-                    pc_role?: Database["public"]["Enums"]["pc_role"] | null
-                    preferred_roles?: string[] | null
-                    profile_embedding?: string | null
-                    profile_remark?: string | null
-                    profile_status?: Database["public"]["Enums"]["profile_status"]
-                    resume_storage_path?: string | null
-                    roll_no: string
-                    updated_at?: string
-                    user_id: number
-                }
-                Update: {
-                    active_backlogs?: number
-                    backlogs?: number
-                    cgpa?: number | null
-                    contact_no?: string | null
-                    course_name?: Database["public"]["Enums"]["course"]
-                    created_at?: string
-                    enrollment_year?: number
-                    full_name?: string
-                    graduation_year?: number
-                    id?: never
-                    pc_role?: Database["public"]["Enums"]["pc_role"] | null
-                    preferred_roles?: string[] | null
-                    profile_embedding?: string | null
-                    profile_remark?: string | null
-                    profile_status?: Database["public"]["Enums"]["profile_status"]
-                    resume_storage_path?: string | null
-                    roll_no?: string
-                    updated_at?: string
-                    user_id?: number
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "students_user_id_fkey"
-                        columns: ["user_id"]
-                        isOneToOne: true
-                        referencedRelation: "users"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            test: {
-                Row: {
-                    id: number
-                    message: string | null
-                }
-                Insert: {
-                    id?: number
-                    message?: string | null
-                }
-                Update: {
-                    id?: number
-                    message?: string | null
-                }
-                Relationships: []
-            }
-            users: {
-                Row: {
-                    created_at: string
-                    email: string
-                    id: number
-                    is_active: boolean
-                    last_login_at: string | null
-                    password_hash: string
-                    updated_at: string
-                }
-                Insert: {
-                    created_at?: string
-                    email: string
-                    id?: never
-                    is_active?: boolean
-                    last_login_at?: string | null
-                    password_hash: string
-                    updated_at?: string
-                }
-                Update: {
-                    created_at?: string
-                    email?: string
-                    id?: never
-                    is_active?: boolean
-                    last_login_at?: string | null
-                    password_hash?: string
-                    updated_at?: string
-                }
-                Relationships: []
-            }
-        }
-        Views: {
-            [_ in never]: never
-        }
-        Functions: {
-            [_ in never]: never
-        }
-        Enums: {
-            application_status:
-            | "APPLIED"
-            | "SHORTLISTED"
-            | "INTERVIEWING"
-            | "OFFERED"
-            | "REJECTED"
-            course: "MCA" | "MSC"
-            job_type: "REMOTE" | "ONSITE" | "HYBRID"
-            offer_status: "PENDING" | "ACCEPTED" | "REJECTED"
-            pc_role: "MEMBER" | "COORDINATOR"
-            profile_status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED"
-        }
-        CompositeTypes: {
-            [_ in never]: never
-        }
-    }
-}
+  __InternalSupabase: {
+    PostgrestVersion: "14.17";
+  };
+  public: {
+    Tables: {
+      users: {
+        Row: {
+          id: number;
+          email: string;
+          password_hash: string;
+          is_active: boolean;
+          last_login_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          email: string;
+          password_hash: string;
+          is_active?: boolean;
+          last_login_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          email?: string;
+          password_hash?: string;
+          is_active?: boolean;
+          last_login_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      students: {
+        Row: {
+          id: number;
+          user_id: number;
+          full_name: string;
+          roll_no: string;
+          contact_no: string | null;
+          course_name: Database["public"]["Enums"]["course"];
+          enrollment_year: number;
+          graduation_year: number;
+          cgpa: number | null;
+          backlogs: number;
+          active_backlogs: number;
+          preferred_roles: string[] | null;
+          resume_storage_path: string | null;
+          profile_status: Database["public"]["Enums"]["profile_status"];
+          profile_remark: string | null;
+          pc_role: Database["public"]["Enums"]["pc_role"] | null;
+          profile_embedding: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          user_id: number;
+          full_name: string;
+          roll_no: string;
+          contact_no?: string | null;
+          course_name: Database["public"]["Enums"]["course"];
+          enrollment_year: number;
+          graduation_year: number;
+          cgpa?: number | null;
+          backlogs?: number;
+          active_backlogs?: number;
+          preferred_roles?: string[] | null;
+          resume_storage_path?: string | null;
+          profile_status?: Database["public"]["Enums"]["profile_status"];
+          profile_remark?: string | null;
+          pc_role?: Database["public"]["Enums"]["pc_role"] | null;
+          profile_embedding?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          user_id?: number;
+          full_name?: string;
+          roll_no?: string;
+          contact_no?: string | null;
+          course_name?: Database["public"]["Enums"]["course"];
+          enrollment_year?: number;
+          graduation_year?: number;
+          cgpa?: number | null;
+          backlogs?: number;
+          active_backlogs?: number;
+          preferred_roles?: string[] | null;
+          resume_storage_path?: string | null;
+          profile_status?: Database["public"]["Enums"]["profile_status"];
+          profile_remark?: string | null;
+          pc_role?: Database["public"]["Enums"]["pc_role"] | null;
+          profile_embedding?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "students_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      companies: {
+        Row: {
+          id: number;
+          name: string;
+          location: string | null;
+          contact_email: string | null;
+          contact_no: string | null;
+          website: string | null;
+          is_hiring: boolean;
+          industry: string | null;
+          description: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          name: string;
+          location?: string | null;
+          contact_email?: string | null;
+          contact_no?: string | null;
+          website?: string | null;
+          is_hiring?: boolean;
+          industry?: string | null;
+          description?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          name?: string;
+          location?: string | null;
+          contact_email?: string | null;
+          contact_no?: string | null;
+          website?: string | null;
+          is_hiring?: boolean;
+          industry?: string | null;
+          description?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      jobs: {
+        Row: {
+          id: number;
+          company_id: number;
+          title: string;
+          description: string;
+          preferred_courses: Database["public"]["Enums"]["course"][] | null;
+          is_active: boolean;
+          job_type: Database["public"]["Enums"]["job_type"];
+          employment_type: Database["public"]["Enums"]["employment_type"];
+          ctc: string | null;
+          location: string | null;
+          min_cgpa: number | null;
+          max_backlogs: number | null;
+          application_deadline: string | null;
+          job_embedding: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          company_id: number;
+          title: string;
+          description: string;
+          preferred_courses?: Database["public"]["Enums"]["course"][] | null;
+          is_active?: boolean;
+          job_type: Database["public"]["Enums"]["job_type"];
+          employment_type?: Database["public"]["Enums"]["employment_type"];
+          ctc?: string | null;
+          location?: string | null;
+          min_cgpa?: number | null;
+          max_backlogs?: number | null;
+          application_deadline?: string | null;
+          job_embedding?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          company_id?: number;
+          title?: string;
+          description?: string;
+          preferred_courses?: Database["public"]["Enums"]["course"][] | null;
+          is_active?: boolean;
+          job_type?: Database["public"]["Enums"]["job_type"];
+          employment_type?: Database["public"]["Enums"]["employment_type"];
+          ctc?: string | null;
+          location?: string | null;
+          min_cgpa?: number | null;
+          max_backlogs?: number | null;
+          application_deadline?: string | null;
+          job_embedding?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "jobs_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assessments: {
+        Row: {
+          id: number;
+          student_id: number;
+          title: string;
+          summary: string | null;
+          score: number;
+          max_score: number;
+          completed_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          student_id: number;
+          title: string;
+          summary?: string | null;
+          score: number;
+          max_score: number;
+          completed_at: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          student_id?: number;
+          title?: string;
+          summary?: string | null;
+          score?: number;
+          max_score?: number;
+          completed_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assessments_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assessment_questions: {
+        Row: {
+          id: number;
+          assessment_id: number;
+          question_type: string;
+          question_text: string;
+          options: Json;
+          correct_answer: string;
+          explanation: string;
+          user_answer: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: never;
+          assessment_id: number;
+          question_type: string;
+          question_text: string;
+          options: Json;
+          correct_answer: string;
+          explanation: string;
+          user_answer?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: never;
+          assessment_id?: number;
+          question_type?: string;
+          question_text?: string;
+          options?: Json;
+          correct_answer?: string;
+          explanation?: string;
+          user_answer?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assessment_questions_assessment_id_fkey";
+            columns: ["assessment_id"];
+            isOneToOne: false;
+            referencedRelation: "assessments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      applications: {
+        Row: {
+          id: number;
+          student_id: number;
+          job_id: number;
+          applied_on: string;
+          status: Database["public"]["Enums"]["application_status"];
+          remark: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          student_id: number;
+          job_id: number;
+          applied_on?: string;
+          status?: Database["public"]["Enums"]["application_status"];
+          remark?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          student_id?: number;
+          job_id?: number;
+          applied_on?: string;
+          status?: Database["public"]["Enums"]["application_status"];
+          remark?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "applications_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "applications_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      offers: {
+        Row: {
+          id: number;
+          application_id: number;
+          role_offered: string;
+          stipend: number | null;
+          is_ppo: boolean;
+          internship_duration: number | null;
+          joining_date: string | null;
+          offered_on: string;
+          status: Database["public"]["Enums"]["offer_status"];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          application_id: number;
+          role_offered: string;
+          stipend?: number | null;
+          is_ppo?: boolean;
+          internship_duration?: number | null;
+          joining_date?: string | null;
+          offered_on?: string;
+          status?: Database["public"]["Enums"]["offer_status"];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          application_id?: number;
+          role_offered?: string;
+          stipend?: number | null;
+          is_ppo?: boolean;
+          internship_duration?: number | null;
+          joining_date?: string | null;
+          offered_on?: string;
+          status?: Database["public"]["Enums"]["offer_status"];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "offers_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: true;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      resume_analyses: {
+        Row: {
+          id: number;
+          student_id: number;
+          resume_sha256: string;
+          domain_key: string;
+          rubric_version: string;
+          resume_storage_path: string;
+          domain_override: string | null;
+          preferred_roles: string[] | null;
+          status: string;
+          attempts: number;
+          run_after: string;
+          locked_at: string | null;
+          started_at: string | null;
+          completed_at: string | null;
+          ats_score: number | null;
+          role_fit_score: number | null;
+          domain_id: string | null;
+          domain_source: string | null;
+          domain_confidence: string | null;
+          result: Json | null;
+          model: string | null;
+          total_tokens: number | null;
+          error_code: string | null;
+          error_message: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          student_id: number;
+          resume_sha256: string;
+          domain_key: string;
+          rubric_version: string;
+          resume_storage_path: string;
+          domain_override?: string | null;
+          preferred_roles?: string[] | null;
+          status?: string;
+          attempts?: number;
+          run_after?: string;
+          locked_at?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          ats_score?: number | null;
+          role_fit_score?: number | null;
+          domain_id?: string | null;
+          domain_source?: string | null;
+          domain_confidence?: string | null;
+          result?: Json | null;
+          model?: string | null;
+          total_tokens?: number | null;
+          error_code?: string | null;
+          error_message?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: never;
+          student_id?: number;
+          resume_sha256?: string;
+          domain_key?: string;
+          rubric_version?: string;
+          resume_storage_path?: string;
+          domain_override?: string | null;
+          preferred_roles?: string[] | null;
+          status?: string;
+          attempts?: number;
+          run_after?: string;
+          locked_at?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          ats_score?: number | null;
+          role_fit_score?: number | null;
+          domain_id?: string | null;
+          domain_source?: string | null;
+          domain_confidence?: string | null;
+          result?: Json | null;
+          model?: string | null;
+          total_tokens?: number | null;
+          error_code?: string | null;
+          error_message?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resume_analyses_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      improvisor_reports: {
+        Row: {
+          id: number;
+          student_id: number;
+          resume_analysis_id: number | null;
+          latest_assessment_id: number | null;
+          report: string;
+          model: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: never;
+          student_id: number;
+          resume_analysis_id?: number | null;
+          latest_assessment_id?: number | null;
+          report: string;
+          model?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: never;
+          student_id?: number;
+          resume_analysis_id?: number | null;
+          latest_assessment_id?: number | null;
+          report?: string;
+          model?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "improvisor_reports_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvisor_reports_resume_analysis_id_fkey";
+            columns: ["resume_analysis_id"];
+            isOneToOne: false;
+            referencedRelation: "resume_analyses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvisor_reports_latest_assessment_id_fkey";
+            columns: ["latest_assessment_id"];
+            isOneToOne: false;
+            referencedRelation: "assessments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      match_jobs_for_student: {
+        Args: {
+          p_student_id: number;
+          p_limit?: number;
+        };
+        Returns: {
+          job_id: number;
+          similarity: number;
+        }[];
+      };
+      match_students_for_job: {
+        Args: {
+          p_job_id: number;
+          p_limit?: number;
+        };
+        Returns: {
+          student_id: number;
+          similarity: number;
+        }[];
+      };
+    };
+    Enums: {
+      application_status:
+        | "APPLIED"
+        | "SHORTLISTED"
+        | "INTERVIEWING"
+        | "OFFERED"
+        | "REJECTED";
+      course: "MCA" | "MSC";
+      employment_type: "FULL_TIME" | "INTERNSHIP";
+      job_type: "REMOTE" | "ONSITE" | "HYBRID";
+      offer_status: "PENDING" | "ACCEPTED" | "REJECTED";
+      pc_role: "MEMBER" | "COORDINATOR";
+      profile_status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+export type Tables<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Row"];
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+export type TablesInsert<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Insert"];
 
-export type Tables<
-    DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof DatabaseWithoutInternals },
-    TableName extends DefaultSchemaTableNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-}
-    ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-            Row: infer R
-        }
-    ? R
-    : never
-    : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-            Row: infer R
-        }
-    ? R
-    : never
-    : never
+export type TablesUpdate<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Update"];
 
-export type TablesInsert<
-    DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-    TableName extends DefaultSchemaTableNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-}
-    ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-        Insert: infer I
-    }
-    ? I
-    : never
-    : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
-    }
-    ? I
-    : never
-    : never
-
-export type TablesUpdate<
-    DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-    TableName extends DefaultSchemaTableNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-}
-    ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-        Update: infer U
-    }
-    ? U
-    : never
-    : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
-    }
-    ? U
-    : never
-    : never
-
-export type Enums<
-    DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-    EnumName extends DefaultSchemaEnumNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-}
-    ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-    : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
-
-export type CompositeTypes<
-    PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-    CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
-> = PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-}
-    ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-    : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
-
-export const Constants = {
-    graphql_public: {
-        Enums: {},
-    },
-    public: {
-        Enums: {
-            application_status: [
-                "APPLIED",
-                "SHORTLISTED",
-                "INTERVIEWING",
-                "OFFERED",
-                "REJECTED",
-            ],
-            course: ["MCA", "MSC"],
-            job_type: ["REMOTE", "ONSITE", "HYBRID"],
-            offer_status: ["PENDING", "ACCEPTED", "REJECTED"],
-            pc_role: ["MEMBER", "COORDINATOR"],
-            profile_status: ["DRAFT", "PENDING_APPROVAL", "APPROVED"],
-        },
-    },
-} as const
+export type Enums<T extends keyof Database["public"]["Enums"]> =
+  Database["public"]["Enums"][T];
