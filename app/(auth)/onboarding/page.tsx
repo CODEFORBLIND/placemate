@@ -25,6 +25,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/feedback";
+import { BrandMark } from "@/components/brand-mark";
 import { StatusBadge } from "@/components/status-badges";
 import { apiRequest, ApiError, openStudentResume } from "@/lib/client-api";
 import { useAuth, homeRouteForSession } from "@/components/auth-provider";
@@ -93,16 +94,28 @@ export default function OnboardingPage() {
       .map((r) => r.trim())
       .filter(Boolean);
 
+    const enroll = Number(enrollmentYear);
+    const grad = Number(graduationYear);
+    const totalBl = Number(backlogs) || 0;
+    const activeBl = Number(activeBacklogs) || 0;
+
+    if (grad < enroll) {
+      throw new ApiError("Graduation year cannot be earlier than enrollment year.", 400);
+    }
+    if (activeBl > totalBl) {
+      throw new ApiError("Active backlogs cannot exceed total backlogs.", 400);
+    }
+
     const payload = {
       fullName: fullName.trim(),
       rollNo: rollNo.trim(),
       contactNo: contactNo.trim() || null,
       courseName,
-      enrollmentYear: Number(enrollmentYear),
-      graduationYear: Number(graduationYear),
+      enrollmentYear: enroll,
+      graduationYear: grad,
       cgpa: cgpa.trim() === "" ? null : Number(cgpa),
-      backlogs: Number(backlogs) || 0,
-      activeBacklogs: Number(activeBacklogs) || 0,
+      backlogs: totalBl,
+      activeBacklogs: activeBl,
       preferredRoles: parsedRoles.length ? parsedRoles : null,
     };
 
@@ -198,10 +211,8 @@ export default function OnboardingPage() {
           <CardHeader className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold">
-                  PM
-                </div>
-                <span className="text-base font-semibold">PlaceMate</span>
+                <BrandMark className="h-7 w-7" />
+                <span className="text-sm font-semibold">PlaceMate</span>
               </div>
               <StatusBadge status="PENDING_APPROVAL" />
             </div>
@@ -286,10 +297,8 @@ export default function OnboardingPage() {
       <div className="w-full max-w-2xl space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold">
-              PM
-            </div>
-            <span className="text-base font-semibold">PlaceMate</span>
+            <BrandMark className="h-7 w-7" />
+            <span className="text-sm font-semibold">PlaceMate</span>
           </div>
           <Button
             variant="ghost"
