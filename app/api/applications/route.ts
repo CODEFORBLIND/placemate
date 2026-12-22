@@ -8,6 +8,7 @@ import {
   getPage,
   getNumber,
   getEnum,
+  getText,
 } from "@/lib/api-helpers";
 import { getSession, requireApproved, ownStudentId } from "@/lib/session";
 
@@ -26,30 +27,22 @@ export async function GET(request: NextRequest) {
     if (session.isPc) {
       const studentId = getNumber(request, "studentId");
       const jobId = getNumber(request, "jobId");
-      if (studentId !== undefined)
-        return ok(
-          await applicationService.listByStudent(
-            studentId,
-            status,
-            page,
-            limit,
-          ),
-        );
-      if (jobId !== undefined)
-        return ok(
-          await applicationService.listByJob(jobId, status, page, limit),
-        );
-      throw new ValidationError("Provide ?studentId= or ?jobId=");
-    }
-
-    return ok(
-      await applicationService.listByStudent(
-        ownStudentId(session),
-        status,
+      const search = getText(request, "search");
+      const applications = await applicationService.listAll(
+        { studentId, jobId, status, search },
         page,
         limit,
-      ),
+      );
+      return ok(applications);
+    }
+
+    const applications = await applicationService.listByStudent(
+      ownStudentId(session),
+      status,
+      page,
+      limit,
     );
+    return ok(applications);
   } catch (error) {
     return handleError(error);
   }
@@ -60,8 +53,9 @@ export async function POST(request: NextRequest) {
     const session = await getSession(request);
     requireApproved(session);
     const body = await request.json();
-    if (typeof body.jobId !== "number")
+    if (typeof body.jobId !== "number") {
       throw new ValidationError("jobId is required");
+    }
     const application = await applicationService.apply(
       ownStudentId(session),
       body.jobId,

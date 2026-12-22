@@ -23,26 +23,35 @@ export async function GET(request: NextRequest) {
     requireApproved(session);
     const { page, limit } = getPage(request);
 
-    if (getFlag(request, "eligible") === true) {
-      const jobs = await jobService.eligibleForStudent(
-        ownStudentId(session),
+    const filters = {
+      companyId: getNumber(request, "companyId"),
+      location: getText(request, "location"),
+      jobType: getEnum(request, "jobType", ["REMOTE", "ONSITE", "HYBRID"]),
+      employmentType: getEnum(request, "employmentType", [
+        "FULL_TIME",
+        "INTERNSHIP",
+      ]),
+      isActive: getFlag(request, "isActive"),
+      course: getEnum(request, "course", ["MCA", "MSC"]),
+      search: getText(request, "search"),
+    };
+
+    const eligibleOnly = getFlag(request, "eligible") === true;
+    const sortBy = getEnum(request, "sortBy", ["match", "recent"]) ?? "recent";
+
+    // Students receive jobs enriched with eligibility, applied status, and pgvector match %.
+    if (!session.isPc || eligibleOnly || sortBy === "match") {
+      const jobs = await jobService.listForStudent(ownStudentId(session), {
+        filters,
+        eligibleOnly,
+        sortBy,
         page,
         limit,
-      );
+      });
       return ok(jobs);
     }
 
-    const jobs = await jobService.list(
-      {
-        companyId: getNumber(request, "companyId"),
-        location: getText(request, "location"),
-        jobType: getEnum(request, "jobType", ["REMOTE", "ONSITE", "HYBRID"]),
-        isActive: getFlag(request, "isActive"),
-        course: getEnum(request, "course", ["MCA", "MSC"]),
-      },
-      page,
-      limit,
-    );
+    const jobs = await jobService.list(filters, page, limit);
     return ok(jobs);
   } catch (error) {
     return handleError(error);

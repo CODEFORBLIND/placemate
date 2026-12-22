@@ -26,7 +26,9 @@ export async function PATCH(
     const id = await routeId(params);
     requireStudentAccess(session, id);
     const body = await request.json();
-    const student = await studentService.updateProfile(id, body);
+    const student = await studentService.updateProfile(id, body, {
+      isPc: session.isPc,
+    });
     return ok(student, "Profile updated");
   } catch (error) {
     return handleError(error);
