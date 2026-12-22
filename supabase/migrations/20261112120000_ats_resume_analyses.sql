@@ -1,7 +1,7 @@
 -- ATS agent: analysis jobs + results (one row per student / resume file / domain / rubric)
 -- and the private storage bucket that holds the resume PDFs.
 
-create table public.resume_analyses (
+create table if not exists public.resume_analyses (
     id bigint generated always as identity primary key,
 
     student_id bigint not null
@@ -50,21 +50,21 @@ create table public.resume_analyses (
 );
 
 -- Same file + same domain + same rubric => never analysed twice (failed rows may be retried).
-create unique index resume_analyses_dedupe_idx
+create unique index if not exists resume_analyses_dedupe_idx
     on public.resume_analyses (student_id, resume_sha256, domain_key, rubric_version)
     where status <> 'failed';
 
 -- Worker: due jobs, and crashed workers (stale locks)
-create index resume_analyses_due_idx
+create index if not exists resume_analyses_due_idx
     on public.resume_analyses (run_after)
     where status = 'queued';
 
-create index resume_analyses_stale_idx
+create index if not exists resume_analyses_stale_idx
     on public.resume_analyses (locked_at)
     where status = 'processing';
 
 -- Dashboard: latest analysis per student
-create index resume_analyses_student_idx
+create index if not exists resume_analyses_student_idx
     on public.resume_analyses (student_id, created_at desc);
 
 -- Locked down: results contain personal data. RLS on with NO policies means the browser/publishable
