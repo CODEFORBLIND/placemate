@@ -48,12 +48,7 @@ const DETAILS_SELECT = `
     resume_storage_path
   ),
   jobs (
-    id,
-    title,
-    job_type,
-    employment_type,
-    ctc,
-    location,
+    *,
     companies (
       id,
       name
@@ -79,9 +74,9 @@ function formatDetails(raw: Record<string, unknown>): ApplicationWithDetails {
           id: jobs.id,
           title: jobs.title,
           job_type: jobs.job_type,
-          employment_type: jobs.employment_type,
-          ctc: jobs.ctc,
-          location: jobs.location,
+          employment_type: jobs.employment_type ?? "FULL_TIME",
+          ctc: jobs.ctc ?? null,
+          location: jobs.location ?? null,
           company: jobs.companies ?? null,
         }
       : null,

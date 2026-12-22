@@ -36,9 +36,7 @@ const OFFER_DETAILS_SELECT = `
       course_name
     ),
     jobs (
-      id,
-      title,
-      ctc,
+      *,
       companies (
         id,
         name
@@ -68,7 +66,7 @@ function formatOfferDetails(raw: Record<string, unknown>): OfferWithDetails {
       ? {
           id: job.id,
           title: job.title,
-          ctc: job.ctc,
+          ctc: job.ctc ?? null,
           company: job.companies ?? null,
         }
       : null,

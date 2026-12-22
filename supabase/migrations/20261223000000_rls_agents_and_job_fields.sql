@@ -126,3 +126,6 @@ as $$
     order by s.profile_embedding <=> j.job_embedding asc
     limit greatest(1, least(coalesce(p_limit, 50), 200));
 $$;
+
+-- Refresh PostgREST schema cache immediately
+notify pgrst, 'reload schema';
