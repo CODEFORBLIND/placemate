@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
 
-const geistSans = Geist({
+const plexSans = IBM_Plex_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
+const plexMono = IBM_Plex_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "PlaceMate — Campus Placement Platform",
+  title: "PlaceMate — SPPU Computer Science Placements",
   description:
-    "Placement Cell automation and AI career readiness platform for Pune University Computer Science.",
+    "Placement Cell operations and student career readiness system for Savitribai Phule Pune University.",
 };
 
 export default function RootLayout({
@@ -29,12 +31,12 @@ export default function RootLayout({
       lang="en"
       className={cn(
         "dark h-full antialiased",
-        geistSans.variable,
-        geistMono.variable,
+        plexSans.variable,
+        plexMono.variable,
       )}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background text-foreground font-sans">
+      <body className="min-h-full bg-background text-foreground font-sans text-[14px] leading-[1.5]">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

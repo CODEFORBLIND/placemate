@@ -2,32 +2,36 @@ import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
+/**
+ * Restrained dark-tinted semantic status tokens (hue on a dark tint of itself).
+ * Colour communicates real status only — never decorative chrome.
+ */
 const TONE_MAP: Record<string, string> = {
-  // Application statuses
-  APPLIED: "border-sky-500/30 bg-sky-500/10 text-sky-300",
-  SHORTLISTED: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  INTERVIEWING: "border-violet-500/30 bg-violet-500/10 text-violet-300",
-  OFFERED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  REJECTED: "border-rose-500/30 bg-rose-500/10 text-rose-300",
+  // Application pipeline
+  APPLIED: "border-[#27272d] bg-[#18181c] text-[#b4b4be]",
+  SHORTLISTED: "border-[#3a2d15] bg-[#211a0d] text-[#e5a835]",
+  INTERVIEWING: "border-[#1d324d] bg-[#111c2b] text-[#6aa6f8]",
+  OFFERED: "border-[#193c28] bg-[#102419] text-[#45c47c]",
+  REJECTED: "border-[#421e26] bg-[#241116] text-[#e86b82]",
 
   // Offer statuses
-  PENDING: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  ACCEPTED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  PENDING: "border-[#3a2d15] bg-[#211a0d] text-[#e5a835]",
+  ACCEPTED: "border-[#193c28] bg-[#102419] text-[#45c47c]",
 
-  // Profile / Placement statuses
-  APPROVED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  PENDING_APPROVAL: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  DRAFT: "border-border bg-secondary text-muted-foreground",
-  Placed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  Active: "border-sky-500/30 bg-sky-500/10 text-sky-300",
-  Pending: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  Draft: "border-border bg-secondary text-muted-foreground",
+  // Profile & placement statuses
+  APPROVED: "border-[#193c28] bg-[#102419] text-[#45c47c]",
+  PENDING_APPROVAL: "border-[#3a2d15] bg-[#211a0d] text-[#e5a835]",
+  DRAFT: "border-[#27272d] bg-[#18181c] text-[#9a9aa4]",
+  Placed: "border-[#193c28] bg-[#102419] text-[#45c47c]",
+  Active: "border-[#27272d] bg-[#18181c] text-[#d4d4dc]",
+  Pending: "border-[#3a2d15] bg-[#211a0d] text-[#e5a835]",
+  Draft: "border-[#27272d] bg-[#18181c] text-[#9a9aa4]",
 
-  // Assessment categories
-  Best: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  Average: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  Poor: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  "Not assessed": "border-border bg-secondary text-muted-foreground",
+  // Assessment performance
+  Best: "border-[#193c28] bg-[#102419] text-[#45c47c]",
+  Average: "border-[#3a2d15] bg-[#211a0d] text-[#e5a835]",
+  Poor: "border-[#421e26] bg-[#241116] text-[#e86b82]",
+  "Not assessed": "border-[#27272d] bg-[#18181c] text-[#8f8f99]",
 };
 
 const LABEL_MAP: Record<string, string> = {
@@ -60,7 +64,7 @@ export function StatusBadge({
       variant="outline"
       className={cn(
         "font-medium",
-        TONE_MAP[status] ?? "border-border bg-secondary text-secondary-foreground",
+        TONE_MAP[status] ?? "border-[#27272d] bg-[#18181c] text-[#c4c4cc]",
         className,
       )}
     >
@@ -79,16 +83,16 @@ export function ScoreValue({
   className?: string;
 }) {
   if (value === null || value === undefined) {
-    return <span className="font-mono text-muted-foreground">—</span>;
+    return <span className="text-[#6e6e78] tabular-nums">—</span>;
   }
   const color =
     value >= 75
-      ? "text-emerald-400"
+      ? "text-[#45c47c]"
       : value >= 55
-        ? "text-amber-400"
-        : "text-rose-400";
+        ? "text-[#e5a835]"
+        : "text-[#e86b82]";
   return (
-    <span className={cn("font-mono font-medium tabular-nums", color, className)}>
+    <span className={cn("font-medium tabular-nums", color, className)}>
       {value}
       {suffix}
     </span>
@@ -104,4 +108,8 @@ export function formatDate(dateStr?: string | null): string {
     month: "short",
     year: "numeric",
   });
+}
+
+export function formatJobMode(employmentType: string, jobType: string): string {
+  return `${LABEL_MAP[employmentType] ?? employmentType} · ${LABEL_MAP[jobType] ?? jobType}`;
 }

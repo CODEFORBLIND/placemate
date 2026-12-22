@@ -18,11 +18,6 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -39,48 +34,54 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.35);
-  --radius-2xl: calc(var(--radius) * 1.75);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
 }
 
-/* Neutral graphite dark system with restrained cobalt accent */
+/*
+ * True neutral dark enterprise palette:
+ * - Zero navy/slate tint, zero neon chrome
+ * - Inverted crisp white primary button (#FAFAFA on #0A0A0A)
+ * - Colour reserved strictly for data marks and semantic status
+ */
 :root,
 .dark {
-  --radius: 0.5rem;
-  --background: #09090b;
-  --foreground: #f4f4f6;
-  --card: #111114;
-  --card-foreground: #f4f4f6;
-  --popover: #16161b;
-  --popover-foreground: #f4f4f6;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #1a1a20;
-  --secondary-foreground: #e4e4e9;
-  --muted: #16161b;
-  --muted-foreground: #9494a3;
-  --accent: #1d1d24;
-  --accent-foreground: #f4f4f6;
-  --destructive: #e11d48;
-  --border: #23232b;
-  --input: #272730;
-  --ring: #3b82f6;
-  --chart-1: #3b82f6;
-  --chart-2: #10b981;
-  --chart-3: #f59e0b;
-  --chart-4: #8b5cf6;
-  --chart-5: #f43f5e;
-  --sidebar: #0c0c0f;
-  --sidebar-foreground: #f4f4f6;
-  --sidebar-primary: #2563eb;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #17171d;
-  --sidebar-accent-foreground: #f4f4f6;
-  --sidebar-border: #1e1e26;
-  --sidebar-ring: #3b82f6;
+  --radius: 6px;
+  --background: #0a0a0b;
+  --foreground: #f4f4f5;
+  --card: #111113;
+  --card-foreground: #f4f4f5;
+  --popover: #161619;
+  --popover-foreground: #f4f4f5;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --secondary: #1b1b1e;
+  --secondary-foreground: #e4e4e7;
+  --muted: #161618;
+  --muted-foreground: #9a9aa4;
+  --accent: #1d1d21;
+  --accent-foreground: #f4f4f5;
+  --destructive: #e5566f;
+  --border: #222226;
+  --input: #2d2d33;
+  --ring: #71717a;
+
+  /* Data & semantic tokens */
+  --data-accent: #3b82f6;
+  --positive: #3fc07a;
+  --warning: #e5a00d;
+  --negative: #e5566f;
+
+  --sidebar: #0a0a0b;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1e1e22;
+  --sidebar-ring: #71717a;
 }
 
 @layer base {
@@ -95,11 +96,12 @@
 
   body {
     @apply bg-background text-foreground;
-    caret-color: #60a5fa;
+    caret-color: #fafafa;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   ::selection {
-    background-color: rgba(59, 130, 246, 0.28);
+    background-color: rgba(255, 255, 255, 0.16);
     color: #ffffff;
   }
 
@@ -109,7 +111,7 @@
   }
 
   a {
-    text-underline-offset: 4px;
+    text-underline-offset: 3px;
   }
 
   ::-webkit-scrollbar {
@@ -118,15 +120,19 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: #0a0a0b;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #272730;
-    border-radius: 9999px;
+    background: #26262b;
+    border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3a47;
+    background: #3a3a42;
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
