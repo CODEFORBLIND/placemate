@@ -92,10 +92,12 @@ export default function StudentOffersPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">Offers</h1>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
+          Offers
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
           Review official offers and submit your acceptance decision.
         </p>
       </div>
@@ -121,62 +123,69 @@ export default function StudentOffersPage() {
         </div>
       ) : offers.length === 0 ? (
         <Card className="border-border bg-card shadow-none">
-          <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-            <Award className="h-8 w-8 text-muted-foreground mb-3" />
-            <p className="text-sm font-medium">No offers received yet</p>
-            <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <Award className="h-9 w-9 text-muted-foreground mb-3" />
+            <p className="text-[16px] font-medium">No offers received yet</p>
+            <p className="mt-1.5 text-[14px] text-muted-foreground max-w-md">
               When the Placement Cell records an offer for one of your
               applications, it will appear here for you to accept or decline.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {offers.map((offer) => (
-            <Card key={offer.id} className="border-border bg-card shadow-none">
+            <Card
+              key={offer.id}
+              className={`border-border bg-card shadow-none ${
+                offer.status === "PENDING"
+                  ? "border-t-2 border-t-[#3b82f6]"
+                  : ""
+              }`}
+            >
               <CardHeader>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <CardTitle className="text-base">
+                    <CardTitle className="text-[19px]">
                       {offer.role_offered}
                     </CardTitle>
-                    <CardDescription className="mt-0.5">
+                    <CardDescription className="mt-1 text-[14px]">
                       {offer.job?.company?.name ?? "Campus Partner"}
                     </CardDescription>
                   </div>
                   <StatusBadge status={offer.status} />
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-background/60 p-3.5 text-xs">
+              <CardContent className="space-y-5">
+                <div className="grid grid-cols-2 gap-4 rounded-lg border border-border bg-background/60 p-4 text-[13px]">
                   <div>
                     <span className="text-muted-foreground block">Stipend / Monthly</span>
-                    <span className="font-mono text-sm text-foreground font-medium">
+                    <span className="mt-0.5 block font-mono text-[15px] text-foreground font-medium tabular-nums">
                       {offer.stipend ? `₹ ${offer.stipend.toLocaleString("en-IN")}` : "—"}
                     </span>
                   </div>
                   <div>
                     <span className="text-muted-foreground block">Joining Date</span>
-                    <span className="font-mono text-sm text-foreground">
+                    <span className="mt-0.5 block font-mono text-[15px] text-foreground tabular-nums">
                       {formatDate(offer.joining_date)}
                     </span>
                   </div>
                   <div>
                     <span className="text-muted-foreground block">Offered On</span>
-                    <span className="font-mono text-foreground">
+                    <span className="mt-0.5 block font-mono text-[14px] text-foreground tabular-nums">
                       {formatDate(offer.offered_on)}
                     </span>
                   </div>
                   <div>
                     <span className="text-muted-foreground block">Duration / PPO</span>
-                    <span className="text-foreground inline-flex items-center gap-1.5">
+                    <span className="mt-0.5 text-[14px] text-foreground inline-flex items-center gap-1.5">
                       {offer.internship_duration
                         ? `${offer.internship_duration} mo`
                         : "Full-time"}
                       {offer.is_ppo && (
                         <Badge
                           variant="outline"
-                          className="border-primary/30 bg-primary/10 text-primary text-[10px] h-4 px-1.5"
+                          className="border-primary/30 bg-primary/10 text-primary text-[11px] h-5 px-2"
                         >
                           PPO
                         </Badge>
@@ -186,9 +195,8 @@ export default function StudentOffersPage() {
                 </div>
 
                 {offer.status === "PENDING" && (
-                  <div className="flex items-center gap-2.5 pt-1">
+                  <div className="flex items-center gap-3 pt-1">
                     <Button
-                      size="sm"
                       className="flex-1"
                       disabled={respondingId === offer.id}
                       onClick={() => handleRespond(offer.id, "ACCEPTED")}
@@ -201,7 +209,6 @@ export default function StudentOffersPage() {
                       Accept offer
                     </Button>
                     <Button
-                      size="sm"
                       variant="destructive"
                       disabled={respondingId === offer.id}
                       onClick={() => handleRespond(offer.id, "REJECTED")}

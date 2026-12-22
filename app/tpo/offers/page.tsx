@@ -98,13 +98,13 @@ export default function TpoOffersPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
             Offers &amp; outcomes
           </h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-[15px] text-muted-foreground">
             Read-only record of all student offers across drives, exportable as
             CSV.
           </p>
@@ -112,11 +112,10 @@ export default function TpoOffersPage() {
 
         <Button
           variant="outline"
-          size="sm"
           disabled={offers.length === 0}
           onClick={exportCsv}
         >
-          <Download className="mr-1.5 h-4 w-4" />
+          <Download className="mr-2 h-4 w-4" />
           Export CSV
         </Button>
       </div>
@@ -156,38 +155,38 @@ export default function TpoOffersPage() {
               {offers.map((offer) => (
                 <TableRow key={offer.id}>
                   <TableCell>
-                    <div className="font-medium">
+                    <div className="text-[15px] font-medium">
                       {offer.student?.full_name ?? "—"}
                     </div>
-                    <div className="font-mono text-xs text-muted-foreground">
-                      {offer.student?.roll_no ?? "—"} • {offer.student?.course_name}
+                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
+                      {offer.student?.roll_no ?? "—"} · {offer.student?.course_name}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm">{offer.role_offered}</span>
+                      <span className="text-[15px]">{offer.role_offered}</span>
                       {offer.is_ppo && (
                         <Badge
                           variant="outline"
-                          className="border-primary/30 bg-primary/10 text-primary text-[10px] h-4 px-1.5"
+                          className="border-primary/30 bg-primary/10 text-primary text-[11px] h-5 px-2"
                         >
                           PPO
                         </Badge>
                       )}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">
                       {offer.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="font-mono text-[14px] tabular-nums">
                     {offer.stipend
                       ? `₹ ${offer.stipend.toLocaleString("en-IN")}`
                       : "—"}
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
+                  <TableCell className="font-mono text-[13px] tabular-nums text-muted-foreground">
                     {formatDate(offer.offered_on)}
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
+                  <TableCell className="font-mono text-[13px] tabular-nums text-muted-foreground">
                     {formatDate(offer.joining_date)}
                   </TableCell>
                   <TableCell className="text-right">

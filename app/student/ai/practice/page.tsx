@@ -334,17 +334,17 @@ export default function StudentPracticePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_260px] items-start">
-        <Card className="border-border bg-card shadow-none">
-          <CardContent className="p-6 space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px] items-start">
+        <Card className="border-border border-t-2 border-t-[#3b82f6] bg-card shadow-none">
+          <CardContent className="p-7 space-y-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="font-mono text-sm font-medium">
+                <span className="font-mono text-[15px] font-medium">
                   Question {currentIndex + 1} of {questions.length}
                 </span>
                 <Badge
                   variant="outline"
-                  className="border-primary/30 bg-primary/10 text-primary text-[11px] capitalize"
+                  className="border-primary/30 bg-primary/10 text-primary text-[12px] capitalize"
                 >
                   {currentQ.question_type}
                 </Badge>
@@ -352,18 +352,18 @@ export default function StudentPracticePage() {
               {isFlagged && (
                 <Badge
                   variant="outline"
-                  className="border-violet-500/40 bg-violet-500/15 text-violet-300 text-[11px]"
+                  className="border-violet-500/40 bg-violet-500/15 text-violet-300 text-[12px]"
                 >
-                  <Flag className="mr-1 h-3 w-3" /> Marked
+                  <Flag className="mr-1 h-3.5 w-3.5" /> Marked
                 </Badge>
               )}
             </div>
 
-            <h2 className="text-base font-medium leading-relaxed text-foreground">
+            <h2 className="text-[19px] font-medium leading-relaxed text-foreground">
               {currentQ.question_text}
             </h2>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {currentQ.options.map((opt, idx) => {
                 const selected = selectedOption === opt;
                 return (
@@ -374,7 +374,7 @@ export default function StudentPracticePage() {
                       setAnswers((prev) => ({ ...prev, [currentQ.id]: opt }))
                     }
                     className={cn(
-                      "w-full rounded-lg border p-3.5 text-left transition-colors flex items-start gap-3",
+                      "w-full rounded-lg border p-4 text-left transition-colors flex items-start gap-3.5",
                       selected
                         ? "border-primary bg-primary/10 text-foreground"
                         : "border-border bg-background/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -382,7 +382,7 @@ export default function StudentPracticePage() {
                   >
                     <span
                       className={cn(
-                        "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-xs font-semibold",
+                        "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-[13px] font-semibold",
                         selected
                           ? "bg-primary text-primary-foreground"
                           : "bg-secondary text-muted-foreground",
@@ -390,7 +390,7 @@ export default function StudentPracticePage() {
                     >
                       {OPTION_LABELS[idx] ?? idx + 1}
                     </span>
-                    <span className="text-sm leading-snug">{opt}</span>
+                    <span className="text-[15px] leading-snug">{opt}</span>
                   </button>
                 );
               })}

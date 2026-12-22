@@ -259,24 +259,23 @@ export default function StudentAiStudioPage() {
         onChange={handleFileChange}
       />
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight">
             AI Career Studio
           </h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
+          <p className="mt-1.5 text-[15px] text-muted-foreground">
             Resume rubric evaluation, technical MCQ screening, and trajectory
             coaching.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="w-48">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-56">
             <NativeSelect
               aria-label="Target domain"
               value={domainOverride}
               onChange={(e) => setDomainOverride(e.target.value)}
-              className="h-8 text-[12px]"
             >
               {DOMAIN_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -287,21 +286,21 @@ export default function StudentAiStudioPage() {
           </div>
           <Button
             variant="outline"
-            size="sm"
+            size="default"
             disabled={isRunning}
             onClick={() => submitAts()}
           >
             <RefreshCw
-              className={`mr-1.5 h-3.5 w-3.5 ${isRunning ? "animate-spin" : ""}`}
+              className={`mr-1.5 h-4 w-4 ${isRunning ? "animate-spin" : ""}`}
             />
             Analyze stored PDF
           </Button>
           <Button
-            size="sm"
+            size="default"
             disabled={isRunning}
             onClick={() => fileInputRef.current?.click()}
           >
-            <Upload className="mr-1.5 h-3.5 w-3.5" />
+            <Upload className="mr-1.5 h-4 w-4" />
             Upload PDF
           </Button>
         </div>
@@ -325,11 +324,11 @@ export default function StudentAiStudioPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT 7 COLS: ATS REPORT */}
-        <div className="lg:col-span-7 rounded-lg border border-border bg-card">
-          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+        <div className="lg:col-span-7 rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card">
+          <div className="flex items-center justify-between border-b border-border px-6 py-5">
             <div>
-              <h2 className="text-[15px] font-semibold">ATS Resume Audit</h2>
-              <p className="text-[12px] text-muted-foreground mt-0.5">
+              <h2 className="text-[18px] font-semibold">ATS Resume Audit</h2>
+              <p className="text-[13px] text-muted-foreground mt-0.5">
                 {analysis
                   ? `${analysis.domain.label} · Analyzed ${formatDate(analysis.meta.generatedAt)} · ${analysis.source.pageCount} page${analysis.source.pageCount === 1 ? "" : "s"}`
                   : "Upload a PDF or run analysis on your profile resume."}
@@ -340,7 +339,7 @@ export default function StudentAiStudioPage() {
             )}
           </div>
 
-          <div className="p-5">
+          <div className="p-6">
             {loadingAts ? (
               <div className="space-y-4">
                 <Skeleton className="h-20 w-full" />
@@ -372,15 +371,15 @@ export default function StudentAiStudioPage() {
             ) : (
               <div className="space-y-5">
                 {/* 2-Column Headline Score Strip */}
-                <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-md border border-border bg-[#0d0d0f] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                  <div className="p-4 space-y-2">
+                <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-md border border-border bg-[#0d0d11] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                  <div className="p-5 space-y-2.5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-[12px] text-muted-foreground">
+                      <span className="text-[13px] text-muted-foreground">
                         Document quality
                       </span>
-                      <span className="text-[24px] font-medium tabular-nums">
+                      <span className="text-[32px] font-semibold tabular-nums leading-none">
                         {analysis.documentQuality.score}
-                        <span className="text-[13px] text-muted-foreground">
+                        <span className="text-[15px] font-normal text-muted-foreground">
                           /100
                         </span>
                       </span>
@@ -388,14 +387,14 @@ export default function StudentAiStudioPage() {
                     <Progress value={analysis.documentQuality.score} />
                   </div>
 
-                  <div className="p-4 space-y-2">
+                  <div className="p-5 space-y-2.5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-[12px] text-muted-foreground">
+                      <span className="text-[13px] text-muted-foreground">
                         Role fit
                       </span>
-                      <span className="text-[24px] font-medium tabular-nums">
+                      <span className="text-[32px] font-semibold tabular-nums leading-none">
                         {analysis.roleFit.score}
-                        <span className="text-[13px] text-muted-foreground">
+                        <span className="text-[15px] font-normal text-muted-foreground">
                           %
                         </span>
                       </span>
@@ -407,7 +406,7 @@ export default function StudentAiStudioPage() {
                   </div>
                 </div>
 
-                <p className="text-[13px] leading-[1.6] text-[#d4d4dc]">
+                <p className="text-[15px] leading-[1.6] text-[#d8d8e2]">
                   {analysis.summary}
                 </p>
 

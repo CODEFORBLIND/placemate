@@ -176,10 +176,12 @@ export default function PcApplicationsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">Applications</h1>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
+          Applications
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
           Advance candidates through interview stages and issue placement
           offers.
         </p>
@@ -197,13 +199,13 @@ export default function PcApplicationsPage() {
           </TabsList>
         </Tabs>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative w-full sm:w-80">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search student, roll, role, company..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-card"
+            className="pl-10 bg-card"
           />
         </div>
       </div>
@@ -249,26 +251,26 @@ export default function PcApplicationsPage() {
               {applications.map((app) => (
                 <TableRow key={app.id}>
                   <TableCell>
-                    <div className="font-medium text-foreground">
+                    <div className="text-[15px] font-medium text-foreground">
                       {app.student?.full_name ?? "—"}
                     </div>
-                    <div className="font-mono text-[12px] text-muted-foreground">
+                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
                       {app.student?.roll_no ?? "—"} · {app.student?.course_name}{" "}
                       {app.student?.cgpa ? `· ${app.student.cgpa} CGPA` : ""}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[13px] text-foreground">
+                    <div className="text-[15px] text-foreground">
                       {app.job?.title ?? "—"}
                     </div>
-                    <div className="text-[12px] text-muted-foreground">
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">
                       {app.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <InlineDataBar value={app.atsScore} />
                   </TableCell>
-                  <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                  <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
                     {formatDate(app.applied_on)}
                   </TableCell>
                   <TableCell>
@@ -278,19 +280,19 @@ export default function PcApplicationsPage() {
                     <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                       {app.student?.resume_storage_path && (
                         <Button
-                          size="xs"
+                          size="sm"
                           variant="ghost"
                           title="Open PDF resume"
                           onClick={() => openStudentResume(app.student!.id)}
                         >
-                          <FileText className="h-3.5 w-3.5" />
+                          <FileText className="h-4 w-4" />
                         </Button>
                       )}
 
                       {app.status === "APPLIED" && (
                         <>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="outline"
                             disabled={updatingId === app.id}
                             onClick={() =>
@@ -300,7 +302,7 @@ export default function PcApplicationsPage() {
                             Shortlist
                           </Button>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="destructive"
                             disabled={updatingId === app.id}
                             onClick={() => handleTransition(app.id, "REJECTED")}
@@ -313,7 +315,7 @@ export default function PcApplicationsPage() {
                       {app.status === "SHORTLISTED" && (
                         <>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="outline"
                             disabled={updatingId === app.id}
                             onClick={() =>
@@ -323,14 +325,14 @@ export default function PcApplicationsPage() {
                             Interview
                           </Button>
                           <Button
-                            size="xs"
+                            size="sm"
                             onClick={() => openOfferDialog(app)}
                           >
-                            <Award className="mr-1 h-3 w-3" />
+                            <Award className="mr-1.5 h-3.5 w-3.5" />
                             Issue offer
                           </Button>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="destructive"
                             disabled={updatingId === app.id}
                             onClick={() => handleTransition(app.id, "REJECTED")}
@@ -343,14 +345,14 @@ export default function PcApplicationsPage() {
                       {app.status === "INTERVIEWING" && (
                         <>
                           <Button
-                            size="xs"
+                            size="sm"
                             onClick={() => openOfferDialog(app)}
                           >
-                            <Award className="mr-1 h-3 w-3" />
+                            <Award className="mr-1.5 h-3.5 w-3.5" />
                             Issue offer
                           </Button>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="destructive"
                             disabled={updatingId === app.id}
                             onClick={() => handleTransition(app.id, "REJECTED")}

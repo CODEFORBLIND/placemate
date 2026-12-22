@@ -58,10 +58,12 @@ export default function PcOffersPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">Offers</h1>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
+          Offers
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
           All campus offers issued and their student acceptance status.
         </p>
       </div>
@@ -104,31 +106,31 @@ export default function PcOffersPage() {
               {offers.map((offer) => (
                 <TableRow key={offer.id}>
                   <TableCell>
-                    <div className="font-medium text-foreground">
+                    <div className="text-[15px] font-medium text-foreground">
                       {offer.student?.full_name ?? "—"}
                     </div>
-                    <div className="font-mono text-[12px] text-muted-foreground">
+                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
                       {offer.student?.roll_no ?? "—"} ·{" "}
                       {offer.student?.course_name}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span className="text-[13px] text-foreground">
+                      <span className="text-[15px] text-foreground">
                         {offer.role_offered}
                       </span>
                       {offer.is_ppo && <Badge variant="secondary">PPO</Badge>}
                     </div>
-                    <div className="text-[12px] text-muted-foreground">
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">
                       {offer.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                  <TableCell className="text-right font-mono text-[14px] tabular-nums">
                     {offer.stipend
                       ? `₹ ${offer.stipend.toLocaleString("en-IN")}`
                       : "—"}
                   </TableCell>
-                  <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                  <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
                     {formatDate(offer.joining_date)}
                   </TableCell>
                   <TableCell className="text-right">

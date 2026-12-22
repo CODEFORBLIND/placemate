@@ -65,28 +65,28 @@ export default function TpoStudentsPage() {
   }, [fetchStudents]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
           Student readiness
         </h1>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
+        <p className="mt-1 text-[15px] text-muted-foreground">
           Read-only cohort view of academic eligibility, ATS scores, assessment
           performance, and placement status.
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search name or roll number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-card"
+            className="pl-10 bg-card"
           />
         </div>
-        <div className="w-36">
+        <div className="w-44">
           <NativeSelect
             aria-label="Course"
             value={course}
@@ -131,18 +131,18 @@ export default function TpoStudentsPage() {
               {students.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell>
-                    <div className="font-medium">{s.full_name}</div>
-                    <div className="text-[12px] text-muted-foreground">
+                    <div className="text-[15px] font-medium">{s.full_name}</div>
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">
                       {s.email ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[13px]">{s.course_name}</div>
-                    <div className="font-mono text-[12px] text-muted-foreground">
+                    <div className="text-[14px]">{s.course_name}</div>
+                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
                       {s.roll_no}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                  <TableCell className="text-right font-mono text-[14px] tabular-nums">
                     {s.cgpa ?? "—"} / {s.active_backlogs}
                   </TableCell>
                   <TableCell className="text-right">
@@ -157,15 +157,15 @@ export default function TpoStudentsPage() {
                   <TableCell className="text-right">
                     {s.resume_storage_path ? (
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="ghost"
                         onClick={() => openStudentResume(s.id)}
                       >
-                        <FileText className="mr-1 h-3.5 w-3.5" />
+                        <FileText className="mr-1.5 h-4 w-4" />
                         PDF
                       </Button>
                     ) : (
-                      <span className="text-[12px] text-muted-foreground">—</span>
+                      <span className="text-[13px] text-muted-foreground">—</span>
                     )}
                   </TableCell>
                 </TableRow>

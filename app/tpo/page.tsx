@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,6 +54,7 @@ type OfferPreview = {
 };
 
 export default function TpoOverviewPage() {
+  const router = useRouter();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [drives, setDrives] = useState<DrivePreview[]>([]);
   const [offers, setOffers] = useState<OfferPreview[]>([]);
@@ -88,102 +90,112 @@ export default function TpoOverviewPage() {
       : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
             Placement overview
           </h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-[15px] text-muted-foreground">
             {stats
               ? `${placementRate}% of approved students placed · ${stats.activeJobs} active drives across ${stats.totalCompanies} partner companies`
               : "Loading departmental placement report..."}
           </p>
         </div>
         <Link href="/tpo/offers">
-          <Button variant="outline" size="sm">
-            Offers ledger &amp; CSV export
-          </Button>
+          <Button variant="outline">Offers ledger &amp; CSV export</Button>
         </Link>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-[#442029] bg-[#241216] px-3.5 py-2.5 text-[13px] text-[#f2788e]">
+        <div className="flex items-center gap-2 rounded-md border border-[#442029] bg-[#241216] px-4 py-3 text-[14px] text-[#f2788e]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Unified Hairline KPI Strip */}
+      {/* Unified Hairline KPI Strip — every cell navigates to its detail ledger */}
       {loading || !stats ? (
-        <Skeleton className="h-[88px] w-full rounded-lg" />
+        <Skeleton className="h-[112px] w-full rounded-lg" />
       ) : (
-        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          <div className="px-5 py-4">
-            <div className="text-[12px] text-muted-foreground">
+        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <Link
+            href="/tpo/offers"
+            className="block p-6 transition-colors hover:bg-[#191d28]"
+          >
+            <div className="text-[13px] font-medium text-muted-foreground">
               Placement rate
             </div>
-            <div className="mt-1 text-[28px] font-medium leading-tight tabular-nums text-[#45c47c]">
+            <div className="mt-1.5 text-[34px] font-medium leading-tight tabular-nums text-[#45c47c]">
               {placementRate}%
             </div>
-            <div className="mt-1 text-[12px] text-muted-foreground tabular-nums">
+            <div className="mt-1.5 text-[13px] text-muted-foreground tabular-nums">
               {stats.studentsPlaced} of {stats.approvedStudents} eligible
             </div>
-          </div>
+          </Link>
 
-          <div className="px-5 py-4">
-            <div className="text-[12px] text-muted-foreground">
+          <Link
+            href="/tpo/drives"
+            className="block p-6 transition-colors hover:bg-[#191d28]"
+          >
+            <div className="text-[13px] font-medium text-muted-foreground">
               Active drives
             </div>
-            <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
+            <div className="mt-1.5 text-[34px] font-medium leading-tight tabular-nums text-[#60a5fa]">
               {stats.activeJobs}
             </div>
-            <div className="mt-1 text-[12px] text-muted-foreground tabular-nums">
+            <div className="mt-1.5 text-[13px] text-muted-foreground tabular-nums">
               {stats.totalCompanies} participating companies
             </div>
-          </div>
+          </Link>
 
-          <div className="px-5 py-4">
-            <div className="text-[12px] text-muted-foreground">
+          <Link
+            href="/tpo/students"
+            className="block p-6 transition-colors hover:bg-[#191d28]"
+          >
+            <div className="text-[13px] font-medium text-muted-foreground">
               Registered cohort
             </div>
-            <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
+            <div className="mt-1.5 text-[34px] font-medium leading-tight tabular-nums">
               {stats.totalStudents}
             </div>
-            <div className="mt-1 text-[12px] text-muted-foreground tabular-nums">
+            <div className="mt-1.5 text-[13px] text-muted-foreground tabular-nums">
               {stats.pendingApprovals} awaiting PC approval
             </div>
-          </div>
+          </Link>
 
-          <div className="px-5 py-4">
-            <div className="text-[12px] text-muted-foreground">
+          <Link
+            href="/tpo/offers"
+            className="block p-6 transition-colors hover:bg-[#191d28]"
+          >
+            <div className="text-[13px] font-medium text-muted-foreground">
               Applications
             </div>
-            <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
+            <div className="mt-1.5 text-[34px] font-medium leading-tight tabular-nums">
               {stats.totalApplications}
             </div>
-            <div className="mt-1 text-[12px] text-muted-foreground tabular-nums">
+            <div className="mt-1.5 text-[13px] text-muted-foreground tabular-nums">
               {stats.pendingOffers} pending offer response
             </div>
-          </div>
+          </Link>
         </div>
       )}
 
       {/* Executive Row: Placement Funnel + Active Drives */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-5 rounded-lg border border-border bg-card">
-          <div className="border-b border-border px-5 py-3.5">
-            <h2 className="text-[14px] font-semibold">Placement funnel</h2>
-            <p className="text-[12px] text-muted-foreground mt-0.5">
+        <div className="lg:col-span-5 rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card">
+          <div className="border-b border-border px-6 py-4">
+            <h2 className="text-[16px] font-semibold">Placement funnel</h2>
+            <p className="text-[13px] text-muted-foreground mt-0.5">
               Cohort conversion from registration to accepted offers.
             </p>
           </div>
-          <div className="p-5">
+          <div className="p-6">
             {loading || !stats ? (
               <div className="space-y-3">
-                <Skeleton className="h-7 w-full" />
-                <Skeleton className="h-7 w-full" />
-                <Skeleton className="h-7 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
               </div>
             ) : (
               <PlacementFunnelChart
@@ -207,28 +219,28 @@ export default function TpoOverviewPage() {
         </div>
 
         <div className="lg:col-span-7 overflow-hidden rounded-lg border border-border bg-card">
-          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+          <div className="flex items-center justify-between border-b border-border px-6 py-4">
             <div>
-              <h2 className="text-[14px] font-semibold">Active drives</h2>
-              <p className="text-[12px] text-muted-foreground mt-0.5">
-                Currently open campus roles.
+              <h2 className="text-[16px] font-semibold">Active drives</h2>
+              <p className="text-[13px] text-muted-foreground mt-0.5">
+                Currently open campus roles. Click a row to view all drives.
               </p>
             </div>
             <Link
               href="/tpo/drives"
-              className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+              className="text-[13px] font-medium text-[#60a5fa] hover:text-[#93c5fd] transition-colors"
             >
               View all
             </Link>
           </div>
 
           {loading ? (
-            <div className="p-4 space-y-2.5">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
+            <div className="p-5 space-y-2.5">
+              <Skeleton className="h-11 w-full" />
+              <Skeleton className="h-11 w-full" />
             </div>
           ) : drives.length === 0 ? (
-            <div className="py-10 text-center text-[13px] text-muted-foreground">
+            <div className="py-12 text-center text-[14px] text-muted-foreground">
               No active drives right now.
             </div>
           ) : (
@@ -242,20 +254,24 @@ export default function TpoOverviewPage() {
               </TableHeader>
               <TableBody>
                 {drives.map((drive) => (
-                  <TableRow key={drive.id}>
+                  <TableRow
+                    key={drive.id}
+                    onClick={() => router.push("/tpo/drives")}
+                    className="cursor-pointer"
+                  >
                     <TableCell>
-                      <div className="font-medium text-foreground">
+                      <div className="text-[15px] font-medium text-foreground">
                         {drive.title}
                       </div>
-                      <div className="text-[12px] text-muted-foreground">
+                      <div className="mt-0.5 text-[13px] text-muted-foreground">
                         {drive.company?.name ?? "—"} ·{" "}
                         {formatJobMode(drive.employment_type, drive.job_type)}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                    <TableCell className="text-right font-mono text-[14px] tabular-nums">
                       {drive.ctc ? `₹ ${drive.ctc}` : "—"}
                     </TableCell>
-                    <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                    <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
                       {formatDate(drive.application_deadline)}
                     </TableCell>
                   </TableRow>
@@ -268,22 +284,22 @@ export default function TpoOverviewPage() {
 
       {/* Recent Offers Ledger */}
       <div className="overflow-hidden rounded-lg border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-          <h2 className="text-[14px] font-semibold">Recent offers</h2>
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 className="text-[16px] font-semibold">Recent offers</h2>
           <Link
             href="/tpo/offers"
-            className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+            className="text-[13px] font-medium text-[#60a5fa] hover:text-[#93c5fd] transition-colors"
           >
             Full ledger
           </Link>
         </div>
 
         {loading ? (
-          <div className="p-4 space-y-2.5">
-            <Skeleton className="h-9 w-full" />
+          <div className="p-5 space-y-2.5">
+            <Skeleton className="h-10 w-full" />
           </div>
         ) : offers.length === 0 ? (
-          <div className="py-8 text-center text-[13px] text-muted-foreground">
+          <div className="py-10 text-center text-[14px] text-muted-foreground">
             No offers issued yet.
           </div>
         ) : (
@@ -299,25 +315,29 @@ export default function TpoOverviewPage() {
             </TableHeader>
             <TableBody>
               {offers.map((o) => (
-                <TableRow key={o.id}>
+                <TableRow
+                  key={o.id}
+                  onClick={() => router.push("/tpo/offers")}
+                  className="cursor-pointer"
+                >
                   <TableCell>
-                    <div className="font-medium">
+                    <div className="text-[15px] font-medium">
                       {o.student?.full_name ?? "—"}
                     </div>
-                    <div className="font-mono text-[12px] text-muted-foreground">
+                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
                       {o.student?.roll_no ?? "—"} · {o.student?.course_name}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[13px]">{o.role_offered}</div>
-                    <div className="text-[12px] text-muted-foreground">
+                    <div className="text-[15px]">{o.role_offered}</div>
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">
                       {o.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                  <TableCell className="text-right font-mono text-[14px] tabular-nums">
                     {o.stipend ? `₹ ${o.stipend.toLocaleString("en-IN")}` : "—"}
                   </TableCell>
-                  <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                  <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
                     {formatDate(o.offered_on)}
                   </TableCell>
                   <TableCell className="text-right">

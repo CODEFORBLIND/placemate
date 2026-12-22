@@ -113,24 +113,24 @@ export default function TpoDrivesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
           Placement drives
         </h1>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
+        <p className="mt-1 text-[15px] text-muted-foreground">
           Read-only record of campus drives, eligibility criteria, and partner
-          companies.
+          companies. Click any drive to inspect top AI-matched students.
         </p>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative max-w-md">
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Filter by role or company..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 bg-card"
+          className="pl-10 bg-card"
         />
       </div>
 
@@ -172,26 +172,32 @@ export default function TpoDrivesPage() {
                 </TableHeader>
                 <TableBody>
                   {filteredJobs.map((job) => (
-                    <TableRow key={job.id}>
+                    <TableRow
+                      key={job.id}
+                      onClick={() => handleInspectMatches(job)}
+                      className="cursor-pointer"
+                    >
                       <TableCell>
-                        <div className="font-medium">{job.title}</div>
-                        <div className="text-[12px] text-muted-foreground">
+                        <div className="text-[15px] font-medium">
+                          {job.title}
+                        </div>
+                        <div className="mt-0.5 text-[13px] text-muted-foreground">
                           {job.company?.name ?? "—"} · {job.location || "TBD"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-[12px] text-muted-foreground">
+                      <TableCell className="text-[14px] text-muted-foreground">
                         {formatJobMode(job.employment_type, job.job_type)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                      <TableCell className="text-right font-mono text-[14px] tabular-nums">
                         {job.ctc ? `₹ ${job.ctc}` : "—"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[12px] tabular-nums text-muted-foreground">
+                      <TableCell className="text-right font-mono text-[13px] tabular-nums text-muted-foreground">
                         {job.min_cgpa !== null ? `≥${job.min_cgpa}` : "Any"} /{" "}
                         {job.max_backlogs !== null
                           ? `≤${job.max_backlogs} BL`
                           : "Any"}
                       </TableCell>
-                      <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                      <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
                         {formatDate(job.application_deadline)}
                       </TableCell>
                       <TableCell>
@@ -199,9 +205,12 @@ export default function TpoDrivesPage() {
                           status={job.is_active ? "Active" : "Draft"}
                         />
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell
+                        className="text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <Button
-                          size="xs"
+                          size="sm"
                           variant="outline"
                           onClick={() => handleInspectMatches(job)}
                         >
@@ -238,15 +247,15 @@ export default function TpoDrivesPage() {
                   {companies.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell>
-                        <div className="font-medium">{c.name}</div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-[15px] font-medium">{c.name}</div>
+                        <div className="mt-0.5 text-[13px] text-muted-foreground">
                           {c.contact_email || "—"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="text-[14px] text-muted-foreground">
                         {c.industry || "—"}
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="text-[14px] text-muted-foreground">
                         {c.location || "—"}
                       </TableCell>
                       <TableCell className="text-right">

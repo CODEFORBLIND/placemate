@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  ArrowUpRight,
   CheckCircle2,
   Loader2,
   RefreshCw,
@@ -212,85 +213,121 @@ export default function StudentJobsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header Row */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight">
             Placement drives
           </h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
+          <p className="mt-1.5 text-[15px] text-muted-foreground">
             {loading
               ? "Loading active campus drives..."
               : `${eligibleCount} eligible of ${jobs.length} active drive${jobs.length === 1 ? "" : "s"}${pendingOffersCount > 0 ? ` · ${pendingOffersCount} pending offer awaiting response` : ""}`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {pendingOffersCount > 0 && (
             <Link href="/student/offers">
-              <Button size="sm">Review pending offer</Button>
+              <Button size="default">Review pending offer</Button>
             </Link>
           )}
           <Button
             variant="outline"
-            size="sm"
+            size="default"
             onClick={handleSyncMatches}
             disabled={syncingEmbeddings}
           >
             <RefreshCw
-              className={`mr-1.5 h-3.5 w-3.5 ${syncingEmbeddings ? "animate-spin" : ""}`}
+              className={`mr-1.5 h-4 w-4 ${syncingEmbeddings ? "animate-spin" : ""}`}
             />
             Sync vector matches
           </Button>
         </div>
       </div>
 
-      {/* Hairline KPI Strip */}
-      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-muted-foreground">Active drives</div>
-          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
+      {/* Interactive Hairline KPI Strip */}
+      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border border-t-2 border-t-[#3b82f6] bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <button
+          type="button"
+          onClick={() => {
+            setEligibleOnly(false);
+            setEmploymentType("");
+            setSearch("");
+          }}
+          className="group p-6 text-left transition-colors hover:bg-[#161925]"
+        >
+          <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+            <span>Active drives</span>
+            <span className="text-[11px] text-[#60a5fa] opacity-0 group-hover:opacity-100 transition-opacity">
+              Show all
+            </span>
+          </div>
+          <div className="mt-2 text-[32px] font-semibold leading-none tabular-nums">
             {loading ? "—" : jobs.length}
           </div>
-        </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-muted-foreground">Eligible</div>
-          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setEligibleOnly((v) => !v)}
+          className={`group p-6 text-left transition-colors hover:bg-[#161925] ${eligibleOnly ? "bg-[#131a2c]" : ""}`}
+        >
+          <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+            <span>Eligible for you</span>
+            <span className="text-[11px] text-[#60a5fa]">
+              {eligibleOnly ? "Filtered" : "Filter"}
+            </span>
+          </div>
+          <div className="mt-2 text-[32px] font-semibold leading-none tabular-nums text-[#45c47c]">
             {loading ? "—" : eligibleCount}
           </div>
-        </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-muted-foreground">Applied</div>
-          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
+        </button>
+
+        <Link
+          href="/student/applications"
+          className="group p-6 text-left transition-colors hover:bg-[#161925]"
+        >
+          <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+            <span>Applied</span>
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+          </div>
+          <div className="mt-2 text-[32px] font-semibold leading-none tabular-nums text-[#60a5fa]">
             {loading ? "—" : appliedCount}
           </div>
-        </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-muted-foreground">Pending offers</div>
-          <div className="mt-1 text-[24px] font-medium leading-tight tabular-nums">
+        </Link>
+
+        <Link
+          href="/student/offers"
+          className="group p-6 text-left transition-colors hover:bg-[#161925]"
+        >
+          <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+            <span>Pending offers</span>
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-[#60a5fa] transition-colors" />
+          </div>
+          <div className="mt-2 text-[32px] font-semibold leading-none tabular-nums">
             {loading ? "—" : pendingOffersCount}
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Filter by role, company, location, or skill..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-8 pl-8.5"
+            className="pl-10"
           />
         </div>
 
-        <div className="w-36">
+        <div className="w-40">
           <NativeSelect
             aria-label="Employment type"
             value={employmentType}
             onChange={(e) => setEmploymentType(e.target.value)}
-            className="h-8"
           >
             <option value="">All types</option>
             <option value="FULL_TIME">Full-time</option>
@@ -298,25 +335,24 @@ export default function StudentJobsPage() {
           </NativeSelect>
         </div>
 
-        <div className="w-40">
+        <div className="w-48">
           <NativeSelect
             aria-label="Sort drives"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "match" | "recent")}
-            className="h-8"
           >
             <option value="match">Sort: Vector match</option>
             <option value="recent">Sort: Newest</option>
           </NativeSelect>
         </div>
 
-        <div className="flex h-8 items-center gap-2 rounded-md border border-input bg-[#0d0d0f] px-3">
+        <div className="flex h-10 items-center gap-2.5 rounded-md border border-input bg-[#0d0d11] px-3.5">
           <Switch
             id="eligible-only"
             checked={eligibleOnly}
             onCheckedChange={setEligibleOnly}
           />
-          <Label htmlFor="eligible-only" className="text-[12px] cursor-pointer">
+          <Label htmlFor="eligible-only" className="text-[13px] cursor-pointer">
             Eligible only
           </Label>
         </div>
@@ -381,35 +417,35 @@ export default function StudentJobsPage() {
             </TableHeader>
             <TableBody>
               {visibleJobs.map((job) => (
-                <TableRow key={job.id}>
+                <TableRow
+                  key={job.id}
+                  className="cursor-pointer"
+                  onClick={() => {
+                    setSelectedJob(job);
+                    setAiExplanation(null);
+                    setExplainError(null);
+                  }}
+                >
                   <TableCell>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedJob(job);
-                        setAiExplanation(null);
-                        setExplainError(null);
-                      }}
-                      className="text-left font-medium text-foreground hover:underline"
-                    >
+                    <div className="text-[15px] font-medium text-foreground">
                       {job.title}
-                    </button>
-                    <div className="text-[12px] text-muted-foreground">
+                    </div>
+                    <div className="text-[13px] text-muted-foreground">
                       {job.company?.name ?? "Campus Partner"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[13px] text-foreground">
+                    <div className="text-[14px] text-foreground">
                       {job.location || "TBD"}
                     </div>
-                    <div className="text-[12px] text-muted-foreground">
+                    <div className="text-[13px] text-muted-foreground">
                       {formatJobMode(job.employment_type, job.job_type)}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                  <TableCell className="text-right font-mono text-[13px] tabular-nums">
                     {job.ctc ? `₹ ${job.ctc}` : "—"}
                   </TableCell>
-                  <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                  <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
                     {formatDate(job.application_deadline)}
                   </TableCell>
                   <TableCell className="text-right">
@@ -419,22 +455,25 @@ export default function StudentJobsPage() {
                     {job.hasApplied && job.applicationStatus ? (
                       <StatusBadge status={job.applicationStatus} />
                     ) : job.eligible ? (
-                      <span className="text-[12px] text-[#45c47c]">
+                      <span className="text-[13px] font-medium text-[#45c47c]">
                         Eligible
                       </span>
                     ) : (
                       <span
-                        className="text-[12px] text-[#e86b82]"
+                        className="text-[13px] text-[#e86b82]"
                         title={job.ineligibilityReasons.join(" · ")}
                       >
                         Ineligible
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center gap-1.5">
+                  <TableCell
+                    className="text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="inline-flex items-center gap-2">
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="outline"
                         onClick={() => {
                           setSelectedJob(job);
@@ -446,12 +485,12 @@ export default function StudentJobsPage() {
                       </Button>
                       {!job.hasApplied && (
                         <Button
-                          size="xs"
+                          size="sm"
                           disabled={!job.eligible || applyingId === job.id}
                           onClick={() => handleApply(job.id)}
                         >
                           {applyingId === job.id && (
-                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                           )}
                           Apply
                         </Button>

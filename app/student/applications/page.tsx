@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, FileCheck2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -34,6 +35,7 @@ type StudentApplication = {
 };
 
 export default function StudentApplicationsPage() {
+  const router = useRouter();
   const [applications, setApplications] = useState<StudentApplication[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
@@ -89,20 +91,18 @@ export default function StudentApplicationsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
             Applications
           </h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-[15px] text-muted-foreground">
             Status updates across every drive you applied to.
           </p>
         </div>
         <Link href="/student">
-          <Button variant="outline" size="sm">
-            Browse drives
-          </Button>
+          <Button variant="outline">Browse drives</Button>
         </Link>
       </div>
 
@@ -139,15 +139,15 @@ export default function StudentApplicationsPage() {
             ))}
           </div>
         ) : applications.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-14 text-center px-4">
-            <FileCheck2 className="h-8 w-8 text-muted-foreground mb-3" />
-            <p className="text-sm font-medium">No applications yet</p>
-            <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+          <div className="flex flex-col items-center justify-center py-16 text-center px-4">
+            <FileCheck2 className="h-9 w-9 text-muted-foreground mb-3" />
+            <p className="text-[16px] font-medium">No applications yet</p>
+            <p className="mt-1.5 text-[14px] text-muted-foreground max-w-md">
               Explore active placement drives ranked by your resume match and
               apply directly.
             </p>
-            <Link href="/student" className="mt-4">
-              <Button size="sm">Explore drives</Button>
+            <Link href="/student" className="mt-5">
+              <Button>Explore drives</Button>
             </Link>
           </div>
         ) : (
@@ -164,48 +164,59 @@ export default function StudentApplicationsPage() {
             </TableHeader>
             <TableBody>
               {applications.map((app) => (
-                <TableRow key={app.id}>
+                <TableRow
+                  key={app.id}
+                  onClick={
+                    app.status === "OFFERED"
+                      ? () => router.push("/student/offers")
+                      : undefined
+                  }
+                  className={app.status === "OFFERED" ? "cursor-pointer" : undefined}
+                >
                   <TableCell>
-                    <div className="font-medium text-foreground">
+                    <div className="text-[15px] font-medium text-foreground">
                       {app.job?.title ?? "Placement Drive"}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">
                       {app.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="font-mono text-[14px] tabular-nums">
                     {app.job?.ctc ? `₹ ${app.job.ctc}` : "—"}
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
+                  <TableCell className="font-mono text-[13px] tabular-nums text-muted-foreground">
                     {formatDate(app.applied_on)}
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={app.status} />
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground max-w-xs truncate">
+                  <TableCell className="text-[14px] text-muted-foreground max-w-xs truncate">
                     {app.remark || "—"}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell
+                    className="text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     {app.status === "APPLIED" ? (
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="destructive"
                         disabled={withdrawingId === app.id}
                         onClick={() => handleWithdraw(app.id)}
                       >
                         {withdrawingId === app.id && (
-                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                         )}
                         Withdraw
                       </Button>
                     ) : app.status === "OFFERED" ? (
                       <Link href="/student/offers">
-                        <Button size="xs" variant="outline">
+                        <Button size="sm" variant="outline">
                           View offer
                         </Button>
                       </Link>
                     ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
+                      <span className="text-[13px] text-muted-foreground">—</span>
                     )}
                   </TableCell>
                 </TableRow>

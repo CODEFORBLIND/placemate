@@ -343,29 +343,25 @@ export default function PcDrivesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
             Drives &amp; Companies
           </h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Publish placement drives, manage partner companies, and inspect
-            vector-ranked candidates.
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            Publish placement drives, manage partner companies, and click any
+            drive to inspect AI-ranked candidates.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" size="sm" onClick={openCreateCompany}>
-            <Building2 className="mr-1.5 h-3.5 w-3.5" />
+          <Button variant="outline" onClick={openCreateCompany}>
+            <Building2 className="mr-2 h-4 w-4" />
             Add company
           </Button>
-          <Button
-            size="sm"
-            disabled={companies.length === 0}
-            onClick={openCreateJob}
-          >
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
+          <Button disabled={companies.length === 0} onClick={openCreateJob}>
+            <Plus className="mr-2 h-4 w-4" />
             Create drive
           </Button>
         </div>
@@ -423,22 +419,26 @@ export default function PcDrivesPage() {
                 </TableHeader>
                 <TableBody>
                   {jobs.map((job) => (
-                    <TableRow key={job.id}>
+                    <TableRow
+                      key={job.id}
+                      onClick={() => handleInspectMatches(job)}
+                      className="cursor-pointer"
+                    >
                       <TableCell>
-                        <div className="font-medium text-foreground">
+                        <div className="text-[15px] font-medium text-foreground">
                           {job.title}
                         </div>
-                        <div className="text-[12px] text-muted-foreground">
+                        <div className="mt-0.5 text-[13px] text-muted-foreground">
                           {job.company?.name ?? "—"} · {job.location || "TBD"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-[12px] text-muted-foreground">
+                      <TableCell className="text-[14px] text-muted-foreground">
                         {formatJobMode(job.employment_type, job.job_type)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                      <TableCell className="text-right font-mono text-[14px] tabular-nums">
                         {job.ctc ? `₹ ${job.ctc}` : "—"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[12px] tabular-nums text-muted-foreground">
+                      <TableCell className="text-right font-mono text-[13px] tabular-nums text-muted-foreground">
                         {job.min_cgpa !== null
                           ? `≥${job.min_cgpa}`
                           : "Any"}{" "}
@@ -447,7 +447,7 @@ export default function PcDrivesPage() {
                           ? `≤${job.max_backlogs} BL`
                           : "Any"}
                       </TableCell>
-                      <TableCell className="text-right text-[12px] tabular-nums text-muted-foreground">
+                      <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
                         {formatDate(job.application_deadline)}
                       </TableCell>
                       <TableCell>
@@ -455,25 +455,28 @@ export default function PcDrivesPage() {
                           status={job.is_active ? "Active" : "Draft"}
                         />
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell
+                        className="text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="inline-flex items-center gap-1.5">
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="outline"
                             onClick={() => handleInspectMatches(job)}
                           >
                             Matches
                           </Button>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="ghost"
                             title="Edit drive"
                             onClick={() => openEditJob(job)}
                           >
-                            <Pencil className="h-3 w-3" />
+                            <Pencil className="h-3.5 w-3.5" />
                           </Button>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="ghost"
                             onClick={() => handleToggleJob(job)}
                           >
@@ -510,19 +513,23 @@ export default function PcDrivesPage() {
                 </TableHeader>
                 <TableBody>
                   {companies.map((c) => (
-                    <TableRow key={c.id}>
+                    <TableRow
+                      key={c.id}
+                      onClick={() => openEditCompany(c)}
+                      className="cursor-pointer"
+                    >
                       <TableCell>
-                        <div className="font-medium text-foreground">
+                        <div className="text-[15px] font-medium text-foreground">
                           {c.name}
                         </div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="mt-0.5 text-[13px] text-muted-foreground">
                           {c.contact_email || c.website || "—"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="text-[14px] text-muted-foreground">
                         {c.industry || "—"}
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="text-[14px] text-muted-foreground">
                         {c.location || "—"}
                       </TableCell>
                       <TableCell>
@@ -537,18 +544,21 @@ export default function PcDrivesPage() {
                           {c.is_hiring ? "Hiring" : "Paused"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell
+                        className="text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="inline-flex items-center gap-1.5">
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="ghost"
                             title="Edit company"
                             onClick={() => openEditCompany(c)}
                           >
-                            <Pencil className="h-3 w-3" />
+                            <Pencil className="h-3.5 w-3.5" />
                           </Button>
                           <Button
-                            size="xs"
+                            size="sm"
                             variant="outline"
                             onClick={() => handleToggleCompany(c)}
                           >

@@ -157,24 +157,24 @@ export default function PcApprovalsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
           Approval queue
         </h1>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
+        <p className="mt-1 text-[15px] text-muted-foreground">
           Verify academic details and PDF resumes before granting students
           access to drives.
         </p>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative max-w-md">
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search by name or roll number..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 bg-card"
+          className="pl-10 bg-card"
         />
       </div>
 
@@ -192,18 +192,22 @@ export default function PcApprovalsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div
+        className={`overflow-hidden rounded-lg border border-border bg-card ${
+          students.length > 0 ? "border-t-2 border-t-[#3b82f6]" : ""
+        }`}
+      >
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-11 w-full" />
+              <Skeleton key={i} className="h-12 w-full" />
             ))}
           </div>
         ) : students.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-14 text-center px-4">
-            <CheckCircle2 className="h-8 w-8 text-emerald-400 mb-3" />
-            <p className="text-sm font-medium">Approval queue is clear</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+          <div className="flex flex-col items-center justify-center py-16 text-center px-4">
+            <CheckCircle2 className="h-9 w-9 text-emerald-400 mb-3" />
+            <p className="text-[16px] font-medium">Approval queue is clear</p>
+            <p className="mt-1 text-[14px] text-muted-foreground">
               All submitted student profiles have been reviewed.
             </p>
           </div>
@@ -222,22 +226,22 @@ export default function PcApprovalsPage() {
               {students.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell>
-                    <div className="font-medium text-foreground">
+                    <div className="text-[15px] font-medium text-foreground">
                       {s.full_name}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">
                       {s.email ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm">
+                    <div className="text-[14px]">
                       {s.course_name} ({s.enrollment_year}–{s.graduation_year})
                     </div>
-                    <div className="font-mono text-xs text-muted-foreground">
+                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
                       {s.roll_no}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="font-mono text-[14px] tabular-nums">
                     {s.cgpa ?? "—"} CGPA · {s.active_backlogs} active /{" "}
                     {s.backlogs} total
                   </TableCell>
@@ -245,14 +249,14 @@ export default function PcApprovalsPage() {
                     {s.resume_storage_path ? (
                       <Button
                         variant="ghost"
-                        size="xs"
+                        size="sm"
                         onClick={() => handleViewResume(s.id)}
                       >
-                        <FileText className="mr-1 h-3.5 w-3.5" />
+                        <FileText className="mr-1.5 h-4 w-4" />
                         Open PDF
                       </Button>
                     ) : (
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-[13px] text-muted-foreground">
                         Not uploaded
                       </span>
                     )}
@@ -260,19 +264,19 @@ export default function PcApprovalsPage() {
                   <TableCell className="text-right">
                     <div className="inline-flex items-center gap-2">
                       <Button
-                        size="xs"
+                        size="sm"
                         disabled={actingId === s.id}
                         onClick={() => handleApprove(s)}
                       >
                         {actingId === s.id ? (
-                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                         ) : (
-                          <Check className="mr-1 h-3 w-3" />
+                          <Check className="mr-1.5 h-3.5 w-3.5" />
                         )}
                         Approve
                       </Button>
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="destructive"
                         disabled={actingId === s.id}
                         onClick={() => {
@@ -280,7 +284,7 @@ export default function PcApprovalsPage() {
                           setRemark("");
                         }}
                       >
-                        <X className="mr-1 h-3 w-3" />
+                        <X className="mr-1.5 h-3.5 w-3.5" />
                         Request changes
                       </Button>
                     </div>

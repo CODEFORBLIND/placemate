@@ -111,12 +111,12 @@ export default function PcStudentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight">
           Student directory
         </h1>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
-          Monitor academic eligibility, ATS scores, assessment readiness, and
-          placement outcomes.
+        <p className="mt-1.5 text-[15px] text-muted-foreground">
+          Click any student row to inspect full profile details, ATS scores, and
+          assessment readiness.
         </p>
       </div>
 
@@ -190,22 +190,26 @@ export default function PcStudentsPage() {
             </TableHeader>
             <TableBody>
               {students.map((s) => (
-                <TableRow key={s.id}>
+                <TableRow
+                  key={s.id}
+                  className="cursor-pointer"
+                  onClick={() => handleInspect(s)}
+                >
                   <TableCell>
-                    <div className="font-medium text-foreground">
+                    <div className="text-[15px] font-medium text-foreground">
                       {s.full_name}
                     </div>
-                    <div className="text-[12px] text-muted-foreground">
+                    <div className="text-[13px] text-muted-foreground">
                       {s.email ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[13px]">{s.course_name}</div>
-                    <div className="font-mono text-[12px] text-muted-foreground">
+                    <div className="text-[14px]">{s.course_name}</div>
+                    <div className="font-mono text-[13px] text-muted-foreground">
                       {s.roll_no}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-[12px] tabular-nums">
+                  <TableCell className="text-right font-mono text-[13px] tabular-nums">
                     {s.cgpa ?? "—"} / {s.active_backlogs}
                   </TableCell>
                   <TableCell className="text-right">
@@ -217,23 +221,26 @@ export default function PcStudentsPage() {
                   <TableCell>
                     <StatusBadge status={s.placementStatus} />
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell
+                    className="text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className="inline-flex items-center gap-1.5">
                       <Button
-                        size="xs"
-                        variant="ghost"
+                        size="sm"
+                        variant="outline"
                         onClick={() => handleInspect(s)}
                       >
-                        <Eye className="mr-1 h-3.5 w-3.5" />
+                        <Eye className="mr-1.5 h-3.5 w-3.5" />
                         Inspect
                       </Button>
                       {s.resume_storage_path && (
                         <Button
-                          size="xs"
+                          size="sm"
                           variant="ghost"
                           onClick={() => openStudentResume(s.id)}
                         >
-                          <FileText className="mr-1 h-3.5 w-3.5" />
+                          <FileText className="mr-1.5 h-3.5 w-3.5" />
                           PDF
                         </Button>
                       )}

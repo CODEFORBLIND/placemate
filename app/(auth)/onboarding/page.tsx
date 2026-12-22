@@ -206,22 +206,22 @@ export default function OnboardingPage() {
   // PENDING APPROVAL WAITING STATE
   if (student?.profile_status === "PENDING_APPROVAL") {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
-        <Card className="w-full max-w-lg border-border bg-card shadow-none">
+      <div className="min-h-screen bg-background text-foreground cobalt-grid-bg flex flex-col items-center justify-center p-6">
+        <Card className="w-full max-w-xl border-border border-t-2 border-t-[#3b82f6] bg-card shadow-none">
           <CardHeader className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <BrandMark className="h-7 w-7" />
-                <span className="text-sm font-semibold">PlaceMate</span>
+                <BrandMark className="h-8 w-8" />
+                <span className="text-[16px] font-semibold">PlaceMate</span>
               </div>
               <StatusBadge status="PENDING_APPROVAL" />
             </div>
             <div className="pt-2">
-              <CardTitle className="text-xl flex items-center gap-2">
-                <Clock className="h-5 w-5 text-amber-400" />
+              <CardTitle className="text-[24px] flex items-center gap-2.5">
+                <Clock className="h-6 w-6 text-amber-400" />
                 Waiting for Placement Cell approval
               </CardTitle>
-              <CardDescription className="mt-1.5 leading-relaxed">
+              <CardDescription className="mt-1.5 text-[15px] leading-relaxed">
                 Your profile and resume are in the Placement Cell approval queue.
                 Once a PC member verifies your academic details, your Student
                 portal will unlock automatically.
@@ -293,12 +293,12 @@ export default function OnboardingPage() {
 
   // PROFILE CREATION / DRAFT EDIT STATE
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 py-10">
-      <div className="w-full max-w-2xl space-y-4">
+    <div className="min-h-screen bg-background text-foreground cobalt-grid-bg flex flex-col items-center justify-center p-6 py-12">
+      <div className="w-full max-w-2xl space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <BrandMark className="h-7 w-7" />
-            <span className="text-sm font-semibold">PlaceMate</span>
+            <BrandMark className="h-8 w-8" />
+            <span className="text-[16px] font-semibold">PlaceMate</span>
           </div>
           <Button
             variant="ghost"
@@ -310,14 +310,14 @@ export default function OnboardingPage() {
           </Button>
         </div>
 
-        <Card className="border-border bg-card shadow-none">
+        <Card className="border-border border-t-2 border-t-[#3b82f6] bg-card shadow-none">
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-xl">
+                <CardTitle className="text-[24px]">
                   Complete your student placement profile
                 </CardTitle>
-                <CardDescription className="mt-1">
+                <CardDescription className="mt-1.5 text-[15px]">
                   Signed in as <span className="text-foreground">{session.user.email}</span>. Fill
                   your academic details and upload a PDF resume to enter the PC approval queue.
                 </CardDescription>
