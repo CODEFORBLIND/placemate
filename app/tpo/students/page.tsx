@@ -5,7 +5,6 @@ import { AlertCircle, FileText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -76,14 +75,14 @@ export default function TpoStudentsPage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3.5">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search name or roll number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-background"
+            className="pl-9 bg-card"
           />
         </div>
         <div className="w-36">
@@ -91,6 +90,7 @@ export default function TpoStudentsPage() {
             aria-label="Course"
             value={course}
             onChange={(e) => setCourse(e.target.value)}
+            className="bg-card"
           >
             <option value="">All courses</option>
             <option value="MCA">MCA</option>
@@ -106,13 +106,13 @@ export default function TpoStudentsPage() {
         </div>
       )}
 
-      <Card className="border-border bg-card shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         {loading ? (
-          <CardContent className="p-6 space-y-3">
+          <div className="p-5 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
+              <Skeleton key={i} className="h-11 w-full" />
             ))}
-          </CardContent>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -173,7 +173,7 @@ export default function TpoStudentsPage() {
             </TableBody>
           </Table>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   Building2,
   CheckCircle2,
   Loader2,
+  Pencil,
   Plus,
   Sparkles,
 } from "lucide-react";
@@ -15,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -44,11 +44,13 @@ type Company = {
   industry: string | null;
   website: string | null;
   contact_email: string | null;
+  description: string | null;
   is_hiring: boolean;
 };
 
 type JobRow = {
   id: number;
+  company_id: number;
   title: string;
   description: string;
   job_type: "REMOTE" | "ONSITE" | "HYBRID";
@@ -81,8 +83,9 @@ export default function PcDrivesPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Create Company modal
+  // Company modal (Create or Edit)
   const [companyOpen, setCompanyOpen] = useState(false);
+  const [editingCompanyId, setEditingCompanyId] = useState<number | null>(null);
   const [cName, setCName] = useState("");
   const [cIndustry, setCIndustry] = useState("");
   const [cLocation, setCLocation] = useState("");
@@ -91,8 +94,9 @@ export default function PcDrivesPage() {
   const [cDesc, setCDesc] = useState("");
   const [savingCompany, setSavingCompany] = useState(false);
 
-  // Create Job modal
+  // Drive modal (Create or Edit)
   const [jobOpen, setJobOpen] = useState(false);
+  const [editingJobId, setEditingJobId] = useState<number | null>(null);
   const [jCompanyId, setJCompanyId] = useState("");
   const [jTitle, setJTitle] = useState("");
   const [jDesc, setJDesc] = useState("");
@@ -141,76 +145,137 @@ export default function PcDrivesPage() {
     loadAll();
   }, [loadAll]);
 
-  const handleCreateCompany = async (e: React.FormEvent) => {
+  const openCreateCompany = () => {
+    setEditingCompanyId(null);
+    setCName("");
+    setCIndustry("");
+    setCLocation("");
+    setCWebsite("");
+    setCEmail("");
+    setCDesc("");
+    setCompanyOpen(true);
+  };
+
+  const openEditCompany = (c: Company) => {
+    setEditingCompanyId(c.id);
+    setCName(c.name);
+    setCIndustry(c.industry ?? "");
+    setCLocation(c.location ?? "");
+    setCWebsite(c.website ?? "");
+    setCEmail(c.contact_email ?? "");
+    setCDesc(c.description ?? "");
+    setCompanyOpen(true);
+  };
+
+  const handleSaveCompany = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingCompany(true);
     setError(null);
     setNotice(null);
     try {
-      await apiRequest("/api/companies", {
-        method: "POST",
-        body: JSON.stringify({
-          name: cName.trim(),
-          industry: cIndustry.trim() || null,
-          location: cLocation.trim() || null,
-          website: cWebsite.trim() || null,
-          contactEmail: cEmail.trim() || null,
-          description: cDesc.trim() || null,
-          isHiring: true,
-        }),
-      });
+      const payload = {
+        name: cName.trim(),
+        industry: cIndustry.trim() || null,
+        location: cLocation.trim() || null,
+        website: cWebsite.trim() || null,
+        contactEmail: cEmail.trim() || null,
+        description: cDesc.trim() || null,
+      };
+      if (editingCompanyId) {
+        await apiRequest(`/api/companies/${editingCompanyId}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+        setNotice("Company updated.");
+      } else {
+        await apiRequest("/api/companies", {
+          method: "POST",
+          body: JSON.stringify({ ...payload, isHiring: true }),
+        });
+        setNotice("Company added.");
+      }
       setCompanyOpen(false);
-      setCName("");
-      setCIndustry("");
-      setCLocation("");
-      setCWebsite("");
-      setCEmail("");
-      setCDesc("");
-      setNotice("Company added.");
       await loadAll();
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Could not create company.",
+        err instanceof ApiError ? err.message : "Could not save company.",
       );
     } finally {
       setSavingCompany(false);
     }
   };
 
-  const handleCreateJob = async (e: React.FormEvent) => {
+  const openCreateJob = () => {
+    setEditingJobId(null);
+    setJCompanyId(companies[0] ? String(companies[0].id) : "");
+    setJTitle("");
+    setJDesc("");
+    setJType("HYBRID");
+    setJEmpType("FULL_TIME");
+    setJCtc("");
+    setJLocation("");
+    setJMinCgpa("");
+    setJMaxBacklogs("0");
+    setJDeadline("");
+    setJCourses(["MCA", "MSC"]);
+    setJobOpen(true);
+  };
+
+  const openEditJob = (job: JobRow) => {
+    setEditingJobId(job.id);
+    setJCompanyId(String(job.company_id));
+    setJTitle(job.title);
+    setJDesc(job.description);
+    setJType(job.job_type);
+    setJEmpType(job.employment_type);
+    setJCtc(job.ctc ?? "");
+    setJLocation(job.location ?? "");
+    setJMinCgpa(job.min_cgpa !== null ? String(job.min_cgpa) : "");
+    setJMaxBacklogs(job.max_backlogs !== null ? String(job.max_backlogs) : "");
+    setJDeadline(job.application_deadline ?? "");
+    setJCourses(job.preferred_courses ?? ["MCA", "MSC"]);
+    setJobOpen(true);
+  };
+
+  const handleSaveJob = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingJob(true);
     setError(null);
     setNotice(null);
     try {
-      await apiRequest("/api/jobs", {
-        method: "POST",
-        body: JSON.stringify({
-          companyId: Number(jCompanyId),
-          title: jTitle.trim(),
-          description: jDesc.trim(),
-          jobType: jType,
-          employmentType: jEmpType,
-          ctc: jCtc.trim() || null,
-          location: jLocation.trim() || null,
-          minCgpa: jMinCgpa.trim() ? Number(jMinCgpa) : null,
-          maxBacklogs: jMaxBacklogs.trim() ? Number(jMaxBacklogs) : null,
-          applicationDeadline: jDeadline || null,
-          preferredCourses: jCourses.length ? jCourses : null,
-          isActive: true,
-        }),
-      });
+      const basePayload = {
+        title: jTitle.trim(),
+        description: jDesc.trim(),
+        jobType: jType,
+        employmentType: jEmpType,
+        ctc: jCtc.trim() || null,
+        location: jLocation.trim() || null,
+        minCgpa: jMinCgpa.trim() ? Number(jMinCgpa) : null,
+        maxBacklogs: jMaxBacklogs.trim() ? Number(jMaxBacklogs) : null,
+        applicationDeadline: jDeadline || null,
+        preferredCourses: jCourses.length ? jCourses : null,
+      };
+      if (editingJobId) {
+        await apiRequest(`/api/jobs/${editingJobId}`, {
+          method: "PATCH",
+          body: JSON.stringify(basePayload),
+        });
+        setNotice("Placement drive updated and vector embedding refreshed.");
+      } else {
+        await apiRequest("/api/jobs", {
+          method: "POST",
+          body: JSON.stringify({
+            ...basePayload,
+            companyId: Number(jCompanyId),
+            isActive: true,
+          }),
+        });
+        setNotice("Placement drive published and indexed for AI matching.");
+      }
       setJobOpen(false);
-      setJTitle("");
-      setJDesc("");
-      setJCtc("");
-      setJLocation("");
-      setJMinCgpa("");
-      setJDeadline("");
-      setNotice("Placement drive created and indexed for AI matching.");
       await loadAll();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not create job.");
+      setError(err instanceof ApiError ? err.message : "Could not save drive.");
     } finally {
       setSavingJob(false);
     }
@@ -284,34 +349,30 @@ export default function PcDrivesPage() {
             Drives &amp; Companies
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Publish placement drives, manage partner companies, and inspect
-            pgvector candidate rankings.
+            Create or edit placement drives, manage partner companies, and
+            inspect AI candidate rankings.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCompanyOpen(true)}
-          >
-            <Building2 className="mr-1.5 h-4 w-4" />
+          <Button variant="outline" size="sm" onClick={openCreateCompany}>
+            <Building2 className="mr-1.5 h-3.5 w-3.5" />
             Add company
           </Button>
           <Button
             size="sm"
             disabled={companies.length === 0}
-            onClick={() => setJobOpen(true)}
+            onClick={openCreateJob}
           >
-            <Plus className="mr-1.5 h-4 w-4" />
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
             Create drive
           </Button>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-rose-300">
+          <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
           <span>{error}</span>
         </div>
       )}
@@ -334,18 +395,18 @@ export default function PcDrivesPage() {
         </TabsList>
 
         <TabsContent value="drives">
-          <Card className="border-border bg-card shadow-none overflow-hidden">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             {loading ? (
-              <CardContent className="p-6 space-y-3">
+              <div className="p-5 space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-11 w-full" />
                 ))}
-              </CardContent>
+              </div>
             ) : jobs.length === 0 ? (
-              <CardContent className="py-12 text-center text-sm text-muted-foreground">
+              <div className="py-12 text-center text-sm text-muted-foreground">
                 No placement drives created yet. Add a company first, then post
                 a drive.
-              </CardContent>
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -366,11 +427,11 @@ export default function PcDrivesPage() {
                           {job.title}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {job.company?.name ?? "—"} • {job.location || "TBD"}
+                          {job.company?.name ?? "—"} · {job.location || "TBD"}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <StatusBadge status={job.employment_type} />
                           <span className="font-mono text-xs text-foreground">
                             {job.ctc ? `₹ ${job.ctc}` : ""}
@@ -378,8 +439,10 @@ export default function PcDrivesPage() {
                         </div>
                       </TableCell>
                       <TableCell className="font-mono text-xs text-muted-foreground">
-                        {job.min_cgpa !== null ? `≥${job.min_cgpa} CGPA` : "Any CGPA"}{" "}
-                        •{" "}
+                        {job.min_cgpa !== null
+                          ? `≥${job.min_cgpa} CGPA`
+                          : "Any CGPA"}{" "}
+                        ·{" "}
                         {job.max_backlogs !== null
                           ? `≤${job.max_backlogs} BL`
                           : "Any BL"}
@@ -400,14 +463,22 @@ export default function PcDrivesPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="inline-flex items-center gap-2">
+                        <div className="inline-flex items-center gap-1.5">
                           <Button
                             size="xs"
                             variant="outline"
                             onClick={() => handleInspectMatches(job)}
                           >
-                            <Sparkles className="mr-1 h-3 w-3 text-primary" />
+                            <Sparkles className="mr-1 h-3 w-3 text-blue-400" />
                             AI Matches
+                          </Button>
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            title="Edit drive"
+                            onClick={() => openEditJob(job)}
+                          >
+                            <Pencil className="h-3 w-3" />
                           </Button>
                           <Button
                             size="xs"
@@ -423,17 +494,17 @@ export default function PcDrivesPage() {
                 </TableBody>
               </Table>
             )}
-          </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="companies">
-          <Card className="border-border bg-card shadow-none overflow-hidden">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             {loading ? (
-              <CardContent className="p-6 space-y-3">
+              <div className="p-5 space-y-3">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-11 w-full" />
                 ))}
-              </CardContent>
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -442,7 +513,7 @@ export default function PcDrivesPage() {
                     <TableHead>Industry</TableHead>
                     <TableHead>Location</TableHead>
                     <TableHead>Hiring</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -475,40 +546,51 @@ export default function PcDrivesPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          size="xs"
-                          variant="outline"
-                          onClick={() => handleToggleCompany(c)}
-                        >
-                          {c.is_hiring ? "Pause" : "Mark hiring"}
-                        </Button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            title="Edit company"
+                            onClick={() => openEditCompany(c)}
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            onClick={() => handleToggleCompany(c)}
+                          >
+                            {c.is_hiring ? "Pause" : "Mark hiring"}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             )}
-          </Card>
+          </div>
         </TabsContent>
       </Tabs>
 
-      {/* Add Company Dialog */}
+      {/* Add / Edit Company Dialog */}
       <Dialog open={companyOpen} onOpenChange={setCompanyOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add partner company</DialogTitle>
+            <DialogTitle>
+              {editingCompanyId ? "Edit company" : "Add partner company"}
+            </DialogTitle>
             <DialogDescription>
-              Companies can host multiple placement drives across roles.
+              Partner companies can host multiple placement drives.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreateCompany} className="mt-4 space-y-4">
+          <form onSubmit={handleSaveCompany} className="mt-4 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="c-name">Company name</Label>
               <Input
                 id="c-name"
                 value={cName}
                 onChange={(e) => setCName(e.target.value)}
-                placeholder="Corewave Systems"
                 required
               />
             </div>
@@ -519,7 +601,6 @@ export default function PcDrivesPage() {
                   id="c-industry"
                   value={cIndustry}
                   onChange={(e) => setCIndustry(e.target.value)}
-                  placeholder="Cloud / AI"
                 />
               </div>
               <div className="space-y-1.5">
@@ -528,7 +609,6 @@ export default function PcDrivesPage() {
                   id="c-location"
                   value={cLocation}
                   onChange={(e) => setCLocation(e.target.value)}
-                  placeholder="Pune"
                 />
               </div>
             </div>
@@ -540,7 +620,6 @@ export default function PcDrivesPage() {
                   type="email"
                   value={cEmail}
                   onChange={(e) => setCEmail(e.target.value)}
-                  placeholder="campus@company.com"
                 />
               </div>
               <div className="space-y-1.5">
@@ -550,7 +629,6 @@ export default function PcDrivesPage() {
                   type="url"
                   value={cWebsite}
                   onChange={(e) => setCWebsite(e.target.value)}
-                  placeholder="https://company.com"
                 />
               </div>
             </div>
@@ -575,60 +653,66 @@ export default function PcDrivesPage() {
                 {savingCompany && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Add company
+                {editingCompanyId ? "Save changes" : "Add company"}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* Create Drive Dialog */}
+      {/* Create / Edit Drive Dialog */}
       <Dialog open={jobOpen} onOpenChange={setJobOpen}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Create placement drive</DialogTitle>
+            <DialogTitle>
+              {editingJobId ? "Edit placement drive" : "Create placement drive"}
+            </DialogTitle>
             <DialogDescription>
-              A pgvector embedding is generated automatically so students see
-              their AI match score right away.
+              The pgvector embedding is synced automatically for student AI
+              matching.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreateJob} className="mt-4 space-y-4">
+          <form onSubmit={handleSaveJob} className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="j-company">Company</Label>
-                <NativeSelect
-                  id="j-company"
-                  value={jCompanyId}
-                  onChange={(e) => setJCompanyId(e.target.value)}
-                  required
-                >
-                  {companies.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-              <div className="space-y-1.5">
+              {!editingJobId && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="j-company">Company</Label>
+                  <NativeSelect
+                    id="j-company"
+                    value={jCompanyId}
+                    onChange={(e) => setJCompanyId(e.target.value)}
+                    required
+                  >
+                    {companies.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+              )}
+              <div
+                className={
+                  editingJobId ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"
+                }
+              >
                 <Label htmlFor="j-title">Role title</Label>
                 <Input
                   id="j-title"
                   value={jTitle}
                   onChange={(e) => setJTitle(e.target.value)}
-                  placeholder="Backend Software Engineer"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="j-desc">Role description &amp; required skills</Label>
+              <Label htmlFor="j-desc">Role description &amp; tech stack</Label>
               <Textarea
                 id="j-desc"
                 rows={3}
                 value={jDesc}
                 onChange={(e) => setJDesc(e.target.value)}
-                placeholder="Include tech stack, responsibilities, and required skills for accurate AI matching..."
                 required
               />
             </div>
@@ -679,7 +763,6 @@ export default function PcDrivesPage() {
                   id="j-loc"
                   value={jLocation}
                   onChange={(e) => setJLocation(e.target.value)}
-                  placeholder="Pune"
                 />
               </div>
               <div className="space-y-1.5">
@@ -692,7 +775,6 @@ export default function PcDrivesPage() {
                   max={10}
                   value={jMinCgpa}
                   onChange={(e) => setJMinCgpa(e.target.value)}
-                  placeholder="7.0"
                 />
               </div>
               <div className="space-y-1.5">
@@ -746,7 +828,7 @@ export default function PcDrivesPage() {
               </Button>
               <Button type="submit" disabled={savingJob}>
                 {savingJob && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Publish drive
+                {editingJobId ? "Save changes" : "Publish drive"}
               </Button>
             </DialogFooter>
           </form>
@@ -764,7 +846,7 @@ export default function PcDrivesPage() {
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary" />
+                <Sparkles className="h-4 w-4 text-blue-400" />
                 AI-Matched Candidates — {matchJob.title}
               </DialogTitle>
               <DialogDescription>
@@ -773,18 +855,16 @@ export default function PcDrivesPage() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="mt-4">
+            <div className="mt-4 overflow-hidden rounded-lg border border-border">
               {loadingMatches ? (
-                <div className="space-y-2.5">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
+                <div className="p-4 space-y-2.5">
+                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-9 w-full" />
                 </div>
               ) : candidates.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
+                <p className="py-8 text-center text-sm text-muted-foreground px-4">
                   No student vector embeddings found yet. Run &ldquo;Sync AI
-                  match vectors&rdquo; on the PC Overview page to embed profiles
-                  and drives.
+                  vectors&rdquo; from Overview to embed profiles and drives.
                 </p>
               ) : (
                 <Table>
@@ -794,7 +874,7 @@ export default function PcDrivesPage() {
                       <TableHead>Course</TableHead>
                       <TableHead>CGPA</TableHead>
                       <TableHead>ATS</TableHead>
-                      <TableHead className="text-right">Vector Match</TableHead>
+                      <TableHead className="text-right">Match</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

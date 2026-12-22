@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { AlertCircle, Award } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -69,28 +68,28 @@ export default function PcOffersPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-rose-300">
+          <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
           <span>{error}</span>
         </div>
       )}
 
-      <Card className="border-border bg-card shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         {loading ? (
-          <CardContent className="p-6 space-y-3">
+          <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
+              <Skeleton key={i} className="h-11 w-full" />
             ))}
-          </CardContent>
+          </div>
         ) : offers.length === 0 ? (
-          <CardContent className="flex flex-col items-center justify-center py-14 text-center">
+          <div className="flex flex-col items-center justify-center py-14 text-center px-4">
             <Award className="h-8 w-8 text-muted-foreground mb-3" />
             <p className="text-sm font-medium">No offers recorded yet</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Issue offers directly from shortlisted or interviewing candidates
               in Applications.
             </p>
-          </CardContent>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -110,7 +109,8 @@ export default function PcOffersPage() {
                       {offer.student?.full_name ?? "—"}
                     </div>
                     <div className="font-mono text-xs text-muted-foreground">
-                      {offer.student?.roll_no ?? "—"} • {offer.student?.course_name}
+                      {offer.student?.roll_no ?? "—"} ·{" "}
+                      {offer.student?.course_name}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -121,7 +121,7 @@ export default function PcOffersPage() {
                       {offer.is_ppo && (
                         <Badge
                           variant="outline"
-                          className="border-primary/30 bg-primary/10 text-primary text-[10px] h-4 px-1.5"
+                          className="border-blue-500/30 bg-blue-500/10 text-blue-300 text-[10px] h-4 px-1.5"
                         >
                           PPO
                         </Badge>
@@ -147,7 +147,7 @@ export default function PcOffersPage() {
             </TableBody>
           </Table>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { AlertCircle, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -150,13 +149,13 @@ export default function TpoDrivesPage() {
         </TabsList>
 
         <TabsContent value="drives">
-          <Card className="border-border bg-card shadow-none overflow-hidden">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             {loading ? (
-              <CardContent className="p-6 space-y-3">
+              <div className="p-5 space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-11 w-full" />
                 ))}
-              </CardContent>
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -214,7 +213,7 @@ export default function TpoDrivesPage() {
                           variant="outline"
                           onClick={() => handleInspectMatches(job)}
                         >
-                          <Sparkles className="mr-1 h-3 w-3 text-primary" />
+                          <Sparkles className="mr-1 h-3 w-3 text-blue-400" />
                           Top matches
                         </Button>
                       </TableCell>
@@ -223,17 +222,17 @@ export default function TpoDrivesPage() {
                 </TableBody>
               </Table>
             )}
-          </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="companies">
-          <Card className="border-border bg-card shadow-none overflow-hidden">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             {loading ? (
-              <CardContent className="p-6 space-y-3">
+              <div className="p-5 space-y-3">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-11 w-full" />
                 ))}
-              </CardContent>
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -276,7 +275,7 @@ export default function TpoDrivesPage() {
                 </TableBody>
               </Table>
             )}
-          </Card>
+          </div>
         </TabsContent>
       </Tabs>
 

@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -222,17 +221,17 @@ export default function PcApplicationsPage() {
         </div>
       )}
 
-      <Card className="border-border bg-card shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         {loading ? (
-          <CardContent className="p-6 space-y-3">
+          <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
+              <Skeleton key={i} className="h-11 w-full" />
             ))}
-          </CardContent>
+          </div>
         ) : applications.length === 0 ? (
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <div className="py-12 text-center text-sm text-muted-foreground">
             No applications match the current filter.
-          </CardContent>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -366,7 +365,7 @@ export default function PcApplicationsPage() {
             </TableBody>
           </Table>
         )}
-      </Card>
+      </div>
 
       {/* Issue Offer Dialog */}
       <Dialog

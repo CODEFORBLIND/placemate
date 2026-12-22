@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, FileText, Search } from "lucide-react";
+import { AlertCircle, Eye, FileText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -14,6 +14,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
 import { StatusBadge, ScoreValue } from "@/components/status-badges";
 import { apiData, ApiError, openStudentResume } from "@/lib/client-api";
@@ -23,13 +30,27 @@ type StudentDirectoryRow = {
   full_name: string;
   email: string | null;
   roll_no: string;
+  contact_no: string | null;
   course_name: string;
+  enrollment_year: number;
+  graduation_year: number;
   cgpa: number | null;
+  backlogs: number;
   active_backlogs: number;
+  preferred_roles: string[] | null;
   resume_storage_path: string | null;
   atsScore: number | null;
+  roleFitScore: number | null;
   category: string;
   placementStatus: string;
+};
+
+type PerformanceSummary = {
+  total: number;
+  averagePercent: number;
+  highestPercent: number;
+  latestPercent: number | null;
+  level: string;
 };
 
 export default function PcStudentsPage() {
@@ -39,6 +60,10 @@ export default function PcStudentsPage() {
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [inspected, setInspected] = useState<StudentDirectoryRow | null>(null);
+  const [perf, setPerf] = useState<PerformanceSummary | null>(null);
+  const [loadingPerf, setLoadingPerf] = useState(false);
 
   const fetchStudents = useCallback(async () => {
     setLoading(true);
@@ -66,6 +91,22 @@ export default function PcStudentsPage() {
     return () => clearTimeout(timer);
   }, [fetchStudents]);
 
+  const handleInspect = async (student: StudentDirectoryRow) => {
+    setInspected(student);
+    setPerf(null);
+    setLoadingPerf(true);
+    try {
+      const data = await apiData<PerformanceSummary>(
+        `/api/assessments/performance?studentId=${student.id}`,
+      );
+      setPerf(data);
+    } catch {
+      /* optional */
+    } finally {
+      setLoadingPerf(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -73,19 +114,19 @@ export default function PcStudentsPage() {
           Student Directory
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Monitor student readiness, ATS resume scores, assessment categories,
-          and placement outcomes.
+          Monitor student readiness, ATS scores, assessment performance, and
+          placement status.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3.5">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search name or roll number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-background"
+            className="pl-9 bg-card"
           />
         </div>
         <div className="w-36">
@@ -93,6 +134,7 @@ export default function PcStudentsPage() {
             aria-label="Course"
             value={course}
             onChange={(e) => setCourse(e.target.value)}
+            className="bg-card"
           >
             <option value="">All courses</option>
             <option value="MCA">MCA</option>
@@ -104,6 +146,7 @@ export default function PcStudentsPage() {
             aria-label="Profile status"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
+            className="bg-card"
           >
             <option value="">All statuses</option>
             <option value="APPROVED">Approved</option>
@@ -114,23 +157,23 @@ export default function PcStudentsPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-rose-300">
+          <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
           <span>{error}</span>
         </div>
       )}
 
-      <Card className="border-border bg-card shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         {loading ? (
-          <CardContent className="p-6 space-y-3">
+          <div className="p-5 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
+              <Skeleton key={i} className="h-11 w-full" />
             ))}
-          </CardContent>
+          </div>
         ) : students.length === 0 ? (
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <div className="py-12 text-center text-sm text-muted-foreground">
             No students match the selected filters.
-          </CardContent>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -141,7 +184,7 @@ export default function PcStudentsPage() {
                 <TableHead>ATS Score</TableHead>
                 <TableHead>Assessment</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Resume</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -174,26 +217,142 @@ export default function PcStudentsPage() {
                     <StatusBadge status={s.placementStatus} />
                   </TableCell>
                   <TableCell className="text-right">
-                    {s.resume_storage_path ? (
+                    <div className="inline-flex items-center gap-1.5">
                       <Button
                         size="xs"
                         variant="ghost"
-                        className="text-primary"
-                        onClick={() => openStudentResume(s.id)}
+                        onClick={() => handleInspect(s)}
                       >
-                        <FileText className="mr-1 h-3.5 w-3.5" />
-                        PDF
+                        <Eye className="mr-1 h-3.5 w-3.5" />
+                        Inspect
                       </Button>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
+                      {s.resume_storage_path && (
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          className="text-blue-400"
+                          onClick={() => openStudentResume(s.id)}
+                        >
+                          <FileText className="mr-1 h-3.5 w-3.5" />
+                          PDF
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
-      </Card>
+      </div>
+
+      {/* Inspect Student Dialog */}
+      <Dialog
+        open={Boolean(inspected)}
+        onOpenChange={(open) => {
+          if (!open) setInspected(null);
+        }}
+      >
+        {inspected && (
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>{inspected.full_name}</DialogTitle>
+              <DialogDescription>
+                {inspected.email ?? "—"} · {inspected.roll_no} ·{" "}
+                {inspected.course_name} ({inspected.enrollment_year}–
+                {inspected.graduation_year})
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="mt-4 space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-background/60 p-3.5 text-xs">
+                <div>
+                  <span className="text-muted-foreground block">CGPA</span>
+                  <span className="font-mono text-sm font-medium">
+                    {inspected.cgpa ?? "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">Backlogs</span>
+                  <span className="font-mono text-sm">
+                    {inspected.active_backlogs} active / {inspected.backlogs}{" "}
+                    total
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">ATS Score</span>
+                  <ScoreValue value={inspected.atsScore} className="text-sm" />
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">Role Fit</span>
+                  <ScoreValue
+                    value={inspected.roleFitScore}
+                    className="text-sm"
+                  />
+                </div>
+              </div>
+
+              {inspected.preferred_roles &&
+                inspected.preferred_roles.length > 0 && (
+                  <div>
+                    <div className="text-xs text-muted-foreground mb-1.5">
+                      Preferred roles
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {inspected.preferred_roles.map((r) => (
+                        <Badge key={r} variant="secondary" className="text-xs">
+                          {r}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              <div className="rounded-lg border border-border bg-background/60 p-3.5 space-y-1.5 text-xs">
+                <div className="font-medium text-foreground">
+                  AI Tutor Assessment Summary
+                </div>
+                {loadingPerf ? (
+                  <Skeleton className="h-5 w-48" />
+                ) : perf && perf.total > 0 ? (
+                  <div className="flex flex-wrap gap-4 text-muted-foreground">
+                    <span>
+                      Completed:{" "}
+                      <strong className="font-mono text-foreground">
+                        {perf.total}
+                      </strong>
+                    </span>
+                    <span>
+                      Average:{" "}
+                      <ScoreValue value={perf.averagePercent} />
+                    </span>
+                    <span>
+                      Highest:{" "}
+                      <ScoreValue value={perf.highestPercent} />
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground">
+                    No completed practice assessments yet.
+                  </p>
+                )}
+              </div>
+
+              {inspected.resume_storage_path && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => openStudentResume(inspected.id)}
+                >
+                  <FileText className="mr-2 h-4 w-4" />
+                  Open stored PDF resume
+                </Button>
+              )}
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }

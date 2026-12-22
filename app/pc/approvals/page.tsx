@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -32,7 +31,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
-import { apiData, apiRequest, ApiError, openStudentResume } from "@/lib/client-api";
+import {
+  apiData,
+  apiRequest,
+  ApiError,
+  openStudentResume,
+} from "@/lib/client-api";
 
 type PendingStudent = {
   id: number;
@@ -45,7 +49,6 @@ type PendingStudent = {
   cgpa: number | null;
   backlogs: number;
   active_backlogs: number;
-  preferred_roles: string[] | null;
   resume_storage_path: string | null;
 };
 
@@ -120,7 +123,9 @@ export default function PcApprovalsPage() {
         method: "POST",
         body: JSON.stringify({
           decision: "DRAFT",
-          remark: remark.trim() || "Please verify your profile details and re-submit.",
+          remark:
+            remark.trim() ||
+            "Please verify your profile details and re-submit.",
         }),
       });
       setNotice(`Sent ${rejectTarget.full_name} back to draft with remark.`);
@@ -174,8 +179,8 @@ export default function PcApprovalsPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-rose-300">
+          <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
           <span>{error}</span>
         </div>
       )}
@@ -187,21 +192,21 @@ export default function PcApprovalsPage() {
         </div>
       )}
 
-      <Card className="border-border bg-card shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         {loading ? (
-          <CardContent className="p-6 space-y-3">
+          <div className="p-5 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
+              <Skeleton key={i} className="h-11 w-full" />
             ))}
-          </CardContent>
+          </div>
         ) : students.length === 0 ? (
-          <CardContent className="flex flex-col items-center justify-center py-14 text-center">
+          <div className="flex flex-col items-center justify-center py-14 text-center px-4">
             <CheckCircle2 className="h-8 w-8 text-emerald-400 mb-3" />
             <p className="text-sm font-medium">Approval queue is clear</p>
             <p className="mt-1 text-xs text-muted-foreground">
               All submitted student profiles have been reviewed.
             </p>
-          </CardContent>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -233,7 +238,7 @@ export default function PcApprovalsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="font-mono text-xs">
-                    {s.cgpa ?? "—"} CGPA • {s.active_backlogs} active /{" "}
+                    {s.cgpa ?? "—"} CGPA · {s.active_backlogs} active /{" "}
                     {s.backlogs} total
                   </TableCell>
                   <TableCell>
@@ -241,7 +246,7 @@ export default function PcApprovalsPage() {
                       <Button
                         variant="ghost"
                         size="xs"
-                        className="text-primary"
+                        className="text-blue-400"
                         onClick={() => handleViewResume(s.id)}
                       >
                         <FileText className="mr-1 h-3.5 w-3.5" />
@@ -286,7 +291,7 @@ export default function PcApprovalsPage() {
             </TableBody>
           </Table>
         )}
-      </Card>
+      </div>
 
       <Dialog
         open={Boolean(rejectTarget)}

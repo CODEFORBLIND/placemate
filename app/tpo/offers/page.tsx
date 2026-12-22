@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { AlertCircle, Award, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -129,18 +128,18 @@ export default function TpoOffersPage() {
         </div>
       )}
 
-      <Card className="border-border bg-card shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         {loading ? (
-          <CardContent className="p-6 space-y-3">
+          <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
+              <Skeleton key={i} className="h-11 w-full" />
             ))}
-          </CardContent>
+          </div>
         ) : offers.length === 0 ? (
-          <CardContent className="flex flex-col items-center justify-center py-14 text-center">
+          <div className="flex flex-col items-center justify-center py-14 text-center">
             <Award className="h-8 w-8 text-muted-foreground mb-3" />
             <p className="text-sm font-medium">No offers recorded yet</p>
-          </CardContent>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -199,7 +198,7 @@ export default function TpoOffersPage() {
             </TableBody>
           </Table>
         )}
-      </Card>
+      </div>
     </div>
   );
 }
