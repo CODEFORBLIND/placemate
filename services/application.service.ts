@@ -1,7 +1,9 @@
 import * as applicationRepo from "@/repositories/application.repository";
 import * as studentRepo from "@/repositories/student.repository";
+import * as userRepo from "@/repositories/user.repository";
 import * as jobRepo from "@/repositories/job.repository";
 import * as resumeAnalysisRepo from "@/repositories/resumeAnalysis.repository";
+import { sendApplicationStatusEmail } from "@/lib/email";
 import type {
   Application,
   ApplicationFilters,
@@ -166,10 +168,41 @@ export async function setStatus(
     );
   }
 
-  return applicationRepo.update(id, {
+  const updated = await applicationRepo.update(id, {
     status: data.status,
     remark: data.remark ?? current.remark,
   });
+
+  if (
+    data.status === "SHORTLISTED" ||
+    data.status === "INTERVIEWING" ||
+    data.status === "OFFERED" ||
+    data.status === "REJECTED"
+  ) {
+    try {
+      const [details, studentRow] = await Promise.all([
+        applicationRepo.findByIdWithDetails(id),
+        studentRepo.findById(current.student_id),
+      ]);
+      if (studentRow) {
+        const user = await userRepo.findById(studentRow.user_id);
+        if (user?.email) {
+          await sendApplicationStatusEmail({
+            to: user.email,
+            studentName: studentRow.full_name,
+            companyName: details?.job?.company?.name ?? "Campus Partner",
+            jobTitle: details?.job?.title ?? "Placement Drive",
+            status: data.status,
+            remark: updated.remark,
+          });
+        }
+      }
+    } catch (emailErr) {
+      console.error("[email] Failed to send application status update:", emailErr);
+    }
+  }
+
+  return updated;
 }
 
 export async function withdraw(

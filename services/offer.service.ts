@@ -1,5 +1,8 @@
 import * as offerRepo from "@/repositories/offer.repository";
 import * as applicationRepo from "@/repositories/application.repository";
+import * as studentRepo from "@/repositories/student.repository";
+import * as userRepo from "@/repositories/user.repository";
+import { sendOfferIssuedEmail } from "@/lib/email";
 import type { Offer, OfferWithDetails } from "@/repositories/offer.repository";
 import {
   NotFoundError,
@@ -67,6 +70,31 @@ export async function create(input: CreateOfferInput): Promise<Offer> {
     status: "PENDING",
   });
   await applicationRepo.update(data.applicationId, { status: "OFFERED" });
+
+  try {
+    const [details, studentRow] = await Promise.all([
+      applicationRepo.findByIdWithDetails(data.applicationId),
+      studentRepo.findById(application.student_id),
+    ]);
+    if (studentRow) {
+      const user = await userRepo.findById(studentRow.user_id);
+      if (user?.email) {
+        await sendOfferIssuedEmail({
+          to: user.email,
+          studentName: studentRow.full_name,
+          companyName: details?.job?.company?.name ?? "Campus Partner",
+          roleOffered: offer.role_offered,
+          stipend: offer.stipend,
+          isPpo: offer.is_ppo,
+          internshipDuration: offer.internship_duration,
+          joiningDate: offer.joining_date,
+        });
+      }
+    }
+  } catch (emailErr) {
+    console.error("[email] Failed to send offer issued notification:", emailErr);
+  }
+
   return offer;
 }
 

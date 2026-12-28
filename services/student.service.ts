@@ -17,6 +17,7 @@ import {
   type PerformanceLevel,
 } from "./assessment.service";
 import * as matcherService from "./matcher.service";
+import { sendProfileReviewEmail } from "@/lib/email";
 import {
   AppError,
   ConflictError,
@@ -263,10 +264,26 @@ export async function reviewProfile(
     );
   }
 
-  return studentRepo.update(id, {
+  const updated = await studentRepo.update(id, {
     profile_status: data.decision,
     profile_remark: data.remark ?? null,
   });
+
+  try {
+    const user = await userRepo.findById(student.user_id);
+    if (user?.email) {
+      await sendProfileReviewEmail({
+        to: user.email,
+        studentName: student.full_name,
+        decision: data.decision,
+        remark: data.remark ?? null,
+      });
+    }
+  } catch (emailErr) {
+    console.error("[email] Failed to send profile review notification:", emailErr);
+  }
+
+  return updated;
 }
 
 export async function setPcRole(
