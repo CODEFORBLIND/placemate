@@ -4,6 +4,7 @@ import { AppError, ValidationError } from "@/services/errors";
 export function handleError(error: unknown): NextResponse {
   if (error instanceof AppError) {
     const body: Record<string, unknown> = { error: error.message };
+    if (error.code) body.code = error.code;
     if (error instanceof ValidationError && error.details)
       body.details = error.details;
     return NextResponse.json(body, { status: error.statusCode });

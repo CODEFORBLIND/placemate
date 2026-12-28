@@ -1,23 +1,20 @@
 import { NextRequest } from "next/server";
 import { authService } from "@/services";
-import { setAuthCookie } from "@/lib/auth";
 import { handleError, created } from "@/lib/api-helpers";
 
 /**
  * Public student self-registration.
- * Creates the user account and sets the session cookie immediately so the
- * student can proceed to complete their profile and submit it for PC approval.
+ * Creates an unverified account and sends a 6-digit OTP email.
+ * The session cookie is issued only after /api/auth/verify-email succeeds.
  */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { token, user } = await authService.register(body);
-    const response = created(
-      user,
-      "Account created! Complete your profile to submit for PC approval.",
+    const result = await authService.register(body);
+    return created(
+      result,
+      "Verification code sent! Enter the 6-digit OTP sent to your email to continue.",
     );
-    setAuthCookie(response, token);
-    return response;
   } catch (error) {
     return handleError(error);
   }
