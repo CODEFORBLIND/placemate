@@ -2,14 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  AlertCircle,
-  Building2,
-  CheckCircle2,
-  Loader2,
-  Pencil,
-  Plus,
-  Sparkles,
-} from "lucide-react";
+  IconArrowLeft,
+  IconArrowRight,
+  IconBuilding,
+  IconEdit,
+  IconLoader,
+  IconPlay,
+  IconPlus,
+  IconSparkles,
+  IconStop,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,9 +36,33 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
+import {
+  FieldError,
+  FieldHint,
+  FormAlert,
+  StepProgress,
+  fieldErrorClass,
+} from "@/components/ui/form-feedback";
 import { InlineDataBar } from "@/components/data-viz";
-import { StatusBadge, ScoreValue, formatDate, formatJobMode } from "@/components/status-badges";
+import {
+  StatusBadge,
+  ScoreValue,
+  formatDate,
+  formatJobMode,
+} from "@/components/status-badges";
 import { apiData, apiRequest, ApiError } from "@/lib/client-api";
+import {
+  extractApiErrors,
+  parseNumberInput,
+  parseOptionalNumberInput,
+  validateForm,
+  type FieldErrors,
+} from "@/lib/form-validation";
+import {
+  createCompanySchema,
+  updateCompanySchema,
+} from "@/schemas/company.schema";
+import { createJobSchema, updateJobSchema } from "@/schemas/job.schema";
 
 type Company = {
   id: number;
@@ -77,6 +103,12 @@ type MatchedCandidate = {
   atsScore: number | null;
 };
 
+const DRIVE_STEPS = [
+  { title: "Role & company" },
+  { title: "Mode & package" },
+  { title: "Eligibility" },
+];
+
 export default function PcDrivesPage() {
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -84,7 +116,6 @@ export default function PcDrivesPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Company modal (Create or Edit)
   const [companyOpen, setCompanyOpen] = useState(false);
   const [editingCompanyId, setEditingCompanyId] = useState<number | null>(null);
   const [cName, setCName] = useState("");
@@ -93,10 +124,12 @@ export default function PcDrivesPage() {
   const [cWebsite, setCWebsite] = useState("");
   const [cEmail, setCEmail] = useState("");
   const [cDesc, setCDesc] = useState("");
+  const [cError, setCError] = useState<string | null>(null);
+  const [cFieldErrors, setCFieldErrors] = useState<FieldErrors>({});
   const [savingCompany, setSavingCompany] = useState(false);
 
-  // Drive modal (Create or Edit)
   const [jobOpen, setJobOpen] = useState(false);
+  const [jobStep, setJobStep] = useState(0);
   const [editingJobId, setEditingJobId] = useState<number | null>(null);
   const [jCompanyId, setJCompanyId] = useState("");
   const [jTitle, setJTitle] = useState("");
@@ -111,9 +144,11 @@ export default function PcDrivesPage() {
   const [jMaxBacklogs, setJMaxBacklogs] = useState("0");
   const [jDeadline, setJDeadline] = useState("");
   const [jCourses, setJCourses] = useState<("MCA" | "MSC")[]>(["MCA", "MSC"]);
+  const [jError, setJError] = useState<string | null>(null);
+  const [jFieldErrors, setJFieldErrors] = useState<FieldErrors>({});
   const [savingJob, setSavingJob] = useState(false);
+  const [togglingJobId, setTogglingJobId] = useState<number | null>(null);
 
-  // AI Matched Candidates modal
   const [matchJob, setMatchJob] = useState<JobRow | null>(null);
   const [candidates, setCandidates] = useState<MatchedCandidate[]>([]);
   const [loadingMatches, setLoadingMatches] = useState(false);
@@ -146,6 +181,24 @@ export default function PcDrivesPage() {
     loadAll();
   }, [loadAll]);
 
+  const clearCError = (field: string) => {
+    setCFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const clearJError = (field: string) => {
+    setJFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const openCreateCompany = () => {
     setEditingCompanyId(null);
     setCName("");
@@ -154,6 +207,8 @@ export default function PcDrivesPage() {
     setCWebsite("");
     setCEmail("");
     setCDesc("");
+    setCError(null);
+    setCFieldErrors({});
     setCompanyOpen(true);
   };
 
@@ -165,42 +220,55 @@ export default function PcDrivesPage() {
     setCWebsite(c.website ?? "");
     setCEmail(c.contact_email ?? "");
     setCDesc(c.description ?? "");
+    setCError(null);
+    setCFieldErrors({});
     setCompanyOpen(true);
   };
 
   const handleSaveCompany = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSavingCompany(true);
-    setError(null);
+    setCError(null);
     setNotice(null);
+
+    const payload = {
+      name: cName.trim(),
+      industry: cIndustry.trim() || null,
+      location: cLocation.trim() || null,
+      website: cWebsite.trim() || null,
+      contactEmail: cEmail.trim() || null,
+      description: cDesc.trim() || null,
+    };
+
+    const schema = editingCompanyId ? updateCompanySchema : createCompanySchema;
+    const check = validateForm(schema, payload);
+    if (!check.ok) {
+      setCFieldErrors(check.errors);
+      setCError(check.message);
+      return;
+    }
+
+    setCFieldErrors({});
+    setSavingCompany(true);
     try {
-      const payload = {
-        name: cName.trim(),
-        industry: cIndustry.trim() || null,
-        location: cLocation.trim() || null,
-        website: cWebsite.trim() || null,
-        contactEmail: cEmail.trim() || null,
-        description: cDesc.trim() || null,
-      };
       if (editingCompanyId) {
         await apiRequest(`/api/companies/${editingCompanyId}`, {
           method: "PATCH",
-          body: JSON.stringify(payload),
+          body: JSON.stringify(check.data),
         });
-        setNotice("Company updated.");
+        setNotice(`Updated partner company "${cName.trim()}".`);
       } else {
         await apiRequest("/api/companies", {
           method: "POST",
-          body: JSON.stringify({ ...payload, isHiring: true }),
+          body: JSON.stringify({ ...check.data, isHiring: true }),
         });
-        setNotice("Company added.");
+        setNotice(`Added partner company "${cName.trim()}".`);
       }
       setCompanyOpen(false);
       await loadAll();
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Could not save company.",
-      );
+      const parsed = extractApiErrors(err);
+      setCFieldErrors(parsed.fieldErrors);
+      setCError(parsed.message);
     } finally {
       setSavingCompany(false);
     }
@@ -208,6 +276,7 @@ export default function PcDrivesPage() {
 
   const openCreateJob = () => {
     setEditingJobId(null);
+    setJobStep(0);
     setJCompanyId(companies[0] ? String(companies[0].id) : "");
     setJTitle("");
     setJDesc("");
@@ -219,11 +288,14 @@ export default function PcDrivesPage() {
     setJMaxBacklogs("0");
     setJDeadline("");
     setJCourses(["MCA", "MSC"]);
+    setJError(null);
+    setJFieldErrors({});
     setJobOpen(true);
   };
 
   const openEditJob = (job: JobRow) => {
     setEditingJobId(job.id);
+    setJobStep(0);
     setJCompanyId(String(job.company_id));
     setJTitle(job.title);
     setJDesc(job.description);
@@ -235,82 +307,125 @@ export default function PcDrivesPage() {
     setJMaxBacklogs(job.max_backlogs !== null ? String(job.max_backlogs) : "");
     setJDeadline(job.application_deadline ?? "");
     setJCourses(job.preferred_courses ?? ["MCA", "MSC"]);
+    setJError(null);
+    setJFieldErrors({});
     setJobOpen(true);
   };
 
-  const handleSaveJob = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingJob(true);
-    setError(null);
+  const buildJobPayload = () => ({
+    companyId: parseNumberInput(jCompanyId),
+    title: jTitle.trim(),
+    description: jDesc.trim(),
+    jobType: jType,
+    employmentType: jEmpType,
+    ctc: jCtc.trim() || null,
+    location: jLocation.trim() || null,
+    minCgpa: parseOptionalNumberInput(jMinCgpa),
+    maxBacklogs: parseOptionalNumberInput(jMaxBacklogs),
+    applicationDeadline: jDeadline.trim() || null,
+    preferredCourses: jCourses,
+  });
+
+  const validateDriveStep = (targetStep: number): boolean => {
+    const payload = buildJobPayload();
+    const schema = editingJobId ? updateJobSchema : createJobSchema;
+    const check = validateForm(schema, payload);
+    const allErrors: FieldErrors = check.ok ? {} : { ...check.errors };
+
+    const stepKeys: Record<number, string[]> = {
+      0: ["companyId", "title", "description"],
+      1: ["jobType", "employmentType", "location", "ctc", "applicationDeadline"],
+      2: ["preferredCourses", "minCgpa", "maxBacklogs"],
+    };
+
+    const relevant =
+      targetStep === -1
+        ? [...stepKeys[0], ...stepKeys[1], ...stepKeys[2]]
+        : stepKeys[targetStep];
+
+    const filtered: FieldErrors = {};
+    for (const k of relevant) {
+      if (allErrors[k]) filtered[k] = allErrors[k];
+    }
+
+    if (Object.keys(filtered).length > 0) {
+      setJFieldErrors(filtered);
+      const count = Object.keys(filtered).length;
+      setJError(
+        count > 1
+          ? `Please fix the ${count} highlighted fields before continuing.`
+          : Object.values(filtered)[0],
+      );
+      if (targetStep === -1) {
+        if (stepKeys[0].some((k) => filtered[k])) setJobStep(0);
+        else if (stepKeys[1].some((k) => filtered[k])) setJobStep(1);
+        else setJobStep(2);
+      }
+      return false;
+    }
+
+    setJFieldErrors({});
+    setJError(null);
+    return true;
+  };
+
+  const handleSaveJob = async () => {
+    setJError(null);
     setNotice(null);
+    if (!validateDriveStep(-1)) return;
+
+    const payload = buildJobPayload();
+    setSavingJob(true);
     try {
-      const basePayload = {
-        title: jTitle.trim(),
-        description: jDesc.trim(),
-        jobType: jType,
-        employmentType: jEmpType,
-        ctc: jCtc.trim() || null,
-        location: jLocation.trim() || null,
-        minCgpa: jMinCgpa.trim() ? Number(jMinCgpa) : null,
-        maxBacklogs: jMaxBacklogs.trim() ? Number(jMaxBacklogs) : null,
-        applicationDeadline: jDeadline || null,
-        preferredCourses: jCourses.length ? jCourses : null,
-      };
       if (editingJobId) {
+        const { companyId: _ignore, ...updateBody } = payload;
+        void _ignore;
         await apiRequest(`/api/jobs/${editingJobId}`, {
           method: "PATCH",
-          body: JSON.stringify(basePayload),
+          body: JSON.stringify(updateBody),
         });
-        setNotice("Placement drive updated and student match scores refreshed.");
+        setNotice(`Updated placement drive "${jTitle.trim()}".`);
       } else {
         await apiRequest("/api/jobs", {
           method: "POST",
-          body: JSON.stringify({
-            ...basePayload,
-            companyId: Number(jCompanyId),
-            isActive: true,
-          }),
+          body: JSON.stringify({ ...payload, isActive: true }),
         });
-        setNotice("Placement drive published and ready for student matching.");
+        setNotice(`Published placement drive "${jTitle.trim()}".`);
       }
       setJobOpen(false);
       await loadAll();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save drive.");
+      const parsed = extractApiErrors(err);
+      setJFieldErrors(parsed.fieldErrors);
+      setJError(parsed.message);
     } finally {
       setSavingJob(false);
     }
   };
 
-  const handleToggleJob = async (job: JobRow) => {
+  const handleToggleJobActive = async (job: JobRow) => {
+    setTogglingJobId(job.id);
     setError(null);
+    setNotice(null);
     try {
-      await apiRequest(`/api/jobs/${job.id}/active`, {
+      await apiRequest(`/api/jobs/${job.id}`, {
         method: "PATCH",
         body: JSON.stringify({ isActive: !job.is_active }),
       });
-      await loadAll();
-    } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Could not update job status.",
+      setNotice(
+        job.is_active
+          ? `Paused "${job.title}". Students can no longer apply.`
+          : `Re-opened "${job.title}" for student applications.`,
       );
-    }
-  };
-
-  const handleToggleCompany = async (company: Company) => {
-    setError(null);
-    try {
-      await apiRequest(`/api/companies/${company.id}/hiring-status`, {
-        method: "PATCH",
-        body: JSON.stringify({ isHiring: !company.is_hiring }),
-      });
       await loadAll();
     } catch (err) {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Could not update company status.",
+          : "Could not update drive status.",
       );
+    } finally {
+      setTogglingJobId(null);
     }
   };
 
@@ -327,91 +442,91 @@ export default function PcDrivesPage() {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Could not load AI candidate matches.",
+          : "Could not load matched candidates.",
       );
     } finally {
       setLoadingMatches(false);
     }
   };
 
-  const toggleCourse = (course: "MCA" | "MSC") => {
+  const toggleCourse = (c: "MCA" | "MSC") => {
+    clearJError("preferredCourses");
     setJCourses((prev) =>
-      prev.includes(course)
-        ? prev.filter((c) => c !== course)
-        : [...prev, course],
+      prev.includes(c) ? prev.filter((item) => item !== c) : [...prev, c],
     );
   };
 
   return (
-    <div className="space-y-7">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
-            Drives &amp; Companies
+          <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
+            Drives &amp; partner companies
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground">
-            Publish placement drives, manage partner companies, and click any
-            drive to see the best-matching students.
+          <p className="mt-1 text-[14px] text-muted-foreground">
+            Publish placement drives with academic cutoffs, inspect AI-ranked
+            candidates, and maintain hiring partner records.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" onClick={openCreateCompany}>
-            <Building2 className="mr-2 h-4 w-4" />
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={openCreateCompany}>
+            <IconBuilding className="h-4 w-4" />
             Add company
           </Button>
-          <Button disabled={companies.length === 0} onClick={openCreateJob}>
-            <Plus className="mr-2 h-4 w-4" />
-            Create drive
+          <Button
+            size="sm"
+            onClick={openCreateJob}
+            disabled={companies.length === 0}
+            title={
+              companies.length === 0
+                ? "Add a company first"
+                : "Post a placement drive"
+            }
+          >
+            <IconPlus className="h-4 w-4" />
+            Post drive
           </Button>
         </div>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-rose-300">
-          <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{notice}</span>
-        </div>
-      )}
+      {error && <FormAlert type="error" message={error} />}
+      {notice && <FormAlert type="success" message={notice} />}
 
       <Tabs defaultValue="drives" className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="drives">
-            Placement Drives ({jobs.length})
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="drives">Drives ({jobs.length})</TabsTrigger>
           <TabsTrigger value="companies">
-            Companies ({companies.length})
+            Partner companies ({companies.length})
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="drives">
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="dossier-surface overflow-hidden">
             {loading ? (
               <div className="p-5 space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-11 w-full" />
+                  <Skeleton key={i} className="h-12 w-full" />
                 ))}
               </div>
             ) : jobs.length === 0 ? (
-              <div className="py-12 text-center text-sm text-muted-foreground">
-                No placement drives created yet. Add a company first, then post
-                a drive.
+              <div className="py-16 text-center px-5 space-y-2.5">
+                <p className="text-[16px] font-semibold">
+                  No placement drives posted yet
+                </p>
+                <p className="text-[14px] text-muted-foreground">
+                  Publish your first campus opening for eligible MCA and MSc
+                  students.
+                </p>
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Role &amp; Company</TableHead>
-                    <TableHead>Mode</TableHead>
-                    <TableHead className="text-right">CTC / Stipend</TableHead>
-                    <TableHead className="text-right">Criteria</TableHead>
+                    <TableHead>Mode &amp; Location</TableHead>
+                    <TableHead className="text-right">Package</TableHead>
+                    <TableHead className="text-right">Cutoffs</TableHead>
                     <TableHead className="text-right">Deadline</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -419,68 +534,73 @@ export default function PcDrivesPage() {
                 </TableHeader>
                 <TableBody>
                   {jobs.map((job) => (
-                    <TableRow
-                      key={job.id}
-                      onClick={() => handleInspectMatches(job)}
-                      className="cursor-pointer"
-                    >
+                    <TableRow key={job.id}>
                       <TableCell>
-                        <div className="text-[15px] font-medium text-foreground">
+                        <div className="text-[14.5px] font-semibold text-foreground">
                           {job.title}
                         </div>
-                        <div className="mt-0.5 text-[13px] text-muted-foreground">
-                          {job.company?.name ?? "—"} · {job.location || "TBD"}
+                        <div className="text-[12.5px] text-muted-foreground">
+                          {job.company?.name ?? "—"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-[14px] text-muted-foreground">
-                        {formatJobMode(job.employment_type, job.job_type)}
+                      <TableCell>
+                        <div className="text-[13.5px] text-foreground">
+                          {job.location || "Remote / TBD"}
+                        </div>
+                        <div className="text-[12px] text-muted-foreground">
+                          {formatJobMode(job.employment_type, job.job_type)}
+                        </div>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[14px] tabular-nums">
+                      <TableCell className="text-right font-mono text-[13.5px] tabular-nums">
                         {job.ctc ? `₹ ${job.ctc}` : "—"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[13px] tabular-nums text-muted-foreground">
-                        {job.min_cgpa !== null
-                          ? `≥${job.min_cgpa}`
-                          : "Any"}{" "}
-                        /{" "}
+                      <TableCell className="text-right font-mono text-[12.5px] tabular-nums text-muted-foreground">
+                        {job.min_cgpa !== null ? `≥${job.min_cgpa}` : "Any"} /{" "}
                         {job.max_backlogs !== null
                           ? `≤${job.max_backlogs} BL`
                           : "Any"}
                       </TableCell>
-                      <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
+                      <TableCell className="text-right font-mono text-[12.5px] tabular-nums text-muted-foreground">
                         {formatDate(job.application_deadline)}
                       </TableCell>
                       <TableCell>
                         <StatusBadge
-                          status={job.is_active ? "Active" : "Draft"}
+                          status={job.is_active ? "APPROVED" : "DRAFT"}
+                          labelOverride={job.is_active ? "Open" : "Paused"}
                         />
                       </TableCell>
-                      <TableCell
-                        className="text-right"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <TableCell className="text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <Button
-                            size="sm"
+                            size="xs"
                             variant="outline"
                             onClick={() => handleInspectMatches(job)}
                           >
+                            <IconSparkles className="h-3.5 w-3.5 text-primary" />
                             Matches
                           </Button>
                           <Button
-                            size="sm"
-                            variant="ghost"
-                            title="Edit drive"
+                            size="xs"
+                            variant="outline"
                             onClick={() => openEditJob(job)}
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <IconEdit className="h-3.5 w-3.5" />
+                            Edit
                           </Button>
                           <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleToggleJob(job)}
+                            size="xs"
+                            variant={job.is_active ? "outline" : "positive"}
+                            disabled={togglingJobId === job.id}
+                            onClick={() => handleToggleJobActive(job)}
                           >
-                            {job.is_active ? "Close" : "Reopen"}
+                            {togglingJobId === job.id ? (
+                              <IconLoader className="h-3.5 w-3.5 animate-spin" />
+                            ) : job.is_active ? (
+                              <IconStop className="h-3.5 w-3.5" />
+                            ) : (
+                              <IconPlay className="h-3.5 w-3.5" />
+                            )}
+                            {job.is_active ? "Pause" : "Re-open"}
                           </Button>
                         </div>
                       </TableCell>
@@ -493,12 +613,21 @@ export default function PcDrivesPage() {
         </TabsContent>
 
         <TabsContent value="companies">
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="dossier-surface overflow-hidden">
             {loading ? (
               <div className="p-5 space-y-3">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-11 w-full" />
+                  <Skeleton key={i} className="h-12 w-full" />
                 ))}
+              </div>
+            ) : companies.length === 0 ? (
+              <div className="py-16 text-center px-5 space-y-2.5">
+                <p className="text-[16px] font-semibold">
+                  No partner companies yet
+                </p>
+                <p className="text-[14px] text-muted-foreground">
+                  Add a hiring partner company before posting drives for it.
+                </p>
               </div>
             ) : (
               <Table>
@@ -507,64 +636,41 @@ export default function PcDrivesPage() {
                     <TableHead>Company</TableHead>
                     <TableHead>Industry</TableHead>
                     <TableHead>Location</TableHead>
-                    <TableHead>Hiring</TableHead>
+                    <TableHead>Contact email</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {companies.map((c) => (
-                    <TableRow
-                      key={c.id}
-                      onClick={() => openEditCompany(c)}
-                      className="cursor-pointer"
-                    >
+                    <TableRow key={c.id}>
                       <TableCell>
-                        <div className="text-[15px] font-medium text-foreground">
+                        <div className="text-[14.5px] font-semibold text-foreground">
                           {c.name}
                         </div>
-                        <div className="mt-0.5 text-[13px] text-muted-foreground">
-                          {c.contact_email || c.website || "—"}
-                        </div>
+                        {c.website && (
+                          <div className="text-[12.5px] text-muted-foreground">
+                            {c.website}
+                          </div>
+                        )}
                       </TableCell>
-                      <TableCell className="text-[14px] text-muted-foreground">
+                      <TableCell className="text-[13.5px] text-muted-foreground">
                         {c.industry || "—"}
                       </TableCell>
-                      <TableCell className="text-[14px] text-muted-foreground">
+                      <TableCell className="text-[13.5px] text-muted-foreground">
                         {c.location || "—"}
                       </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={
-                            c.is_hiring
-                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                              : "border-border bg-secondary text-muted-foreground"
-                          }
-                        >
-                          {c.is_hiring ? "Hiring" : "Paused"}
-                        </Badge>
+                      <TableCell className="text-[13px] text-muted-foreground">
+                        {c.contact_email || "—"}
                       </TableCell>
-                      <TableCell
-                        className="text-right"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            title="Edit company"
-                            onClick={() => openEditCompany(c)}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleToggleCompany(c)}
-                          >
-                            {c.is_hiring ? "Pause" : "Mark hiring"}
-                          </Button>
-                        </div>
+                      <TableCell className="text-right">
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          onClick={() => openEditCompany(c)}
+                        >
+                          <IconEdit className="h-3.5 w-3.5" />
+                          Edit
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -575,74 +681,130 @@ export default function PcDrivesPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Add / Edit Company Dialog */}
+      {/* ADD / EDIT COMPANY DIALOG */}
       <Dialog open={companyOpen} onOpenChange={setCompanyOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {editingCompanyId ? "Edit company" : "Add partner company"}
+              {editingCompanyId
+                ? "Edit partner company"
+                : "Add partner company"}
             </DialogTitle>
             <DialogDescription>
-              Partner companies can host multiple placement drives.
+              Record hiring partner details so you can attach campus drives to
+              this company.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSaveCompany} className="mt-4 space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="c-name">Company name</Label>
+
+          <form
+            onSubmit={handleSaveCompany}
+            noValidate
+            className="mt-4 space-y-4"
+          >
+            {cError && <FormAlert type="error" message={cError} />}
+
+            <div>
+              <Label htmlFor="c-name">Company name *</Label>
               <Input
                 id="c-name"
+                placeholder="e.g., Vercel Labs"
                 value={cName}
-                onChange={(e) => setCName(e.target.value)}
-                required
+                onChange={(e) => {
+                  setCName(e.target.value);
+                  clearCError("name");
+                }}
+                aria-invalid={Boolean(cFieldErrors.name)}
+                className={`mt-1.5 ${fieldErrorClass(cFieldErrors.name)}`}
               />
+              <FieldError message={cFieldErrors.name} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
                 <Label htmlFor="c-industry">Industry</Label>
                 <Input
                   id="c-industry"
+                  placeholder="e.g., Cloud & AI"
                   value={cIndustry}
-                  onChange={(e) => setCIndustry(e.target.value)}
+                  onChange={(e) => {
+                    setCIndustry(e.target.value);
+                    clearCError("industry");
+                  }}
+                  aria-invalid={Boolean(cFieldErrors.industry)}
+                  className={`mt-1.5 ${fieldErrorClass(cFieldErrors.industry)}`}
                 />
+                <FieldError message={cFieldErrors.industry} />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="c-location">Location</Label>
+
+              <div>
+                <Label htmlFor="c-location">Headquarters / Location</Label>
                 <Input
                   id="c-location"
+                  placeholder="e.g., Pune / Remote"
                   value={cLocation}
-                  onChange={(e) => setCLocation(e.target.value)}
+                  onChange={(e) => {
+                    setCLocation(e.target.value);
+                    clearCError("location");
+                  }}
+                  aria-invalid={Boolean(cFieldErrors.location)}
+                  className={`mt-1.5 ${fieldErrorClass(cFieldErrors.location)}`}
                 />
+                <FieldError message={cFieldErrors.location} />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="c-email">Contact email</Label>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="c-website">Website URL</Label>
+                <Input
+                  id="c-website"
+                  placeholder="https://company.com"
+                  value={cWebsite}
+                  onChange={(e) => {
+                    setCWebsite(e.target.value);
+                    clearCError("website");
+                  }}
+                  aria-invalid={Boolean(cFieldErrors.website)}
+                  className={`mt-1.5 ${fieldErrorClass(cFieldErrors.website)}`}
+                />
+                <FieldError message={cFieldErrors.website} />
+              </div>
+
+              <div>
+                <Label htmlFor="c-email">HR / Campus contact email</Label>
                 <Input
                   id="c-email"
                   type="email"
+                  placeholder="campus@company.com"
                   value={cEmail}
-                  onChange={(e) => setCEmail(e.target.value)}
+                  onChange={(e) => {
+                    setCEmail(e.target.value);
+                    clearCError("contactEmail");
+                  }}
+                  aria-invalid={Boolean(cFieldErrors.contactEmail)}
+                  className={`mt-1.5 ${fieldErrorClass(cFieldErrors.contactEmail)}`}
                 />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="c-web">Website</Label>
-                <Input
-                  id="c-web"
-                  type="url"
-                  value={cWebsite}
-                  onChange={(e) => setCWebsite(e.target.value)}
-                />
+                <FieldError message={cFieldErrors.contactEmail} />
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="c-desc">Description</Label>
+
+            <div>
+              <Label htmlFor="c-desc">Brief overview</Label>
               <Textarea
                 id="c-desc"
-                rows={2}
+                rows={3}
+                placeholder="What does this company build or hire for? (min 10 characters if filled)"
                 value={cDesc}
-                onChange={(e) => setCDesc(e.target.value)}
+                onChange={(e) => {
+                  setCDesc(e.target.value);
+                  clearCError("description");
+                }}
+                aria-invalid={Boolean(cFieldErrors.description)}
+                className={`mt-1.5 ${fieldErrorClass(cFieldErrors.description)}`}
               />
+              <FieldError message={cFieldErrors.description} />
             </div>
+
             <DialogFooter>
               <Button
                 type="button"
@@ -653,191 +815,316 @@ export default function PcDrivesPage() {
               </Button>
               <Button type="submit" disabled={savingCompany}>
                 {savingCompany && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <IconLoader className="h-4 w-4 animate-spin" />
                 )}
-                {editingCompanyId ? "Save changes" : "Add company"}
+                {editingCompanyId ? "Save company changes" : "Add company"}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* Create / Edit Drive Dialog */}
+      {/* ADD / EDIT DRIVE 3-STEP WIZARD DIALOG */}
       <Dialog open={jobOpen} onOpenChange={setJobOpen}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {editingJobId ? "Edit placement drive" : "Create placement drive"}
+              {editingJobId ? "Edit placement drive" : "Post a placement drive"}
             </DialogTitle>
             <DialogDescription>
-              Eligible students will automatically see how well their resume
-              matches this role.
+              Complete each step so students see clear role details, package,
+              and eligibility cutoffs.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSaveJob} className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {!editingJobId && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="j-company">Company</Label>
+
+          <div className="mt-4 space-y-5">
+            <StepProgress
+              steps={DRIVE_STEPS}
+              currentStep={jobStep}
+              onStepClick={(idx) => {
+                setJError(null);
+                setJobStep(idx);
+              }}
+            />
+
+            {jError && <FormAlert type="error" message={jError} />}
+
+            {jobStep === 0 && (
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="j-company">Partner company *</Label>
                   <NativeSelect
                     id="j-company"
                     value={jCompanyId}
-                    onChange={(e) => setJCompanyId(e.target.value)}
-                    required
+                    disabled={Boolean(editingJobId)}
+                    onChange={(e) => {
+                      setJCompanyId(e.target.value);
+                      clearJError("companyId");
+                    }}
+                    className={`mt-1.5 ${fieldErrorClass(jFieldErrors.companyId)}`}
                   >
+                    <option value="">Select a company...</option>
                     {companies.map((c) => (
-                      <option key={c.id} value={c.id}>
+                      <option key={c.id} value={String(c.id)}>
                         {c.name}
                       </option>
                     ))}
                   </NativeSelect>
+                  <FieldError message={jFieldErrors.companyId} />
                 </div>
+
+                <div>
+                  <Label htmlFor="j-title">Role title *</Label>
+                  <Input
+                    id="j-title"
+                    placeholder="e.g., Backend Software Engineer (Node.js)"
+                    value={jTitle}
+                    onChange={(e) => {
+                      setJTitle(e.target.value);
+                      clearJError("title");
+                    }}
+                    aria-invalid={Boolean(jFieldErrors.title)}
+                    className={`mt-1.5 ${fieldErrorClass(jFieldErrors.title)}`}
+                  />
+                  <FieldError message={jFieldErrors.title} />
+                </div>
+
+                <div>
+                  <Label htmlFor="j-desc">Role description &amp; skills *</Label>
+                  <Textarea
+                    id="j-desc"
+                    rows={4}
+                    placeholder="Describe responsibilities, required tech stack, and selection rounds (at least 20 characters)..."
+                    value={jDesc}
+                    onChange={(e) => {
+                      setJDesc(e.target.value);
+                      clearJError("description");
+                    }}
+                    aria-invalid={Boolean(jFieldErrors.description)}
+                    className={`mt-1.5 ${fieldErrorClass(jFieldErrors.description)}`}
+                  />
+                  <FieldError message={jFieldErrors.description} />
+                </div>
+              </div>
+            )}
+
+            {jobStep === 1 && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="j-emp">Employment type *</Label>
+                  <NativeSelect
+                    id="j-emp"
+                    value={jEmpType}
+                    onChange={(e) => {
+                      setJEmpType(
+                        e.target.value as "FULL_TIME" | "INTERNSHIP",
+                      );
+                      clearJError("employmentType");
+                    }}
+                    className="mt-1.5"
+                  >
+                    <option value="FULL_TIME">Full-time</option>
+                    <option value="INTERNSHIP">Internship</option>
+                  </NativeSelect>
+                  <FieldError message={jFieldErrors.employmentType} />
+                </div>
+
+                <div>
+                  <Label htmlFor="j-type">Work mode *</Label>
+                  <NativeSelect
+                    id="j-type"
+                    value={jType}
+                    onChange={(e) => {
+                      setJType(
+                        e.target.value as "REMOTE" | "ONSITE" | "HYBRID",
+                      );
+                      clearJError("jobType");
+                      clearJError("location");
+                    }}
+                    className="mt-1.5"
+                  >
+                    <option value="HYBRID">Hybrid</option>
+                    <option value="ONSITE">On-site</option>
+                    <option value="REMOTE">Remote</option>
+                  </NativeSelect>
+                  <FieldError message={jFieldErrors.jobType} />
+                </div>
+
+                <div>
+                  <Label htmlFor="j-loc">
+                    Work location {jType !== "REMOTE" ? "*" : "(optional)"}
+                  </Label>
+                  <Input
+                    id="j-loc"
+                    placeholder={
+                      jType === "REMOTE" ? "Remote" : "e.g., Pune, Bengaluru"
+                    }
+                    value={jLocation}
+                    onChange={(e) => {
+                      setJLocation(e.target.value);
+                      clearJError("location");
+                    }}
+                    aria-invalid={Boolean(jFieldErrors.location)}
+                    className={`mt-1.5 ${fieldErrorClass(jFieldErrors.location)}`}
+                  />
+                  <FieldError message={jFieldErrors.location} />
+                </div>
+
+                <div>
+                  <Label htmlFor="j-ctc">Package / Stipend</Label>
+                  <Input
+                    id="j-ctc"
+                    placeholder="e.g., 12.5 LPA or 35,000 / month"
+                    value={jCtc}
+                    onChange={(e) => {
+                      setJCtc(e.target.value);
+                      clearJError("ctc");
+                    }}
+                    aria-invalid={Boolean(jFieldErrors.ctc)}
+                    className={`mt-1.5 ${fieldErrorClass(jFieldErrors.ctc)}`}
+                  />
+                  <FieldError message={jFieldErrors.ctc} />
+                  <FieldHint hidden={Boolean(jFieldErrors.ctc)}>
+                    Include a number (e.g., 14 LPA or 40,000/month).
+                  </FieldHint>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <Label htmlFor="j-deadline">Application deadline</Label>
+                  <Input
+                    id="j-deadline"
+                    type="date"
+                    value={jDeadline}
+                    onChange={(e) => {
+                      setJDeadline(e.target.value);
+                      clearJError("applicationDeadline");
+                    }}
+                    aria-invalid={Boolean(jFieldErrors.applicationDeadline)}
+                    className={`mt-1.5 ${fieldErrorClass(jFieldErrors.applicationDeadline)}`}
+                  />
+                  <FieldError message={jFieldErrors.applicationDeadline} />
+                </div>
+              </div>
+            )}
+
+            {jobStep === 2 && (
+              <div className="space-y-4">
+                <div>
+                  <Label>Eligible degree programs *</Label>
+                  <div className="mt-2 flex items-center gap-2.5">
+                    {(["MCA", "MSC"] as const).map((c) => {
+                      const active = jCourses.includes(c);
+                      return (
+                        <Button
+                          key={c}
+                          type="button"
+                          size="sm"
+                          variant={active ? "default" : "outline"}
+                          onClick={() => toggleCourse(c)}
+                        >
+                          {c === "MSC" ? "MSc (CS)" : "MCA"}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <FieldError message={jFieldErrors.preferredCourses} />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="j-cgpa">Minimum CGPA (0–10)</Label>
+                    <Input
+                      id="j-cgpa"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="e.g., 7.0 (leave blank for none)"
+                      value={jMinCgpa}
+                      onChange={(e) => {
+                        setJMinCgpa(e.target.value);
+                        clearJError("minCgpa");
+                      }}
+                      aria-invalid={Boolean(jFieldErrors.minCgpa)}
+                      className={`mt-1.5 font-mono ${fieldErrorClass(jFieldErrors.minCgpa)}`}
+                    />
+                    <FieldError message={jFieldErrors.minCgpa} />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="j-backlogs">
+                      Maximum active backlogs (0–10)
+                    </Label>
+                    <Input
+                      id="j-backlogs"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g., 0"
+                      value={jMaxBacklogs}
+                      onChange={(e) => {
+                        setJMaxBacklogs(e.target.value);
+                        clearJError("maxBacklogs");
+                      }}
+                      aria-invalid={Boolean(jFieldErrors.maxBacklogs)}
+                      className={`mt-1.5 font-mono ${fieldErrorClass(jFieldErrors.maxBacklogs)}`}
+                    />
+                    <FieldError message={jFieldErrors.maxBacklogs} />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="sm:justify-between">
+            <div>
+              {jobStep > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setJError(null);
+                    setJobStep((s) => s - 1);
+                  }}
+                >
+                  <IconArrowLeft className="h-4 w-4" />
+                  Back
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setJobOpen(false)}
+                >
+                  Cancel
+                </Button>
               )}
-              <div
-                className={
-                  editingJobId ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"
-                }
-              >
-                <Label htmlFor="j-title">Role title</Label>
-                <Input
-                  id="j-title"
-                  value={jTitle}
-                  onChange={(e) => setJTitle(e.target.value)}
-                  required
-                />
-              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="j-desc">Role description &amp; tech stack</Label>
-              <Textarea
-                id="j-desc"
-                rows={3}
-                value={jDesc}
-                onChange={(e) => setJDesc(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="j-emp">Employment</Label>
-                <NativeSelect
-                  id="j-emp"
-                  value={jEmpType}
-                  onChange={(e) =>
-                    setJEmpType(e.target.value as "FULL_TIME" | "INTERNSHIP")
-                  }
-                >
-                  <option value="FULL_TIME">Full-time</option>
-                  <option value="INTERNSHIP">Internship</option>
-                </NativeSelect>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="j-mode">Work mode</Label>
-                <NativeSelect
-                  id="j-mode"
-                  value={jType}
-                  onChange={(e) =>
-                    setJType(e.target.value as "REMOTE" | "ONSITE" | "HYBRID")
-                  }
-                >
-                  <option value="HYBRID">Hybrid</option>
-                  <option value="ONSITE">On-site</option>
-                  <option value="REMOTE">Remote</option>
-                </NativeSelect>
-              </div>
-              <div className="space-y-1.5 col-span-2 sm:col-span-1">
-                <Label htmlFor="j-ctc">CTC / Stipend</Label>
-                <Input
-                  id="j-ctc"
-                  value={jCtc}
-                  onChange={(e) => setJCtc(e.target.value)}
-                  placeholder="12.0 LPA"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="space-y-1.5 col-span-2 sm:col-span-1">
-                <Label htmlFor="j-loc">Location</Label>
-                <Input
-                  id="j-loc"
-                  value={jLocation}
-                  onChange={(e) => setJLocation(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="j-cgpa">Min CGPA</Label>
-                <Input
-                  id="j-cgpa"
-                  type="number"
-                  step="0.1"
-                  min={0}
-                  max={10}
-                  value={jMinCgpa}
-                  onChange={(e) => setJMinCgpa(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="j-bl">Max backlogs</Label>
-                <Input
-                  id="j-bl"
-                  type="number"
-                  min={0}
-                  value={jMaxBacklogs}
-                  onChange={(e) => setJMaxBacklogs(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5 col-span-2 sm:col-span-1">
-                <Label htmlFor="j-due">Deadline</Label>
-                <Input
-                  id="j-due"
-                  type="date"
-                  value={jDeadline}
-                  onChange={(e) => setJDeadline(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>Eligible courses</Label>
-              <div className="flex gap-2">
-                {(["MCA", "MSC"] as const).map((course) => {
-                  const active = jCourses.includes(course);
-                  return (
-                    <Button
-                      key={course}
-                      type="button"
-                      size="xs"
-                      variant={active ? "default" : "outline"}
-                      onClick={() => toggleCourse(course)}
-                    >
-                      {course}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <DialogFooter>
+            {jobStep < DRIVE_STEPS.length - 1 ? (
               <Button
                 type="button"
-                variant="outline"
-                onClick={() => setJobOpen(false)}
+                onClick={() => {
+                  if (validateDriveStep(jobStep)) {
+                    setJobStep((s) => s + 1);
+                  }
+                }}
               >
-                Cancel
+                Continue
+                <IconArrowRight className="h-4 w-4" />
               </Button>
-              <Button type="submit" disabled={savingJob}>
-                {savingJob && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {editingJobId ? "Save changes" : "Publish drive"}
+            ) : (
+              <Button
+                type="button"
+                disabled={savingJob}
+                onClick={handleSaveJob}
+              >
+                {savingJob && <IconLoader className="h-4 w-4 animate-spin" />}
+                {editingJobId ? "Save drive changes" : "Publish drive"}
               </Button>
-            </DialogFooter>
-          </form>
+            )}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* AI Matched Candidates Dialog */}
+      {/* AI MATCHED CANDIDATES SLIDE-OVER DRAWER */}
       <Dialog
         open={Boolean(matchJob)}
         onOpenChange={(open) => {
@@ -845,63 +1132,65 @@ export default function PcDrivesPage() {
         }}
       >
         {matchJob && (
-          <DialogContent className="max-w-2xl">
+          <DialogContent variant="drawer" className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>
-                Top Matching Candidates — {matchJob.title}
-              </DialogTitle>
+              <DialogTitle>Top matching students — {matchJob.title}</DialogTitle>
               <DialogDescription>
-                Approved students ranked by how closely their resume and skills
-                match this role.
+                Verified students ranked by semantic resume match to this drive.
               </DialogDescription>
             </DialogHeader>
-
-            <div className="mt-4 overflow-hidden rounded-lg border border-border">
+            <div className="mt-5">
               {loadingMatches ? (
-                <div className="p-4 space-y-2.5">
-                  <Skeleton className="h-9 w-full" />
-                  <Skeleton className="h-9 w-full" />
+                <div className="space-y-2.5">
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
                 </div>
               ) : candidates.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground px-4">
-                  No match scores calculated yet. Click &ldquo;Update match
-                  scores&rdquo; on the Operations page to rank students for this
-                  drive.
+                <p className="py-10 text-center text-[14px] text-muted-foreground">
+                  No fit scores computed for this drive yet. Use “Sync AI match
+                  scores” on Overview to generate matches.
                 </p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Student</TableHead>
-                      <TableHead>Course</TableHead>
-                      <TableHead>CGPA</TableHead>
-                      <TableHead>ATS</TableHead>
-                      <TableHead className="text-right">Match</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {candidates.map((c) => (
-                      <TableRow key={c.studentId}>
-                        <TableCell>
-                          <div className="font-medium">{c.fullName}</div>
-                          <div className="font-mono text-xs text-muted-foreground">
-                            {c.rollNo}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs">{c.courseName}</TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {c.cgpa ?? "—"}
-                        </TableCell>
-                        <TableCell>
-                          <ScoreValue value={c.atsScore} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <InlineDataBar value={c.matchScore} />
-                        </TableCell>
+                <div className="dossier-surface overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Student</TableHead>
+                        <TableHead>Program</TableHead>
+                        <TableHead>CGPA / BL</TableHead>
+                        <TableHead>ATS</TableHead>
+                        <TableHead className="text-right">Fit score</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {candidates.map((c) => (
+                        <TableRow key={c.studentId}>
+                          <TableCell>
+                            <div className="font-semibold text-foreground">
+                              {c.fullName}
+                            </div>
+                            <div className="font-mono text-[12px] text-muted-foreground">
+                              {c.rollNo}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{c.courseName}</Badge>
+                          </TableCell>
+                          <TableCell className="font-mono text-[13px] tabular-nums">
+                            {c.cgpa ?? "—"} / {c.activeBacklogs}
+                          </TableCell>
+                          <TableCell>
+                            <ScoreValue value={c.atsScore} />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <InlineDataBar value={c.matchScore} />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
             </div>
           </DialogContent>

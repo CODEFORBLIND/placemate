@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Eye, FileText, Search } from "lucide-react";
+import { IconEye, IconFile, IconSearch } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
+import { FormAlert } from "@/components/ui/form-feedback";
 import { InlineDataBar } from "@/components/data-viz";
 import { StatusBadge, ScoreValue } from "@/components/status-badges";
 import { apiData, ApiError, openStudentResume } from "@/lib/client-api";
@@ -111,33 +112,32 @@ export default function PcStudentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight">
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
           Student directory
         </h1>
-        <p className="mt-1.5 text-[15px] text-muted-foreground">
-          Click any student row to inspect full profile details, ATS scores, and
-          assessment readiness.
+        <p className="mt-1 text-[14px] text-muted-foreground">
+          Inspect MCA and MSc profiles, ATS diagnostics, practice performance,
+          and stored resumes.
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative min-w-[240px] flex-1 max-w-md">
+          <IconSearch className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search name or roll number..."
+            placeholder="Search by student name or roll number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-card"
+            className="pl-10"
           />
         </div>
-        <div className="w-36">
+        <div className="w-40">
           <NativeSelect
             aria-label="Course"
             value={course}
             onChange={(e) => setCourse(e.target.value)}
-            className="bg-card"
           >
-            <option value="">All courses</option>
+            <option value="">All programs</option>
             <option value="MCA">MCA</option>
             <option value="MSC">MSc</option>
           </NativeSelect>
@@ -147,24 +147,18 @@ export default function PcStudentsPage() {
             aria-label="Profile status"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="bg-card"
           >
             <option value="">All statuses</option>
-            <option value="APPROVED">Approved</option>
-            <option value="PENDING_APPROVAL">Pending approval</option>
+            <option value="APPROVED">Verified</option>
+            <option value="PENDING_APPROVAL">Under review</option>
             <option value="DRAFT">Draft</option>
           </NativeSelect>
         </div>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-rose-300">
-          <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <FormAlert type="error" message={error} />}
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="dossier-surface overflow-hidden">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -172,7 +166,7 @@ export default function PcStudentsPage() {
             ))}
           </div>
         ) : students.length === 0 ? (
-          <div className="py-12 text-center text-sm text-muted-foreground">
+          <div className="py-14 text-center text-[14px] text-muted-foreground">
             No students match the selected filters.
           </div>
         ) : (
@@ -180,10 +174,10 @@ export default function PcStudentsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Student</TableHead>
-                <TableHead>Course &amp; Roll</TableHead>
+                <TableHead>Program &amp; Roll</TableHead>
                 <TableHead className="text-right">CGPA / BL</TableHead>
-                <TableHead className="text-right">ATS Score</TableHead>
-                <TableHead>Assessment</TableHead>
+                <TableHead className="text-right">ATS score</TableHead>
+                <TableHead>Practice</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -196,16 +190,18 @@ export default function PcStudentsPage() {
                   onClick={() => handleInspect(s)}
                 >
                   <TableCell>
-                    <div className="text-[15px] font-medium text-foreground">
+                    <div className="text-[14.5px] font-semibold text-foreground">
                       {s.full_name}
                     </div>
-                    <div className="text-[13px] text-muted-foreground">
+                    <div className="text-[12.5px] text-muted-foreground">
                       {s.email ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[14px]">{s.course_name}</div>
-                    <div className="font-mono text-[13px] text-muted-foreground">
+                    <div className="text-[13.5px] font-medium">
+                      {s.course_name}
+                    </div>
+                    <div className="font-mono text-[12px] text-muted-foreground">
                       {s.roll_no}
                     </div>
                   </TableCell>
@@ -227,20 +223,20 @@ export default function PcStudentsPage() {
                   >
                     <div className="inline-flex items-center gap-1.5">
                       <Button
-                        size="sm"
+                        size="xs"
                         variant="outline"
                         onClick={() => handleInspect(s)}
                       >
-                        <Eye className="mr-1.5 h-3.5 w-3.5" />
-                        Inspect
+                        <IconEye className="h-3.5 w-3.5" />
+                        Dossier
                       </Button>
                       {s.resume_storage_path && (
                         <Button
-                          size="sm"
-                          variant="ghost"
+                          size="xs"
+                          variant="outline"
                           onClick={() => openStudentResume(s.id)}
                         >
-                          <FileText className="mr-1.5 h-3.5 w-3.5" />
+                          <IconFile className="h-3.5 w-3.5" />
                           PDF
                         </Button>
                       )}
@@ -253,7 +249,7 @@ export default function PcStudentsPage() {
         )}
       </div>
 
-      {/* Inspect Student Dialog */}
+      {/* Inspect Student Slide-Over Drawer */}
       <Dialog
         open={Boolean(inspected)}
         onOpenChange={(open) => {
@@ -261,7 +257,7 @@ export default function PcStudentsPage() {
         }}
       >
         {inspected && (
-          <DialogContent className="max-w-lg">
+          <DialogContent variant="drawer">
             <DialogHeader>
               <DialogTitle>{inspected.full_name}</DialogTitle>
               <DialogDescription>
@@ -271,43 +267,59 @@ export default function PcStudentsPage() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="mt-4 space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-background/60 p-3.5 text-xs">
+            <div className="mt-6 space-y-5 text-[14px]">
+              <div className="flex items-center gap-2">
+                <StatusBadge status={inspected.placementStatus} />
+                <StatusBadge status={inspected.category} />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 rounded-[7px] border border-border bg-muted/35 p-4 text-[13px]">
                 <div>
-                  <span className="text-muted-foreground block">CGPA</span>
-                  <span className="font-mono text-sm font-medium">
+                  <span className="text-muted-foreground block text-[11.5px]">
+                    CGPA
+                  </span>
+                  <span className="font-mono text-[15px] font-semibold">
                     {inspected.cgpa ?? "—"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block">Backlogs</span>
-                  <span className="font-mono text-sm">
+                  <span className="text-muted-foreground block text-[11.5px]">
+                    Backlogs
+                  </span>
+                  <span className="font-mono text-[14px]">
                     {inspected.active_backlogs} active / {inspected.backlogs}{" "}
                     total
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block">ATS Score</span>
-                  <ScoreValue value={inspected.atsScore} className="text-sm" />
+                  <span className="text-muted-foreground block text-[11.5px]">
+                    ATS score
+                  </span>
+                  <ScoreValue
+                    value={inspected.atsScore}
+                    className="text-[15px]"
+                  />
                 </div>
                 <div>
-                  <span className="text-muted-foreground block">Role Fit</span>
+                  <span className="text-muted-foreground block text-[11.5px]">
+                    Role fit
+                  </span>
                   <ScoreValue
                     value={inspected.roleFitScore}
-                    className="text-sm"
+                    className="text-[15px]"
                   />
                 </div>
               </div>
 
               {inspected.preferred_roles &&
                 inspected.preferred_roles.length > 0 && (
-                  <div>
-                    <div className="text-xs text-muted-foreground mb-1.5">
+                  <div className="space-y-2">
+                    <div className="text-[12.5px] font-medium text-muted-foreground">
                       Preferred roles
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {inspected.preferred_roles.map((r) => (
-                        <Badge key={r} variant="secondary" className="text-xs">
+                        <Badge key={r} variant="secondary">
                           {r}
                         </Badge>
                       ))}
@@ -315,14 +327,14 @@ export default function PcStudentsPage() {
                   </div>
                 )}
 
-              <div className="rounded-lg border border-border bg-background/60 p-3.5 space-y-1.5 text-xs">
-                <div className="font-medium text-foreground">
-                  AI Tutor Assessment Summary
+              <div className="rounded-[7px] border border-border bg-muted/35 p-4 space-y-2 text-[13px]">
+                <div className="font-semibold text-foreground">
+                  Practice assessment performance
                 </div>
                 {loadingPerf ? (
                   <Skeleton className="h-5 w-48" />
                 ) : perf && perf.total > 0 ? (
-                  <div className="flex flex-wrap gap-4 text-muted-foreground">
+                  <div className="flex flex-wrap gap-5 text-muted-foreground">
                     <span>
                       Completed:{" "}
                       <strong className="font-mono text-foreground">
@@ -330,12 +342,10 @@ export default function PcStudentsPage() {
                       </strong>
                     </span>
                     <span>
-                      Average:{" "}
-                      <ScoreValue value={perf.averagePercent} />
+                      Average: <ScoreValue value={perf.averagePercent} />
                     </span>
                     <span>
-                      Highest:{" "}
-                      <ScoreValue value={perf.highestPercent} />
+                      Highest: <ScoreValue value={perf.highestPercent} />
                     </span>
                   </div>
                 ) : (
@@ -347,12 +357,11 @@ export default function PcStudentsPage() {
 
               {inspected.resume_storage_path && (
                 <Button
-                  size="sm"
                   variant="outline"
                   className="w-full"
                   onClick={() => openStudentResume(inspected.id)}
                 >
-                  <FileText className="mr-2 h-4 w-4" />
+                  <IconFile className="h-4 w-4" />
                   Open stored PDF resume
                 </Button>
               )}

@@ -3,17 +3,17 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
-  ArrowUpRight,
-  Check,
-  CheckCircle2,
-  FileText,
-  Loader2,
-  Plus,
-  RefreshCw,
-} from "lucide-react";
+  IconArrowUpRight,
+  IconCheck,
+  IconFile,
+  IconLoader,
+  IconPlus,
+  IconRefresh,
+  IconUserCheck,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
+import { FormAlert } from "@/components/ui/form-feedback";
 import { StatusBadge, formatDate } from "@/components/status-badges";
 import {
   apiData,
@@ -67,9 +67,9 @@ export default function PcOverviewPage() {
       const [statsData, pendingData, appsData] = await Promise.all([
         apiData<DashboardStats>("/api/dashboard/stats"),
         apiData<PendingStudent[]>(
-          "/api/students?profileStatus=PENDING_APPROVAL&limit=5",
+          "/api/students?profileStatus=PENDING_APPROVAL&limit=6",
         ),
-        apiData<RecentApp[]>("/api/applications?limit=5"),
+        apiData<RecentApp[]>("/api/applications?limit=6"),
       ]);
       setStats(statsData);
       setPending(pendingData);
@@ -78,7 +78,7 @@ export default function PcOverviewPage() {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Could not load dashboard overview.",
+          : "Could not load operations overview.",
       );
     } finally {
       setLoading(false);
@@ -98,7 +98,9 @@ export default function PcOverviewPage() {
         method: "POST",
         body: JSON.stringify({ decision: "APPROVED" }),
       });
-      setNotice(`Approved ${student.full_name} (${student.roll_no}).`);
+      setNotice(
+        `Verified ${student.full_name} (${student.roll_no}) and sent approval email.`,
+      );
       await loadData();
     } catch (err) {
       setError(
@@ -163,164 +165,157 @@ export default function PcOverviewPage() {
       : 0;
 
   return (
-    <div className="space-y-8">
-      {/* Page Title & Primary Job Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight">
-            Operations
+          <h1 className="text-[26px] font-semibold tracking-[-0.025em] leading-tight">
+            Operations desk
           </h1>
-          <p className="mt-1.5 text-[15px] text-muted-foreground">
+          <p className="mt-1 text-[14px] text-muted-foreground tabular-nums">
             {stats
-              ? `${stats.pendingApprovals} profile${stats.pendingApprovals === 1 ? "" : "s"} waiting for review · ${stats.activeJobs} active drives · ${stats.studentsPlaced} placed (${placementPct}%)`
-              : "Loading placement cell metrics..."}
+              ? `${stats.pendingApprovals} profile${stats.pendingApprovals === 1 ? "" : "s"} waiting for review · ${stats.activeJobs} active drives · ${stats.studentsPlaced} placed`
+              : "Loading live placement metrics..."}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
-            size="default"
+            size="sm"
             disabled={syncing}
             onClick={handleBackfillEmbeddings}
           >
-            <RefreshCw
-              className={`mr-1.5 h-4 w-4 ${syncing ? "animate-spin" : ""}`}
+            <IconRefresh
+              className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`}
             />
-            Update match scores
+            Sync AI match scores
           </Button>
           <Link href="/pc/drives">
-            <Button size="default">
-              <Plus className="mr-1.5 h-4 w-4" />
-              Post drive
+            <Button size="sm">
+              <IconPlus className="h-4 w-4" />
+              Post new drive
             </Button>
           </Link>
         </div>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-[#4c202c] bg-[#261218] px-4 py-3 text-[14px] text-[#f47b92]">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <FormAlert type="error" message={error} />}
+      {notice && <FormAlert type="success" message={notice} />}
 
-      {notice && (
-        <div className="flex items-center gap-2 rounded-md border border-[#193c28] bg-[#102419] px-4 py-3 text-[14px] text-[#45c47c]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{notice}</span>
-        </div>
-      )}
-
-      {/* Clickable Hairline KPI Strip */}
+      {/* Seasonal Pulse Ledger */}
       {loading || !stats ? (
-        <Skeleton className="h-[116px] w-full rounded-lg" />
+        <Skeleton className="h-[104px] w-full" />
       ) : (
-        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="dossier-surface grid grid-cols-2 divide-y divide-border overflow-hidden lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           <Link
             href="/pc/approvals"
-            className="group p-6 transition-colors hover:bg-[#16161a]"
+            className="group px-5 py-4 transition-colors hover:bg-muted/45"
           >
-            <div className="flex items-center justify-between text-[13px] text-muted-foreground">
-              <span>Pending approvals</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
+              <span>Profiles to verify</span>
+              <IconArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground" />
             </div>
-            <div
-              className={`mt-2 text-[34px] font-semibold leading-none tabular-nums ${stats.pendingApprovals > 0 ? "text-[#e5a835]" : "text-foreground"}`}
-            >
+            <div className="mt-1.5 font-mono text-[28px] font-semibold leading-none tabular-nums text-amber-700 dark:text-amber-400">
               {stats.pendingApprovals}
             </div>
-            <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
-              {stats.approvedStudents} of {stats.totalStudents} approved
+            <div className="mt-1.5 text-[12px] text-muted-foreground tabular-nums">
+              {stats.approvedStudents} of {stats.totalStudents} verified
             </div>
           </Link>
 
           <Link
             href="/pc/drives"
-            className="group p-6 transition-colors hover:bg-[#16161a]"
+            className="group px-5 py-4 transition-colors hover:bg-muted/45"
           >
-            <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+            <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
               <span>Active drives</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <IconArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground" />
             </div>
-            <div className="mt-2 text-[34px] font-semibold leading-none tabular-nums text-foreground">
+            <div className="mt-1.5 font-mono text-[28px] font-semibold leading-none tabular-nums">
               {stats.activeJobs}
             </div>
-            <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
+            <div className="mt-1.5 text-[12px] text-muted-foreground tabular-nums">
               {stats.totalCompanies} partner companies
             </div>
           </Link>
 
           <Link
             href="/pc/applications"
-            className="group p-6 transition-colors hover:bg-[#16161a]"
+            className="group px-5 py-4 transition-colors hover:bg-muted/45"
           >
-            <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+            <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
               <span>Applications</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <IconArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground" />
             </div>
-            <div className="mt-2 text-[34px] font-semibold leading-none tabular-nums">
+            <div className="mt-1.5 font-mono text-[28px] font-semibold leading-none tabular-nums">
               {stats.totalApplications}
             </div>
-            <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
+            <div className="mt-1.5 text-[12px] text-muted-foreground tabular-nums">
               {stats.pendingOffers} pending offer response
             </div>
           </Link>
 
           <Link
             href="/pc/offers"
-            className="group p-6 transition-colors hover:bg-[#16161a]"
+            className="group px-5 py-4 transition-colors hover:bg-muted/45"
           >
-            <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+            <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
               <span>Students placed</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <IconArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground" />
             </div>
-            <div className="mt-2 text-[34px] font-semibold leading-none tabular-nums text-[#45c47c]">
+            <div className="mt-1.5 font-mono text-[28px] font-semibold leading-none tabular-nums text-primary">
               {stats.studentsPlaced}
             </div>
-            <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
-              {placementPct}% of eligible students
+            <div className="mt-1.5 text-[12px] text-muted-foreground tabular-nums">
+              {placementPct}% of verified cohort
             </div>
           </Link>
         </div>
       )}
 
-      {/* Actionable Two-Column Workbench */}
+      {/* Two-Column Action Triage Desk */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-start">
-        {/* Pending Approvals */}
-        <div className="overflow-hidden rounded-lg border border-border bg-card">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <h2 className="text-[16px] font-semibold">Approval queue</h2>
+        {/* Pending Verifications */}
+        <div className="dossier-surface overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <div>
+              <h2 className="text-[15.5px] font-semibold">
+                Verification queue
+              </h2>
+              <p className="text-[12.5px] text-muted-foreground">
+                Quick-verify profiles or open the full split verification desk.
+              </p>
+            </div>
             <Link
               href="/pc/approvals"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline shrink-0"
             >
-              Open queue
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              Open desk
+              <IconArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           {loading ? (
             <div className="p-5 space-y-3">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
             </div>
           ) : pending.length === 0 ? (
-            <div className="px-6 py-12 text-center text-[14px] text-muted-foreground">
-              All submitted student profiles have been verified.
+            <div className="px-6 py-14 text-center text-[14px] text-muted-foreground">
+              All submitted student profiles are verified.
             </div>
           ) : (
-            <div className="divide-y divide-[#1c1c23]">
+            <div className="divide-y divide-border">
               {pending.map((s) => (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between gap-4 px-6 py-4 text-[14px] transition-colors hover:bg-[#161822]"
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/40"
                 >
                   <Link href="/pc/approvals" className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium text-foreground">
+                    <div className="truncate text-[14.5px] font-semibold text-foreground">
                       {s.full_name}
                     </div>
-                    <div className="font-mono text-[13px] text-muted-foreground tabular-nums">
+                    <div className="font-mono text-[12px] text-muted-foreground tabular-nums">
                       {s.roll_no} · {s.course_name} ·{" "}
                       {s.cgpa !== null ? `${s.cgpa} CGPA` : "No CGPA"}
                     </div>
@@ -329,24 +324,24 @@ export default function PcOverviewPage() {
                   <div className="flex items-center gap-2 shrink-0">
                     {s.resume_storage_path && (
                       <Button
-                        size="sm"
-                        variant="ghost"
-                        title="Open PDF resume"
+                        size="xs"
+                        variant="outline"
                         onClick={() => openStudentResume(s.id)}
                       >
-                        <FileText className="h-4 w-4" />
+                        <IconFile className="h-3.5 w-3.5" />
+                        Resume
                       </Button>
                     )}
                     <Button
-                      size="sm"
-                      variant="outline"
+                      size="xs"
+                      variant="positive"
                       disabled={actingId === `approve-${s.id}`}
                       onClick={() => handleQuickApprove(s)}
                     >
                       {actingId === `approve-${s.id}` ? (
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        <IconLoader className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Check className="mr-1.5 h-3.5 w-3.5" />
+                        <IconCheck className="h-3.5 w-3.5" />
                       )}
                       Approve
                     </Button>
@@ -358,39 +353,46 @@ export default function PcOverviewPage() {
         </div>
 
         {/* Recent Applications */}
-        <div className="overflow-hidden rounded-lg border border-border bg-card">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <h2 className="text-[16px] font-semibold">Recent applications</h2>
+        <div className="dossier-surface overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <div>
+              <h2 className="text-[15.5px] font-semibold">
+                Incoming applications
+              </h2>
+              <p className="text-[12.5px] text-muted-foreground">
+                Shortlist directly or manage by drive in the pipeline board.
+              </p>
+            </div>
             <Link
               href="/pc/applications"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline shrink-0"
             >
-              Manage pipeline
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              Open pipeline
+              <IconArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           {loading ? (
             <div className="p-5 space-y-3">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
             </div>
           ) : recentApps.length === 0 ? (
-            <div className="px-6 py-12 text-center text-[14px] text-muted-foreground">
+            <div className="px-6 py-14 text-center text-[14px] text-muted-foreground">
               No student applications submitted yet.
             </div>
           ) : (
-            <div className="divide-y divide-[#1c1c23]">
+            <div className="divide-y divide-border">
               {recentApps.map((app) => (
                 <div
                   key={app.id}
-                  className="flex items-center justify-between gap-4 px-6 py-4 text-[14px] transition-colors hover:bg-[#161822]"
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/40"
                 >
                   <Link href="/pc/applications" className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium text-foreground">
+                    <div className="truncate text-[14.5px] font-semibold text-foreground">
                       {app.student?.full_name ?? "—"}
                     </div>
-                    <div className="truncate text-[13px] text-muted-foreground">
+                    <div className="truncate text-[12.5px] text-muted-foreground">
                       {app.job?.title ?? "—"} · {app.job?.company?.name ?? "—"}{" "}
                       · {formatDate(app.applied_on)}
                     </div>
@@ -399,11 +401,16 @@ export default function PcOverviewPage() {
                     <StatusBadge status={app.status} />
                     {app.status === "APPLIED" && (
                       <Button
-                        size="sm"
+                        size="xs"
                         variant="outline"
                         disabled={actingId === `shortlist-${app.id}`}
                         onClick={() => handleQuickShortlist(app)}
                       >
+                        {actingId === `shortlist-${app.id}` ? (
+                          <IconLoader className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <IconUserCheck className="h-3.5 w-3.5" />
+                        )}
                         Shortlist
                       </Button>
                     )}

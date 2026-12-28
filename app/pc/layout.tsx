@@ -1,34 +1,59 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
-  Award,
-  Briefcase,
-  ClipboardCheck,
-  FileCheck2,
-  LayoutDashboard,
-  Settings,
-  Users,
-} from "lucide-react";
+  IconAward,
+  IconBriefcase,
+  IconCheckList,
+  IconDashboard,
+  IconFileCheck,
+  IconSettings,
+  IconUsers,
+} from "@/components/icons";
 import { AppShell, type NavItem } from "@/components/app-shell";
-
-const PC_NAV: NavItem[] = [
-  { href: "/pc", label: "Overview", icon: LayoutDashboard },
-  { href: "/pc/approvals", label: "Approval Queue", icon: ClipboardCheck },
-  { href: "/pc/drives", label: "Drives & Companies", icon: Briefcase },
-  { href: "/pc/applications", label: "Applications", icon: FileCheck2 },
-  { href: "/pc/offers", label: "Offers", icon: Award },
-  { href: "/pc/students", label: "Students", icon: Users },
-  { href: "/pc/settings", label: "Settings", icon: Settings },
-];
+import { useAuth } from "@/components/auth-provider";
+import { apiData } from "@/lib/client-api";
 
 export default function PcLayout({ children }: { children: React.ReactNode }) {
+  const { session } = useAuth();
+  const [pendingApprovals, setPendingApprovals] = useState(0);
+
+  useEffect(() => {
+    if (session?.role !== "PC_MEMBER") return;
+    let active = true;
+    apiData<{ pendingApprovals: number }>("/api/dashboard/stats")
+      .then((stats) => {
+        if (active) setPendingApprovals(stats.pendingApprovals ?? 0);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [session]);
+
+  const navItems: NavItem[] = useMemo(
+    () => [
+      { href: "/pc", label: "Overview", icon: IconDashboard },
+      {
+        href: "/pc/approvals",
+        label: "Approvals",
+        icon: IconCheckList,
+        badge: pendingApprovals > 0 ? pendingApprovals : undefined,
+      },
+      { href: "/pc/drives", label: "Drives", icon: IconBriefcase },
+      { href: "/pc/applications", label: "Pipeline", icon: IconFileCheck },
+      { href: "/pc/offers", label: "Offers", icon: IconAward },
+      { href: "/pc/students", label: "Students", icon: IconUsers },
+      { href: "/pc/settings", label: "Settings", icon: IconSettings },
+    ],
+    [pendingApprovals],
+  );
+
   return (
     <AppShell
       allowedRole="PC_MEMBER"
       portalLabel="Placement Cell"
-      portalBadge="PC"
-      navItems={PC_NAV}
+      navItems={navItems}
     >
       {children}
     </AppShell>
