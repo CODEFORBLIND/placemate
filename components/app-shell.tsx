@@ -3,10 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
+import { IconCancel, IconLogout, IconMenu } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
 import { BrandMark } from "@/components/brand-mark";
+import { ModeToggle } from "@/components/theme-toggle";
 import {
   useAuth,
   homeRouteForSession,
@@ -37,12 +38,6 @@ function initialsOf(name?: string | null, email?: string) {
   return (email?.slice(0, 2) ?? "PM").toUpperCase();
 }
 
-/**
- * Scaled enterprise workspace shell:
- * - 264px sidebar with comfortable 42px nav targets and 15px labels
- * - Cobalt accent used architecturally on brand mark and active nav focus
- * - Generous 1360px canvas for clear readability on laptops and projectors
- */
 export function AppShell({
   allowedRole,
   portalLabel,
@@ -81,19 +76,12 @@ export function AppShell({
       (!session.student || session.student.profile_status !== "APPROVED"))
   ) {
     return (
-      <div className="flex min-h-screen bg-background">
-        <div className="hidden w-[264px] border-r border-sidebar-border p-5 lg:block">
-          <Skeleton className="mb-8 h-8 w-36" />
-          <div className="space-y-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
-          </div>
-        </div>
-        <div className="flex-1 px-10 py-10 max-w-[1360px] space-y-6">
-          <Skeleton className="h-9 w-60" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-72 w-full" />
+      <div className="min-h-screen bg-background">
+        <div className="h-14 border-b border-shell-border bg-shell" />
+        <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 space-y-6">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-96 w-full" />
         </div>
       </div>
     );
@@ -110,153 +98,186 @@ export function AppShell({
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  const activeNav = navItems.find((item) => isActive(item.href));
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      {/* Committed Deep Botanical Pine Top Studio Command Bar */}
+      <header className="sticky top-0 z-40 h-14 border-b border-shell-border bg-shell text-shell-foreground">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Left: Brand + Role Context */}
+          <div className="flex items-center gap-3 min-w-0">
+            <Button
+              type="button"
+              variant="shell-ghost"
+              size="icon-sm"
+              aria-label="Toggle navigation menu"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="lg:hidden"
+            >
+              {mobileOpen ? (
+                <IconCancel className="h-4 w-4" />
+              ) : (
+                <IconMenu className="h-4 w-4" />
+              )}
+            </Button>
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-sidebar text-sidebar-foreground">
-      <div>
-        <div className="border-b border-sidebar-border px-5 py-5">
-          <Link
-            href={navItems[0]?.href ?? "/"}
-            className="flex items-center gap-3"
-          >
-            <BrandMark className="h-8 w-8" />
-            <div className="min-w-0">
+            <Link
+              href={navItems[0]?.href ?? "/"}
+              className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shell-foreground/30 rounded-[6px]"
+            >
+              <BrandMark className="h-7 w-7 text-shell-foreground" />
               <div className="flex items-center gap-2">
-                <span className="text-[16px] font-semibold tracking-tight text-foreground">
+                <span className="text-[15.5px] font-semibold tracking-[-0.02em] text-shell-foreground">
                   PlaceMate
                 </span>
-                {portalBadge && (
-                  <span className="rounded-[4px] border border-border bg-[#16161a] px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground leading-none">
-                    {portalBadge}
-                  </span>
-                )}
+                <span className="hidden sm:inline-flex items-center rounded-full border border-shell-border bg-shell-accent/80 px-2 py-0.5 text-[11.5px] font-medium text-shell-muted leading-none">
+                  {portalBadge ? `${portalLabel} · ${portalBadge}` : portalLabel}
+                </span>
               </div>
-              <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
-                SPPU CS · {portalLabel}
-              </div>
-            </div>
-          </Link>
-        </div>
+            </Link>
+          </div>
 
-        <nav className="space-y-1 px-3 pt-4" aria-label={portalLabel}>
-          {navItems.map((item) => {
-            const active = isActive(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "flex h-[42px] items-center justify-between rounded-md border px-3 text-[15px] transition-colors",
-                  active
-                    ? "border-[#2a2a30] bg-[#18181c] font-medium text-white"
-                    : "border-transparent font-normal text-[#a0a0aa] hover:bg-[#141418] hover:text-foreground",
-                )}
-              >
-                <span className="flex items-center gap-3">
+          {/* Center: Horizontal Workspace Navigation */}
+          <nav
+            aria-label={portalLabel}
+            className="hidden h-full items-center gap-1 lg:flex overflow-x-auto"
+          >
+            {navItems.map((item) => {
+              const active = isActive(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "relative flex h-full items-center gap-2 px-3 text-[13.5px] whitespace-nowrap transition-colors",
+                    active
+                      ? "font-medium text-shell-foreground"
+                      : "font-normal text-shell-muted hover:text-shell-foreground",
+                  )}
+                >
                   <Icon
                     className={cn(
-                      "h-[18px] w-[18px]",
-                      active ? "text-foreground" : "text-[#7a7a85]",
+                      "h-4 w-4 shrink-0",
+                      active ? "text-[#34D399]" : "text-shell-muted/85",
                     )}
                   />
-                  {item.label}
-                </span>
-                {item.badge !== undefined && item.badge !== 0 && (
-                  <span className="rounded-[4px] bg-[#222227] px-2 py-0.5 text-[12px] font-medium text-foreground tabular-nums">
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+                  <span>{item.label}</span>
+                  {item.badge !== undefined &&
+                    item.badge !== 0 &&
+                    item.badge !== "" && (
+                      <span className="rounded-full bg-[#24A880]/20 border border-[#34D399]/35 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#6EE7B7] leading-none tabular-nums">
+                        {item.badge}
+                      </span>
+                    )}
+                  {active && (
+                    <span className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-t-full bg-[#34D399]" />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-      <div className="border-t border-sidebar-border p-4 space-y-2">
-        <div className="flex items-center gap-3 px-1.5 py-1">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-[#16161a] text-[12px] font-semibold text-foreground">
-            {initialsOf(session.student?.full_name, session.user.email)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[14px] font-medium text-foreground leading-tight">
-              {displayName}
+          {/* Right: User Identity + Theme + Sign Out */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden xl:flex items-center gap-2.5 pr-1">
+              <div className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-shell-border bg-shell-accent font-mono text-[11px] font-semibold text-shell-foreground">
+                {initialsOf(session.student?.full_name, session.user.email)}
+              </div>
+              <div className="text-right leading-tight max-w-[160px]">
+                <div className="truncate text-[13px] font-medium text-shell-foreground">
+                  {displayName}
+                </div>
+                <div className="truncate font-mono text-[11px] text-shell-muted">
+                  {subLabel}
+                </div>
+              </div>
             </div>
-            <div className="truncate font-mono text-[12px] text-muted-foreground">
-              {subLabel}
-            </div>
+
+            <div className="hidden xl:block h-5 w-px bg-shell-border" />
+
+            <ModeToggle tone="shell" />
+
+            <Button
+              type="button"
+              variant="shell-ghost"
+              size="sm"
+              onClick={() => router.push("/logout")}
+              className="gap-1.5 px-2.5"
+              title="Sign out"
+            >
+              <IconLogout className="h-4 w-4" />
+              <span className="hidden sm:inline text-[13px]">Sign out</span>
+            </Button>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => router.push("/logout")}
-          className="flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-[#161720] hover:text-foreground"
-        >
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </button>
-      </div>
-    </div>
-  );
+      </header>
 
-  return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop sidebar */}
-      <aside className="hidden w-[264px] shrink-0 border-r border-sidebar-border lg:block">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
-      </aside>
-
-      {/* Mobile drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-x-0 top-14 bottom-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-black/75"
+            className="fixed inset-0 top-14 bg-[#071410]/60 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-[264px] max-w-[85vw] border-r border-sidebar-border">
-            <button
-              type="button"
-              aria-label="Close navigation"
-              onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-4 z-20 rounded-md p-1.5 text-muted-foreground hover:bg-[#1a1a22] hover:text-foreground"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            {sidebarContent}
+          <div className="relative z-10 border-b border-shell-border bg-shell px-4 py-4 text-shell-foreground shadow-xl">
+            <div className="mb-3 flex items-center gap-2.5 rounded-[7px] border border-shell-border bg-shell-accent/60 px-3 py-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-shell-border bg-shell font-mono text-[11.5px] font-semibold text-shell-foreground">
+                {initialsOf(session.student?.full_name, session.user.email)}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13.5px] font-medium">
+                  {displayName}
+                </div>
+                <div className="truncate font-mono text-[11.5px] text-shell-muted">
+                  {subLabel}
+                </div>
+              </div>
+            </div>
+
+            <nav className="space-y-1" aria-label={portalLabel}>
+              {navItems.map((item) => {
+                const active = isActive(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex h-10 items-center justify-between rounded-[6px] px-3 text-[14px] transition-colors",
+                      active
+                        ? "bg-shell-accent font-medium text-shell-foreground"
+                        : "text-shell-muted hover:bg-shell-accent/50 hover:text-shell-foreground",
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon
+                        className={cn(
+                          "h-4 w-4",
+                          active ? "text-[#34D399]" : "text-shell-muted",
+                        )}
+                      />
+                      {item.label}
+                    </span>
+                    {item.badge !== undefined &&
+                      item.badge !== 0 &&
+                      item.badge !== "" && (
+                        <span className="rounded-full bg-[#24A880]/20 border border-[#34D399]/35 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#6EE7B7]">
+                          {item.badge}
+                        </span>
+                      )}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
         </div>
       )}
 
-      {/* Main canvas */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile header */}
-        <header className="flex h-14 items-center justify-between border-b border-border bg-background px-4 lg:hidden">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Open navigation"
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-            <span className="text-[16px] font-semibold">
-              {activeNav?.label ?? portalLabel}
-            </span>
-          </div>
-          {portalBadge && (
-            <span className="rounded-[4px] border border-border bg-[#16161a] px-2 py-0.5 text-[12px] text-muted-foreground">
-              {portalBadge}
-            </span>
-          )}
-        </header>
-
-        <main className="mx-auto w-full max-w-[1360px] flex-1 px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
-          {children}
-        </main>
-      </div>
+      {/* Main Full-Width Mineral Alabaster Workspace */}
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+        {children}
+      </main>
     </div>
   );
 }

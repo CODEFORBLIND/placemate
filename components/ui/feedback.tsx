@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-/** Flat neutral placeholder bar — no pulsing shimmer gradients. */
+/** Tinted neutral skeleton placeholder matching light and dark monograph surfaces. */
 function Skeleton({
   className,
   ...props
@@ -9,7 +9,7 @@ function Skeleton({
   return (
     <div
       data-slot="skeleton"
-      className={cn("rounded-[4px] bg-[#1a1a1e]", className)}
+      className={cn("animate-pulse rounded-[6px] bg-muted", className)}
       {...props}
     />
   );
@@ -53,13 +53,13 @@ function Progress({
       aria-valuemax={100}
       aria-valuenow={pct}
       className={cn(
-        "h-1.5 w-full overflow-hidden rounded-[2px] bg-[#1e1e23]",
+        "h-1.5 w-full overflow-hidden rounded-full bg-muted",
         className,
       )}
     >
       <div
         className={cn(
-          "h-full rounded-[2px] bg-[#d4d4d8] transition-all duration-200",
+          "h-full rounded-full bg-primary transition-all duration-200",
           barClassName,
         )}
         style={{ width: `${pct}%` }}

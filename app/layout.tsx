@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
 
-const plexSans = IBM_Plex_Sans({
+const schibstedGrotesk = Schibsted_Grotesk({
   variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const plexMono = IBM_Plex_Mono({
+const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
@@ -20,7 +20,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "PlaceMate — SPPU Computer Science Placements",
   description:
-    "Placement Cell operations and AI career readiness platform for Savitribai Phule Pune University.",
+    "Campus placement operations and career readiness platform for the Department of Computer Science, Savitribai Phule Pune University.",
 };
 
 export default function RootLayout({
@@ -30,17 +30,17 @@ export default function RootLayout({
     <html
       lang="en"
       className={cn(
-        "dark h-full antialiased",
-        plexSans.variable,
-        plexMono.variable,
+        "h-full antialiased",
+        schibstedGrotesk.variable,
+        jetbrainsMono.variable,
       )}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background text-foreground font-sans text-[15px] leading-[1.55]">
+      <body className="min-h-full bg-background text-foreground font-sans text-[14.5px] leading-[1.55]">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <AuthProvider>{children}</AuthProvider>

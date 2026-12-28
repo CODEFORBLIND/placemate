@@ -10,14 +10,13 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
+
+  --color-shell: var(--shell);
+  --color-shell-foreground: var(--shell-foreground);
+  --color-shell-muted: var(--shell-muted);
+  --color-shell-border: var(--shell-border);
+  --color-shell-accent: var(--shell-accent);
+
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -34,53 +33,92 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
+  --color-positive: var(--positive);
+  --color-warning: var(--warning);
+  --color-negative: var(--negative);
+  --color-info: var(--info);
+
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-xl: 10px;
+  --radius-xl: 12px;
 }
 
 /*
- * True neutral dark enterprise palette (scaled ~1.4x for clarity):
- * - Zero blue/navy tint, zero neon chrome
- * - Crisp off-white primary button (#FAFAFA on #09090B)
- * - Semantic colour reserved strictly for status (green / amber / red)
+ * Swiss Monograph — Light Mode (Primary)
+ * Mineral alabaster ground (#F4F5F2), crisp archival white dossier panes (#FFFFFF),
+ * committed Deep Botanical Pine top studio shell (#0E261F), Verdigris Pine action (#0D6E52).
  */
-:root,
-.dark {
+:root {
   --radius: 6px;
-  --background: #0a0a0b;
-  --foreground: #f4f4f5;
-  --card: #111113;
-  --card-foreground: #f4f4f5;
-  --popover: #161619;
-  --popover-foreground: #f4f4f5;
-  --primary: #fafafa;
-  --primary-foreground: #09090b;
-  --secondary: #1b1b1e;
-  --secondary-foreground: #e4e4e7;
-  --muted: #161618;
-  --muted-foreground: #9a9aa4;
-  --accent: #1d1d21;
-  --accent-foreground: #f4f4f5;
-  --destructive: #e5566f;
-  --border: #222226;
-  --input: #2d2d33;
-  --ring: #71717a;
+  --background: #f4f5f2;
+  --foreground: #111916;
+  --card: #ffffff;
+  --card-foreground: #111916;
+  --popover: #ffffff;
+  --popover-foreground: #111916;
 
-  /* Semantic tokens */
-  --positive: #3fc07a;
-  --warning: #e5a00d;
-  --negative: #e5566f;
+  --primary: #0d6e52;
+  --primary-foreground: #f6fbf9;
+  --secondary: #eaece7;
+  --secondary-foreground: #111916;
+  --muted: #eef0eb;
+  --muted-foreground: #52605a;
+  --accent: #e5eae5;
+  --accent-foreground: #111916;
+  --destructive: #be123c;
+  --border: #dce0d9;
+  --input: #c9cfc6;
+  --ring: #0d6e52;
 
-  --sidebar: #0a0a0b;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #fafafa;
-  --sidebar-primary-foreground: #09090b;
-  --sidebar-accent: #18181b;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e1e22;
-  --sidebar-ring: #71717a;
+  --positive: #0d6e52;
+  --warning: #b45309;
+  --negative: #be123c;
+  --info: #1d4ed8;
+
+  /* Committed Botanical Pine Studio Shell */
+  --shell: #0e261f;
+  --shell-foreground: #f4f6f3;
+  --shell-muted: #98b0a6;
+  --shell-border: #1d3c33;
+  --shell-accent: #18352c;
+}
+
+/*
+ * Swiss Monograph — Dark Mode (Matte Pine-Charcoal)
+ */
+.dark {
+  --background: #0b1210;
+  --foreground: #edf2ef;
+  --card: #111b17;
+  --card-foreground: #edf2ef;
+  --popover: #14211c;
+  --popover-foreground: #edf2ef;
+
+  --primary: #24a880;
+  --primary-foreground: #06140f;
+  --secondary: #182520;
+  --secondary-foreground: #dce5e0;
+  --muted: #16221d;
+  --muted-foreground: #8ea39a;
+  --accent: #1b2c25;
+  --accent-foreground: #edf2ef;
+  --destructive: #fb7185;
+  --border: #20322b;
+  --input: #2c4239;
+  --ring: #24a880;
+
+  --positive: #34d399;
+  --warning: #fbbf24;
+  --negative: #fb7185;
+  --info: #60a5fa;
+
+  --shell: #071410;
+  --shell-foreground: #edf2ef;
+  --shell-muted: #7f9a8f;
+  --shell-border: #162b24;
+  --shell-accent: #12251e;
 }
 
 @layer base {
@@ -90,18 +128,24 @@
 
   html {
     @apply font-sans antialiased;
-    color-scheme: dark;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-background text-foreground text-[15px] leading-[1.55];
-    caret-color: #fafafa;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-background text-foreground text-[14.5px] leading-[1.55];
+    caret-color: var(--primary);
+    font-feature-settings: "ss01", "cv01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   ::selection {
-    background-color: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
+    background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--foreground);
   }
 
   button:not(:disabled),
@@ -114,24 +158,42 @@
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #0a0a0b;
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #26262b;
+    background: var(--input);
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3a42;
+    background: var(--muted-foreground);
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.dossier-surface {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px color-mix(in srgb, #0e261f 4%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

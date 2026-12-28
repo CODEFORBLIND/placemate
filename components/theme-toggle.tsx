@@ -1,44 +1,51 @@
-"use client"
+"use client";
 
-import { Moon, Sun } from "lucide-react"
-import { useTheme } from "next-themes"
+import React, { useSyncExternalStore } from "react";
+import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
+import { IconMoon, IconSun } from "@/components/icons";
+import { cn } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button"
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+const emptySubscribe = () => () => {};
 
-export function ModeToggle() {
-    const { setTheme } = useTheme()
+export function ModeToggle({
+  className,
+  showLabel = false,
+  tone = "surface",
+}: {
+  className?: string;
+  showLabel?: boolean;
+  tone?: "surface" | "shell";
+}) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger
-                render={
-                    <Button variant="outline" size="icon">
-                        <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                        <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-                        <span className="sr-only">Toggle theme</span>
-                    </Button>
-                }
-            />
+  const isDark = mounted && resolvedTheme === "dark";
 
-            <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setTheme("light")}>
-                    Light
-                </DropdownMenuItem>
-
-                <DropdownMenuItem onClick={() => setTheme("dark")}>
-                    Dark
-                </DropdownMenuItem>
-
-                <DropdownMenuItem onClick={() => setTheme("system")}>
-                    System
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    )
+  return (
+    <Button
+      type="button"
+      variant={tone === "shell" ? "shell-ghost" : "outline"}
+      size={showLabel ? "sm" : "icon-sm"}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className={cn(showLabel && "justify-start gap-2", className)}
+    >
+      {isDark ? (
+        <IconSun className="h-4 w-4" />
+      ) : (
+        <IconMoon className="h-4 w-4" />
+      )}
+      {showLabel && (
+        <span className="text-[13px]">
+          {isDark ? "Light mode" : "Dark mode"}
+        </span>
+      )}
+    </Button>
+  );
 }

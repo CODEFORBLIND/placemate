@@ -1,9 +1,8 @@
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { IconArrowDown } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-export interface NativeSelectProps
-  extends React.SelectHTMLAttributes<HTMLSelectElement> {}
+export type NativeSelectProps = React.SelectHTMLAttributes<HTMLSelectElement>;
 
 function NativeSelect({ className, children, ...props }: NativeSelectProps) {
   return (
@@ -11,14 +10,14 @@ function NativeSelect({ className, children, ...props }: NativeSelectProps) {
       <select
         data-slot="select"
         className={cn(
-          "h-10 w-full appearance-none rounded-md border border-input bg-[#0d0d10] px-3.5 pr-9 text-[14px] text-foreground transition-colors outline-none hover:border-[#3e3e46] focus-visible:border-[#71717a] focus-visible:ring-2 focus-visible:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50",
+          "h-9 w-full appearance-none rounded-[6px] border border-input bg-card px-3 pr-8 text-[13.5px] text-foreground transition-colors outline-none hover:border-muted-foreground/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-65 aria-invalid:border-destructive",
           className,
         )}
         {...props}
       >
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <IconArrowDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
     </div>
   );
 }

@@ -1,12 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { apiRequest, ApiError } from "@/lib/client-api";
-import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import {
+  FieldError,
+  FieldHint,
+  FormAlert,
+  fieldErrorClass,
+} from "@/components/ui/form-feedback";
+import { IconLoader } from "@/components/icons";
+import { apiRequest } from "@/lib/client-api";
+import {
+  extractApiErrors,
+  validateForm,
+  type FieldErrors,
+} from "@/lib/form-validation";
+import { changePasswordSchema } from "@/schemas/auth.schema";
 
 export function PasswordSettingsCard() {
   const [oldPassword, setOldPassword] = useState("");
@@ -14,22 +25,46 @@ export function PasswordSettingsCard() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [success, setSuccess] = useState<string | null>(null);
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
 
-    if (newPassword.length < 8) {
-      setError("New password must be at least 8 characters long.");
-      return;
+    const parsed = validateForm(changePasswordSchema, {
+      oldPassword,
+      newPassword,
+    });
+    const nextErrors: FieldErrors = parsed.ok ? {} : { ...parsed.errors };
+
+    if (!confirmPassword) {
+      nextErrors.confirmPassword = "Re-enter your new password to confirm";
+    } else if (newPassword !== confirmPassword) {
+      nextErrors.confirmPassword = "Passwords do not match";
     }
-    if (newPassword !== confirmPassword) {
-      setError("New password and confirmation do not match.");
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setError(
+        Object.keys(nextErrors).length > 1
+          ? `Please fix the ${Object.keys(nextErrors).length} highlighted fields below.`
+          : Object.values(nextErrors)[0],
+      );
       return;
     }
 
+    setFieldErrors({});
     setSaving(true);
     try {
       await apiRequest("/api/auth/reset-password", {
@@ -39,77 +74,86 @@ export function PasswordSettingsCard() {
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setSuccess("Password updated.");
+      setSuccess("Password updated successfully.");
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Could not update password.",
-      );
+      const parsedErr = extractApiErrors(err);
+      setFieldErrors(parsedErr.fieldErrors);
+      setError(parsedErr.message);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Card className="border-border bg-card shadow-none">
-      <CardHeader>
-        <CardTitle className="text-base">Change password</CardTitle>
-        <CardDescription>
-          Choose a password with at least 8 characters.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="max-w-md space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="oldPassword">Current password</Label>
-            <Input
-              id="oldPassword"
-              type="password"
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="newPassword">New password</Label>
-            <Input
-              id="newPassword"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword">Confirm new password</Label>
-            <Input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
-          </div>
+    <div className="dossier-surface p-6 sm:p-7 space-y-5">
+      <div className="border-b border-border pb-4">
+        <h2 className="text-[16px] font-semibold">Change password</h2>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          Use at least 8 characters including both a letter and a number.
+        </p>
+      </div>
 
-          {error && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+      <form onSubmit={handleSubmit} noValidate className="max-w-md space-y-4">
+        {error && <FormAlert type="error" message={error} />}
+        {success && <FormAlert type="success" message={success} />}
 
-          {success && (
-            <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>{success}</span>
-            </div>
-          )}
+        <div>
+          <Label htmlFor="oldPassword">Current password</Label>
+          <Input
+            id="oldPassword"
+            type="password"
+            value={oldPassword}
+            onChange={(e) => {
+              setOldPassword(e.target.value);
+              clearFieldError("oldPassword");
+            }}
+            aria-invalid={Boolean(fieldErrors.oldPassword)}
+            className={`mt-1.5 ${fieldErrorClass(fieldErrors.oldPassword)}`}
+          />
+          <FieldError message={fieldErrors.oldPassword} />
+        </div>
 
-          <Button type="submit" disabled={saving}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Update password
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        <div>
+          <Label htmlFor="newPassword">New password</Label>
+          <Input
+            id="newPassword"
+            type="password"
+            placeholder="At least 8 characters with a letter & number"
+            value={newPassword}
+            onChange={(e) => {
+              setNewPassword(e.target.value);
+              clearFieldError("newPassword");
+            }}
+            aria-invalid={Boolean(fieldErrors.newPassword)}
+            className={`mt-1.5 ${fieldErrorClass(fieldErrors.newPassword)}`}
+          />
+          <FieldError message={fieldErrors.newPassword} />
+          <FieldHint hidden={Boolean(fieldErrors.newPassword)}>
+            Example: PlaceMate2026
+          </FieldHint>
+        </div>
+
+        <div>
+          <Label htmlFor="confirmPassword">Confirm new password</Label>
+          <Input
+            id="confirmPassword"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              clearFieldError("confirmPassword");
+            }}
+            aria-invalid={Boolean(fieldErrors.confirmPassword)}
+            className={`mt-1.5 ${fieldErrorClass(fieldErrors.confirmPassword)}`}
+          />
+          <FieldError message={fieldErrors.confirmPassword} />
+        </div>
+
+        <Button type="submit" disabled={saving}>
+          {saving && <IconLoader className="h-4 w-4 animate-spin" />}
+          Update password
+        </Button>
+      </form>
+    </div>
   );
 }
