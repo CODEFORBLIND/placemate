@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, FileText, Search } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { IconFile, IconSearch } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/feedback";
+import { FormAlert } from "@/components/ui/form-feedback";
 import { InlineDataBar } from "@/components/data-viz";
 import { StatusBadge } from "@/components/status-badges";
 import { apiData, ApiError, openStudentResume } from "@/lib/client-api";
@@ -64,26 +65,75 @@ export default function TpoStudentsPage() {
     return () => clearTimeout(timer);
   }, [fetchStudents]);
 
+  const summary = useMemo(() => {
+    const placed = students.filter((s) => s.placementStatus === "Placed").length;
+    const scored = students.filter((s) => s.atsScore !== null);
+    const avgAts =
+      scored.length > 0
+        ? Math.round(
+            scored.reduce((acc, s) => acc + (s.atsScore ?? 0), 0) /
+              scored.length,
+          )
+        : null;
+    const bestTier = students.filter((s) => s.category === "Best").length;
+    return { total: students.length, placed, avgAts, bestTier };
+  }, [students]);
+
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
           Student readiness
         </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
-          Read-only list of students with academic eligibility, resume scores,
-          quiz performance, and placement status.
+        <p className="mt-1 text-[14px] text-muted-foreground">
+          Monitor ATS scores, practice readiness tiers, and placement outcomes
+          across MCA and MSc students.
         </p>
       </div>
 
+      <div className="dossier-surface grid grid-cols-2 divide-y divide-border overflow-hidden sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">In view</div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums">
+            {loading ? "—" : summary.total}
+          </div>
+        </div>
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">Placed</div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums text-primary">
+            {loading ? "—" : summary.placed}
+          </div>
+        </div>
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">
+            Average ATS score
+          </div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums">
+            {loading
+              ? "—"
+              : summary.avgAts !== null
+                ? `${summary.avgAts}%`
+                : "—"}
+          </div>
+        </div>
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">
+            Top readiness tier
+          </div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums">
+            {loading ? "—" : summary.bestTier}
+          </div>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[240px] flex-1">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative min-w-[240px] flex-1 max-w-md">
+          <IconSearch className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search name or roll number..."
+            placeholder="Search by student name or roll number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 bg-card"
+            className="pl-10"
           />
         </div>
         <div className="w-44">
@@ -91,23 +141,17 @@ export default function TpoStudentsPage() {
             aria-label="Course"
             value={course}
             onChange={(e) => setCourse(e.target.value)}
-            className="bg-card"
           >
-            <option value="">All courses</option>
+            <option value="">All programs</option>
             <option value="MCA">MCA</option>
             <option value="MSC">MSc</option>
           </NativeSelect>
         </div>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <FormAlert type="error" message={error} />}
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="dossier-surface overflow-hidden">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -119,10 +163,10 @@ export default function TpoStudentsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Student</TableHead>
-                <TableHead>Course &amp; Roll</TableHead>
+                <TableHead>Program &amp; Roll</TableHead>
                 <TableHead className="text-right">CGPA / BL</TableHead>
-                <TableHead className="text-right">ATS Score</TableHead>
-                <TableHead>Assessment</TableHead>
+                <TableHead className="text-right">ATS score</TableHead>
+                <TableHead>Practice</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Resume</TableHead>
               </TableRow>
@@ -131,18 +175,22 @@ export default function TpoStudentsPage() {
               {students.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell>
-                    <div className="text-[15px] font-medium">{s.full_name}</div>
-                    <div className="mt-0.5 text-[13px] text-muted-foreground">
+                    <div className="text-[14.5px] font-semibold">
+                      {s.full_name}
+                    </div>
+                    <div className="mt-0.5 text-[12.5px] text-muted-foreground">
                       {s.email ?? "—"}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[14px]">{s.course_name}</div>
-                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
+                    <div className="text-[13.5px] font-medium">
+                      {s.course_name}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[12px] text-muted-foreground">
                       {s.roll_no}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-[14px] tabular-nums">
+                  <TableCell className="text-right font-mono text-[13px] tabular-nums">
                     {s.cgpa ?? "—"} / {s.active_backlogs}
                   </TableCell>
                   <TableCell className="text-right">
@@ -157,15 +205,17 @@ export default function TpoStudentsPage() {
                   <TableCell className="text-right">
                     {s.resume_storage_path ? (
                       <Button
-                        size="sm"
-                        variant="ghost"
+                        size="xs"
+                        variant="outline"
                         onClick={() => openStudentResume(s.id)}
                       >
-                        <FileText className="mr-1.5 h-4 w-4" />
-                        PDF
+                        <IconFile className="h-3.5 w-3.5" />
+                        Open PDF
                       </Button>
                     ) : (
-                      <span className="text-[13px] text-muted-foreground">—</span>
+                      <span className="text-[13px] text-muted-foreground">
+                        —
+                      </span>
                     )}
                   </TableCell>
                 </TableRow>

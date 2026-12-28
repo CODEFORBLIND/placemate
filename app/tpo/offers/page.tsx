@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { AlertCircle, Award, Download } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { IconAward, IconDownload } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/feedback";
+import { FormAlert } from "@/components/ui/form-feedback";
 import { StatusBadge, formatDate } from "@/components/status-badges";
 import { apiData, ApiError } from "@/lib/client-api";
 
@@ -57,6 +58,19 @@ export default function TpoOffersPage() {
     })();
   }, []);
 
+  const summary = useMemo(() => {
+    const accepted = offers.filter((o) => o.status === "ACCEPTED").length;
+    const pending = offers.filter((o) => o.status === "PENDING").length;
+    const stipends = offers
+      .map((o) => o.stipend)
+      .filter((v): v is number => typeof v === "number" && v > 0);
+    const avgPay =
+      stipends.length > 0
+        ? Math.round(stipends.reduce((a, b) => a + b, 0) / stipends.length)
+        : null;
+    return { total: offers.length, accepted, pending, avgPay };
+  }, [offers]);
+
   const exportCsv = () => {
     const header = [
       "Student",
@@ -98,36 +112,65 @@ export default function TpoOffersPage() {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
-            Offers &amp; outcomes
+          <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
+            Offers &amp; reports
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground">
-            Read-only record of all student offers across drives, exportable as
-            CSV.
+          <p className="mt-1 text-[14px] text-muted-foreground">
+            Departmental offer register with one-click CSV export for
+            university reporting.
           </p>
         </div>
-
         <Button
-          variant="outline"
+          size="sm"
           disabled={offers.length === 0}
           onClick={exportCsv}
         >
-          <Download className="mr-2 h-4 w-4" />
+          <IconDownload className="h-4 w-4" />
           Export CSV
         </Button>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
+      <div className="dossier-surface grid grid-cols-2 divide-y divide-border overflow-hidden sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">Total offers</div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums">
+            {loading ? "—" : summary.total}
+          </div>
         </div>
-      )}
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">Accepted</div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums text-primary">
+            {loading ? "—" : summary.accepted}
+          </div>
+        </div>
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">
+            Awaiting decision
+          </div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums text-amber-700 dark:text-amber-400">
+            {loading ? "—" : summary.pending}
+          </div>
+        </div>
+        <div className="px-5 py-3.5">
+          <div className="text-[12px] text-muted-foreground">
+            Avg monthly pay
+          </div>
+          <div className="mt-1 font-mono text-[24px] font-semibold leading-none tabular-nums">
+            {loading
+              ? "—"
+              : summary.avgPay
+                ? `₹${summary.avgPay.toLocaleString("en-IN")}`
+                : "—"}
+          </div>
+        </div>
+      </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      {error && <FormAlert type="error" message={error} />}
+
+      <div className="dossier-surface overflow-hidden">
         {loading ? (
           <div className="p-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -135,9 +178,9 @@ export default function TpoOffersPage() {
             ))}
           </div>
         ) : offers.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-14 text-center">
-            <Award className="h-8 w-8 text-muted-foreground mb-3" />
-            <p className="text-sm font-medium">No offers recorded yet</p>
+          <div className="flex flex-col items-center justify-center py-16 text-center px-5 space-y-2">
+            <IconAward className="h-7 w-7 text-muted-foreground" />
+            <p className="text-[15.5px] font-semibold">No offers recorded</p>
           </div>
         ) : (
           <Table>
@@ -145,8 +188,8 @@ export default function TpoOffersPage() {
               <TableRow>
                 <TableHead>Student</TableHead>
                 <TableHead>Company &amp; Role</TableHead>
-                <TableHead>Monthly Pay</TableHead>
-                <TableHead>Offered On</TableHead>
+                <TableHead>Monthly pay</TableHead>
+                <TableHead>Issued on</TableHead>
                 <TableHead>Joining</TableHead>
                 <TableHead className="text-right">Status</TableHead>
               </TableRow>
@@ -155,16 +198,19 @@ export default function TpoOffersPage() {
               {offers.map((offer) => (
                 <TableRow key={offer.id}>
                   <TableCell>
-                    <div className="text-[15px] font-medium">
+                    <div className="text-[14.5px] font-semibold">
                       {offer.student?.full_name ?? "—"}
                     </div>
-                    <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
-                      {offer.student?.roll_no ?? "—"} · {offer.student?.course_name}
+                    <div className="mt-0.5 font-mono text-[12px] text-muted-foreground">
+                      {offer.student?.roll_no ?? "—"} ·{" "}
+                      {offer.student?.course_name}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span className="text-[15px]">{offer.role_offered}</span>
+                      <span className="text-[14px] font-medium">
+                        {offer.role_offered}
+                      </span>
                       {offer.is_ppo && (
                         <Badge
                           variant="outline"
@@ -174,23 +220,28 @@ export default function TpoOffersPage() {
                         </Badge>
                       )}
                     </div>
-                    <div className="mt-0.5 text-[13px] text-muted-foreground">
+                    <div className="mt-0.5 text-[12.5px] text-muted-foreground">
                       {offer.job?.company?.name ?? "—"}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-[14px] tabular-nums">
+                  <TableCell className="font-mono text-[13.5px] tabular-nums">
                     {offer.stipend
                       ? `₹ ${offer.stipend.toLocaleString("en-IN")}`
                       : "—"}
                   </TableCell>
-                  <TableCell className="font-mono text-[13px] tabular-nums text-muted-foreground">
+                  <TableCell className="font-mono text-[12.5px] tabular-nums text-muted-foreground">
                     {formatDate(offer.offered_on)}
                   </TableCell>
-                  <TableCell className="font-mono text-[13px] tabular-nums text-muted-foreground">
+                  <TableCell className="font-mono text-[12.5px] tabular-nums text-muted-foreground">
                     {formatDate(offer.joining_date)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <StatusBadge status={offer.status} />
+                    <StatusBadge
+                      status={offer.status}
+                      labelOverride={
+                        offer.status === "REJECTED" ? "Declined" : undefined
+                      }
+                    />
                   </TableCell>
                 </TableRow>
               ))}

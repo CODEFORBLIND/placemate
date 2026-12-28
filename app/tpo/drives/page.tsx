@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertCircle, Search, Sparkles } from "lucide-react";
+import { IconSearch, IconSparkles } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -22,8 +22,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
+import { FormAlert } from "@/components/ui/form-feedback";
 import { InlineDataBar } from "@/components/data-viz";
-import { StatusBadge, ScoreValue, formatDate, formatJobMode } from "@/components/status-badges";
+import {
+  StatusBadge,
+  ScoreValue,
+  formatDate,
+  formatJobMode,
+} from "@/components/status-badges";
 import { apiData, ApiError } from "@/lib/client-api";
 
 type JobRow = {
@@ -113,44 +119,40 @@ export default function TpoDrivesPage() {
   };
 
   return (
-    <div className="space-y-7">
-      <div>
-        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
-          Placement drives
-        </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
-          Read-only record of campus drives, eligibility criteria, and partner
-          companies. Click any drive to see the best-matching students.
-        </p>
-      </div>
-
-      <div className="relative max-w-md">
-        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Filter by role or company..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 bg-card"
-        />
-      </div>
-
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
+            Campus drives
+          </h1>
+          <p className="mt-1 text-[14px] text-muted-foreground">
+            Read-only registry of active drives, eligibility cutoffs, and AI
+            candidate fit.
+          </p>
         </div>
-      )}
+        <div className="relative w-full sm:w-80">
+          <IconSearch className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Filter by role or company..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
+
+      {error && <FormAlert type="error" message={error} />}
 
       <Tabs defaultValue="drives" className="w-full">
-        <TabsList className="mb-4">
+        <TabsList>
           <TabsTrigger value="drives">Drives ({filteredJobs.length})</TabsTrigger>
           <TabsTrigger value="companies">
-            Companies ({companies.length})
+            Partner companies ({companies.length})
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="drives">
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="dossier-surface overflow-hidden">
             {loading ? (
               <div className="p-5 space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -163,11 +165,11 @@ export default function TpoDrivesPage() {
                   <TableRow>
                     <TableHead>Role &amp; Company</TableHead>
                     <TableHead>Mode</TableHead>
-                    <TableHead className="text-right">CTC / Stipend</TableHead>
-                    <TableHead className="text-right">Criteria</TableHead>
+                    <TableHead className="text-right">Package</TableHead>
+                    <TableHead className="text-right">Cutoffs</TableHead>
                     <TableHead className="text-right">Deadline</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Matches</TableHead>
+                    <TableHead className="text-right">AI Matches</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -178,31 +180,32 @@ export default function TpoDrivesPage() {
                       className="cursor-pointer"
                     >
                       <TableCell>
-                        <div className="text-[15px] font-medium">
+                        <div className="text-[14.5px] font-semibold">
                           {job.title}
                         </div>
-                        <div className="mt-0.5 text-[13px] text-muted-foreground">
+                        <div className="mt-0.5 text-[12.5px] text-muted-foreground">
                           {job.company?.name ?? "—"} · {job.location || "TBD"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-[14px] text-muted-foreground">
+                      <TableCell className="text-[13.5px] text-muted-foreground">
                         {formatJobMode(job.employment_type, job.job_type)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[14px] tabular-nums">
+                      <TableCell className="text-right font-mono text-[13.5px] tabular-nums">
                         {job.ctc ? `₹ ${job.ctc}` : "—"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[13px] tabular-nums text-muted-foreground">
+                      <TableCell className="text-right font-mono text-[12.5px] tabular-nums text-muted-foreground">
                         {job.min_cgpa !== null ? `≥${job.min_cgpa}` : "Any"} /{" "}
                         {job.max_backlogs !== null
                           ? `≤${job.max_backlogs} BL`
                           : "Any"}
                       </TableCell>
-                      <TableCell className="text-right text-[13px] tabular-nums text-muted-foreground">
+                      <TableCell className="text-right font-mono text-[12.5px] tabular-nums text-muted-foreground">
                         {formatDate(job.application_deadline)}
                       </TableCell>
                       <TableCell>
                         <StatusBadge
-                          status={job.is_active ? "Active" : "Draft"}
+                          status={job.is_active ? "APPROVED" : "DRAFT"}
+                          labelOverride={job.is_active ? "Open" : "Paused"}
                         />
                       </TableCell>
                       <TableCell
@@ -210,10 +213,11 @@ export default function TpoDrivesPage() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Button
-                          size="sm"
+                          size="xs"
                           variant="outline"
                           onClick={() => handleInspectMatches(job)}
                         >
+                          <IconSparkles className="h-3.5 w-3.5 text-primary" />
                           Top matches
                         </Button>
                       </TableCell>
@@ -226,7 +230,7 @@ export default function TpoDrivesPage() {
         </TabsContent>
 
         <TabsContent value="companies">
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="dossier-surface overflow-hidden">
             {loading ? (
               <div className="p-5 space-y-3">
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -247,28 +251,24 @@ export default function TpoDrivesPage() {
                   {companies.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell>
-                        <div className="text-[15px] font-medium">{c.name}</div>
-                        <div className="mt-0.5 text-[13px] text-muted-foreground">
+                        <div className="text-[14.5px] font-semibold">
+                          {c.name}
+                        </div>
+                        <div className="mt-0.5 text-[12.5px] text-muted-foreground">
                           {c.contact_email || "—"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-[14px] text-muted-foreground">
+                      <TableCell className="text-[13.5px] text-muted-foreground">
                         {c.industry || "—"}
                       </TableCell>
-                      <TableCell className="text-[14px] text-muted-foreground">
+                      <TableCell className="text-[13.5px] text-muted-foreground">
                         {c.location || "—"}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Badge
-                          variant="outline"
-                          className={
-                            c.is_hiring
-                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                              : "border-border bg-secondary text-muted-foreground"
-                          }
-                        >
-                          {c.is_hiring ? "Hiring" : "Paused"}
-                        </Badge>
+                        <StatusBadge
+                          status={c.is_hiring ? "APPROVED" : "DRAFT"}
+                          labelOverride={c.is_hiring ? "Hiring" : "Paused"}
+                        />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -286,58 +286,63 @@ export default function TpoDrivesPage() {
         }}
       >
         {matchJob && (
-          <DialogContent className="max-w-2xl">
+          <DialogContent variant="drawer" className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Top Matching Students — {matchJob.title}</DialogTitle>
+              <DialogTitle>
+                Top matching students — {matchJob.title}
+              </DialogTitle>
               <DialogDescription>
-                Approved students ranked by how closely their resume matches
-                this placement drive.
+                Verified students ranked by resume similarity to this drive.
               </DialogDescription>
             </DialogHeader>
-            <div className="mt-4">
+            <div className="mt-5">
               {loadingMatches ? (
                 <div className="space-y-2.5">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
                 </div>
               ) : candidates.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  No match scores calculated for this drive yet.
+                <p className="py-10 text-center text-[14px] text-muted-foreground">
+                  No fit scores calculated for this drive yet.
                 </p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Student</TableHead>
-                      <TableHead>Course</TableHead>
-                      <TableHead>CGPA</TableHead>
-                      <TableHead>ATS</TableHead>
-                      <TableHead className="text-right">Match</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {candidates.map((c) => (
-                      <TableRow key={c.studentId}>
-                        <TableCell>
-                          <div className="font-medium">{c.fullName}</div>
-                          <div className="font-mono text-xs text-muted-foreground">
-                            {c.rollNo}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs">{c.courseName}</TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {c.cgpa ?? "—"}
-                        </TableCell>
-                        <TableCell>
-                          <ScoreValue value={c.atsScore} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <InlineDataBar value={c.matchScore} />
-                        </TableCell>
+                <div className="dossier-surface overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Student</TableHead>
+                        <TableHead>Program</TableHead>
+                        <TableHead>CGPA</TableHead>
+                        <TableHead>ATS</TableHead>
+                        <TableHead className="text-right">Fit score</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {candidates.map((c) => (
+                        <TableRow key={c.studentId}>
+                          <TableCell>
+                            <div className="font-semibold">{c.fullName}</div>
+                            <div className="font-mono text-[12px] text-muted-foreground">
+                              {c.rollNo}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{c.courseName}</Badge>
+                          </TableCell>
+                          <TableCell className="font-mono text-[13px]">
+                            {c.cgpa ?? "—"}
+                          </TableCell>
+                          <TableCell>
+                            <ScoreValue value={c.atsScore} />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <InlineDataBar value={c.matchScore} />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
             </div>
           </DialogContent>

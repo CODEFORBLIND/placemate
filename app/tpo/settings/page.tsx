@@ -7,8 +7,10 @@ export default function TpoSettingsPage() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
+          Account settings
+        </h1>
+        <p className="mt-1 text-[14px] text-muted-foreground">
           Manage your TPO account password.
         </p>
       </div>
