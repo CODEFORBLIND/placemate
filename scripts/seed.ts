@@ -30,7 +30,12 @@ async function upsertUser(email: string, passwordHash: string): Promise<number> 
 
   const { data, error } = await db
     .from("users")
-    .insert({ email, password_hash: passwordHash, is_active: true })
+    .insert({
+      email,
+      password_hash: passwordHash,
+      is_active: true,
+      email_verified_at: new Date().toISOString(),
+    })
     .select("id")
     .single();
   if (error) throw new Error(`Failed to seed user ${email}: ${error.message}`);

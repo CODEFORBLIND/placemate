@@ -18,6 +18,7 @@ export type Database = {
           email: string;
           password_hash: string;
           is_active: boolean;
+          email_verified_at: string | null;
           last_login_at: string | null;
           created_at: string;
           updated_at: string;
@@ -27,6 +28,7 @@ export type Database = {
           email: string;
           password_hash: string;
           is_active?: boolean;
+          email_verified_at?: string | null;
           last_login_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -36,11 +38,59 @@ export type Database = {
           email?: string;
           password_hash?: string;
           is_active?: boolean;
+          email_verified_at?: string | null;
           last_login_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
         Relationships: [];
+      };
+      email_otps: {
+        Row: {
+          id: number;
+          user_id: number;
+          email: string;
+          purpose: Database["public"]["Enums"]["otp_purpose"];
+          code_hash: string;
+          attempts: number;
+          max_attempts: number;
+          expires_at: string;
+          consumed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: never;
+          user_id: number;
+          email: string;
+          purpose: Database["public"]["Enums"]["otp_purpose"];
+          code_hash: string;
+          attempts?: number;
+          max_attempts?: number;
+          expires_at: string;
+          consumed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: never;
+          user_id?: number;
+          email?: string;
+          purpose?: Database["public"]["Enums"]["otp_purpose"];
+          code_hash?: string;
+          attempts?: number;
+          max_attempts?: number;
+          expires_at?: string;
+          consumed_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_otps_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       students: {
         Row: {
@@ -593,6 +643,7 @@ export type Database = {
       employment_type: "FULL_TIME" | "INTERNSHIP";
       job_type: "REMOTE" | "ONSITE" | "HYBRID";
       offer_status: "PENDING" | "ACCEPTED" | "REJECTED";
+      otp_purpose: "VERIFY_EMAIL" | "RESET_PASSWORD";
       pc_role: "MEMBER" | "COORDINATOR";
       profile_status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED";
     };
