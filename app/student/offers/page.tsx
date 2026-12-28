@@ -1,17 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Award, Check, CheckCircle2, Loader2, X } from "lucide-react";
+import Link from "next/link";
+import { IconAward, IconCancel, IconCheck } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/feedback";
+import { FormAlert } from "@/components/ui/form-feedback";
 import { StatusBadge, formatDate } from "@/components/status-badges";
 import { apiData, apiRequest, ApiError } from "@/lib/client-api";
 
@@ -35,7 +31,11 @@ type StudentOffer = {
 export default function StudentOffersPage() {
   const [offers, setOffers] = useState<StudentOffer[]>([]);
   const [loading, setLoading] = useState(true);
-  const [respondingId, setRespondingId] = useState<number | null>(null);
+  const [pendingDecision, setPendingDecision] = useState<{
+    offer: StudentOffer;
+    decision: "ACCEPTED" | "REJECTED";
+  } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -58,27 +58,22 @@ export default function StudentOffersPage() {
     fetchOffers();
   }, [fetchOffers]);
 
-  const handleRespond = async (
-    offerId: number,
-    decision: "ACCEPTED" | "REJECTED",
-  ) => {
-    const label = decision === "ACCEPTED" ? "accept" : "decline";
-    if (!window.confirm(`Are you sure you want to ${label} this offer?`)) {
-      return;
-    }
-    setRespondingId(offerId);
+  const handleConfirmRespond = async () => {
+    if (!pendingDecision) return;
+    setSubmitting(true);
     setError(null);
     setNotice(null);
     try {
-      await apiRequest(`/api/offers/${offerId}/respond`, {
+      await apiRequest(`/api/offers/${pendingDecision.offer.id}/respond`, {
         method: "POST",
-        body: JSON.stringify({ decision }),
+        body: JSON.stringify({ decision: pendingDecision.decision }),
       });
       setNotice(
-        decision === "ACCEPTED"
-          ? "Offer accepted. Congratulations!"
-          : "Offer declined.",
+        pendingDecision.decision === "ACCEPTED"
+          ? `Offer from ${pendingDecision.offer.job?.company?.name ?? "partner"} accepted. Congratulations on your placement.`
+          : `Offer from ${pendingDecision.offer.job?.company?.name ?? "partner"} declined.`,
       );
+      setPendingDecision(null);
       await fetchOffers();
     } catch (err) {
       setError(
@@ -87,138 +82,175 @@ export default function StudentOffersPage() {
           : "Could not submit your response.",
       );
     } finally {
-      setRespondingId(null);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight">
-          Offers
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
+          Placement offers
         </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
-          Review official offers and submit your acceptance decision.
+        <p className="mt-1 text-[14px] text-muted-foreground">
+          Review official offer terms issued by the Placement Cell and record
+          your decision.
         </p>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{notice}</span>
-        </div>
-      )}
+      {error && <FormAlert type="error" message={error} />}
+      {notice && <FormAlert type="success" message={notice} />}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Skeleton className="h-52 w-full rounded-xl" />
-          <Skeleton className="h-52 w-full rounded-xl" />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
         </div>
       ) : offers.length === 0 ? (
-        <Card className="border-border bg-card shadow-none">
-          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <Award className="h-9 w-9 text-muted-foreground mb-3" />
-            <p className="text-[16px] font-medium">No offers received yet</p>
-            <p className="mt-1.5 text-[14px] text-muted-foreground max-w-md">
-              When the Placement Cell records an offer for one of your
-              applications, it will appear here for you to accept or decline.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="dossier-surface flex flex-col items-center justify-center py-16 text-center px-5 space-y-2.5">
+          <IconAward className="h-7 w-7 text-muted-foreground" />
+          <p className="text-[15.5px] font-semibold">No offers issued yet</p>
+          <p className="text-[13.5px] text-muted-foreground max-w-sm">
+            When the Placement Cell issues an offer after your interviews, it
+            will appear here for acceptance.
+          </p>
+          <Link href="/student/applications" className="pt-2">
+            <Button variant="outline" size="sm">
+              Track my applications
+            </Button>
+          </Link>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {offers.map((offer) => (
-            <Card
+            <div
               key={offer.id}
-              className="border-border bg-card shadow-none"
+              className="dossier-surface overflow-hidden flex flex-col justify-between"
             >
-              <CardHeader>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <CardTitle className="text-[19px]">
-                      {offer.role_offered}
-                    </CardTitle>
-                    <CardDescription className="mt-1 text-[14px]">
+              <div className="p-6 space-y-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="text-[13px] font-semibold text-primary">
                       {offer.job?.company?.name ?? "Campus Partner"}
-                    </CardDescription>
+                    </div>
+                    <h2 className="text-[20px] font-semibold tracking-tight text-foreground">
+                      {offer.role_offered}
+                    </h2>
                   </div>
-                  <StatusBadge status={offer.status} />
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid grid-cols-2 gap-4 rounded-lg border border-border bg-background/60 p-4 text-[13px]">
-                  <div>
-                    <span className="text-muted-foreground block">Stipend / Monthly</span>
-                    <span className="mt-0.5 block font-mono text-[15px] text-foreground font-medium tabular-nums">
-                      {offer.stipend ? `₹ ${offer.stipend.toLocaleString("en-IN")}` : "—"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block">Joining Date</span>
-                    <span className="mt-0.5 block font-mono text-[15px] text-foreground tabular-nums">
-                      {formatDate(offer.joining_date)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block">Offered On</span>
-                    <span className="mt-0.5 block font-mono text-[14px] text-foreground tabular-nums">
-                      {formatDate(offer.offered_on)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block">Duration / PPO</span>
-                    <span className="mt-0.5 text-[14px] text-foreground inline-flex items-center gap-1.5">
-                      {offer.internship_duration
-                        ? `${offer.internship_duration} mo`
-                        : "Full-time"}
-                      {offer.is_ppo && (
-                        <Badge
-                          variant="outline"
-                          className="border-primary/30 bg-primary/10 text-primary text-[11px] h-5 px-2"
-                        >
-                          PPO
-                        </Badge>
-                      )}
-                    </span>
-                  </div>
+                  <StatusBadge
+                    status={offer.status}
+                    labelOverride={
+                      offer.status === "REJECTED" ? "Declined" : undefined
+                    }
+                  />
                 </div>
 
-                {offer.status === "PENDING" && (
-                  <div className="flex items-center gap-3 pt-1">
-                    <Button
-                      className="flex-1"
-                      disabled={respondingId === offer.id}
-                      onClick={() => handleRespond(offer.id, "ACCEPTED")}
-                    >
-                      {respondingId === offer.id ? (
-                        <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Check className="mr-1.5 h-4 w-4" />
-                      )}
-                      Accept offer
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      disabled={respondingId === offer.id}
-                      onClick={() => handleRespond(offer.id, "REJECTED")}
-                    >
-                      <X className="mr-1.5 h-4 w-4" />
-                      Decline
-                    </Button>
+                <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-[7px] border border-border bg-muted/35 sm:divide-y-0 sm:divide-x">
+                  <div className="p-4 space-y-3">
+                    <div>
+                      <span className="text-[11.5px] text-muted-foreground block">
+                        Monthly pay / stipend
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[16px] font-semibold text-foreground tabular-nums">
+                        {offer.stipend
+                          ? `₹ ${offer.stipend.toLocaleString("en-IN")}`
+                          : "—"}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[11.5px] text-muted-foreground block">
+                        Issued on
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[13.5px] text-foreground tabular-nums">
+                        {formatDate(offer.offered_on)}
+                      </span>
+                    </div>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+
+                  <div className="p-4 space-y-3">
+                    <div>
+                      <span className="text-[11.5px] text-muted-foreground block">
+                        Expected joining
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[15px] font-semibold text-foreground tabular-nums">
+                        {formatDate(offer.joining_date)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[11.5px] text-muted-foreground block">
+                        Employment type
+                      </span>
+                      <span className="mt-0.5 inline-flex items-center gap-1.5 text-[13.5px] text-foreground">
+                        {offer.internship_duration
+                          ? `${offer.internship_duration} mo internship`
+                          : "Full-time role"}
+                        {offer.is_ppo && (
+                          <Badge
+                            variant="outline"
+                            className="border-primary/30 bg-primary/10 text-primary text-[11px] h-5 px-2"
+                          >
+                            PPO
+                          </Badge>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {offer.status === "PENDING" && (
+                <div className="flex items-center gap-3 border-t border-border bg-muted/30 px-6 py-4">
+                  <Button
+                    className="flex-1"
+                    onClick={() =>
+                      setPendingDecision({ offer, decision: "ACCEPTED" })
+                    }
+                  >
+                    <IconCheck className="h-4 w-4" />
+                    Accept offer
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() =>
+                      setPendingDecision({ offer, decision: "REJECTED" })
+                    }
+                  >
+                    <IconCancel className="h-4 w-4" />
+                    Decline
+                  </Button>
+                </div>
+              )}
+            </div>
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDecision)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDecision(null);
+        }}
+        title={
+          pendingDecision?.decision === "ACCEPTED"
+            ? "Accept placement offer?"
+            : "Decline placement offer?"
+        }
+        description={
+          pendingDecision?.decision === "ACCEPTED"
+            ? `Confirm acceptance of ${pendingDecision.offer.role_offered} at ${pendingDecision.offer.job?.company?.name ?? "this company"}. Your placement status will be marked as Placed.`
+            : `Confirm declining ${pendingDecision?.offer.role_offered ?? "this offer"} at ${pendingDecision?.offer.job?.company?.name ?? "this company"}. This action is final.`
+        }
+        confirmLabel={
+          pendingDecision?.decision === "ACCEPTED"
+            ? "Accept offer"
+            : "Decline offer"
+        }
+        tone={
+          pendingDecision?.decision === "REJECTED" ? "destructive" : "default"
+        }
+        loading={submitting}
+        onConfirm={handleConfirmRespond}
+      />
     </div>
   );
 }

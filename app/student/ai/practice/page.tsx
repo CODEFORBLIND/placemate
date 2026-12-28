@@ -1,23 +1,31 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
-  ArrowLeft,
-  BrainCircuit,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  FileText,
-  Flag,
-  Loader2,
-  XCircle,
-} from "lucide-react";
+  IconAlert,
+  IconArrowLeft,
+  IconArrowRight,
+  IconCancelCircle,
+  IconCheckCircle,
+  IconClock,
+  IconFile,
+  IconFlag,
+  IconLoader,
+  IconPlay,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import {
+  AssessmentCooldownBanner,
+  useAssessmentCountdown,
+} from "@/components/assessment-countdown";
+import {
+  AssessmentReportDetails,
+  type AssessmentReportItem,
+} from "@/components/assessment-report";
+import { ScoreValue } from "@/components/status-badges";
 import { cn } from "@/lib/utils";
 
 type Question = {
@@ -27,83 +35,29 @@ type Question = {
   options: string[];
 };
 
-type ReportItem = {
-  id: number;
-  question_type: string;
-  question_text: string;
-  options: string[];
-  correct_answer: string;
-  explanation: string;
-  user_answer: string | null;
-  is_correct: boolean;
+type LockInfo = {
+  assessmentId: number;
+  title: string;
+  completedAt: string;
+  nextAvailableAt: string;
+  serverNow: string;
+  lastScore: number;
+  maxScore: number;
+  report: AssessmentReportItem[];
+};
+
+type CompletedInfo = {
+  assessmentId: number;
+  title: string;
+  score: number;
+  maxScore: number;
+  completedAt: string;
+  nextAvailableAt: string | null;
+  serverNow: string;
+  report: AssessmentReportItem[];
 };
 
 const OPTION_LABELS = ["A", "B", "C", "D"];
-
-function DetailedReportList({ report }: { report: ReportItem[] }) {
-  return (
-    <div className="mt-8 w-full max-w-3xl space-y-4 text-left">
-      <h2 className="text-lg font-semibold">Detailed assessment report</h2>
-      {report.map((item, idx) => (
-        <Card key={item.id} className="border-border bg-card shadow-none">
-          <CardContent className="p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-muted-foreground">
-                  Q{idx + 1}
-                </span>
-                <Badge
-                  variant="outline"
-                  className="border-primary/30 bg-primary/10 text-primary text-[11px] capitalize"
-                >
-                  {item.question_type}
-                </Badge>
-              </div>
-              {item.is_correct ? (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
-                  <CheckCircle2 className="h-4 w-4" /> Correct
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-400">
-                  <XCircle className="h-4 w-4" /> Incorrect
-                </span>
-              )}
-            </div>
-
-            <p className="text-sm font-medium leading-relaxed text-foreground">
-              {item.question_text}
-            </p>
-
-            <div className="space-y-2 text-xs">
-              <div
-                className={cn(
-                  "rounded-md border p-3",
-                  item.is_correct
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                    : "border-rose-500/30 bg-rose-500/10 text-rose-300",
-                )}
-              >
-                <span className="font-semibold">Your answer: </span>
-                {item.user_answer ?? "Not answered"}
-              </div>
-              {!item.is_correct && (
-                <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-300">
-                  <span className="font-semibold">Correct answer: </span>
-                  {item.correct_answer}
-                </div>
-              )}
-            </div>
-
-            <div className="rounded-md border border-border bg-background/60 p-3 text-xs leading-relaxed text-muted-foreground">
-              <strong className="text-foreground">Explanation: </strong>
-              {item.explanation}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
 
 export default function StudentPracticePage() {
   const router = useRouter();
@@ -113,27 +67,80 @@ export default function StudentPracticePage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [assessmentId, setAssessmentId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [lockInfo, setLockInfo] = useState<{
-    nextAvailableAt: string;
-    lastScore: number;
-    maxScore: number;
-    report: ReportItem[];
-  } | null>(null);
+
+  const [lockInfo, setLockInfo] = useState<LockInfo | null>(null);
   const [showLockedReport, setShowLockedReport] = useState(false);
+
+  const [completedInfo, setCompletedInfo] = useState<CompletedInfo | null>(
+    null,
+  );
+  const [showCompletedReport, setShowCompletedReport] = useState(false);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
   const [flagged, setFlagged] = useState<Set<number>>(() => new Set());
-
-  const [score, setScore] = useState(0);
-  const [maxScore, setMaxScore] = useState(5);
-  const [report, setReport] = useState<ReportItem[]>([]);
-  const [finished, setFinished] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const [confirmExitOpen, setConfirmExitOpen] = useState(false);
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+
+  const activeCooldownTarget =
+    completedInfo?.nextAvailableAt ?? lockInfo?.nextAvailableAt ?? null;
+  const activeServerNow =
+    completedInfo?.serverNow ?? lockInfo?.serverNow ?? null;
+
+  const countdown = useAssessmentCountdown(
+    activeCooldownTarget,
+    activeServerNow,
+  );
+
+  const startAssessment = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setLockInfo(null);
+    setCompletedInfo(null);
+    setShowLockedReport(false);
+    setShowCompletedReport(false);
+    setCurrentIndex(0);
+    setAnswers({});
+    setVisited(new Set([0]));
+    setFlagged(new Set());
+
+    try {
+      const res = await fetch("/api/agents/tutor", {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+      });
+      const data = await res.json();
+
+      if (data.locked) {
+        setLockInfo({
+          assessmentId: data.assessmentId,
+          title: data.title ?? "AI Technical Screening",
+          completedAt: data.completedAt ?? new Date().toISOString(),
+          nextAvailableAt: data.nextAvailableAt,
+          serverNow: data.serverNow ?? new Date().toISOString(),
+          lastScore: data.lastScore,
+          maxScore: data.maxScore,
+          report: data.report || [],
+        });
+      } else if (res.ok && data.questions) {
+        setAssessmentId(data.assessmentId);
+        setQuestions(data.questions);
+      } else {
+        setError(data.error || "Could not start practice assessment.");
+      }
+    } catch {
+      setError("Network error while starting assessment.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const isActive =
-    !loading && !finished && !lockInfo && !error && questions.length > 0;
+    !loading && !completedInfo && !lockInfo && !error && questions.length > 0;
 
   useEffect(() => {
     if (!isActive) return;
@@ -148,35 +155,8 @@ export default function StudentPracticePage() {
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-
-    (async () => {
-      try {
-        const res = await fetch("/api/agents/tutor", {
-          method: "POST",
-          credentials: "include",
-        });
-        const data = await res.json();
-
-        if (data.locked) {
-          setLockInfo({
-            nextAvailableAt: data.nextAvailableAt,
-            lastScore: data.lastScore,
-            maxScore: data.maxScore,
-            report: data.report || [],
-          });
-        } else if (res.ok && data.questions) {
-          setAssessmentId(data.assessmentId);
-          setQuestions(data.questions);
-        } else {
-          setError(data.error || "Could not start practice assessment.");
-        }
-      } catch {
-        setError("Network error while starting assessment.");
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
+    startAssessment();
+  }, [startAssessment]);
 
   const goTo = (idx: number) => {
     if (idx < 0 || idx >= questions.length || submitting) return;
@@ -184,32 +164,31 @@ export default function StudentPracticePage() {
     setVisited((prev) => new Set(prev).add(idx));
   };
 
-  const handleSubmit = async () => {
+  const executeSubmit = async () => {
     if (submitting || !assessmentId) return;
-    const unanswered = questions.length - Object.keys(answers).length;
-    if (
-      unanswered > 0 &&
-      !window.confirm(
-        `You have ${unanswered} unanswered question${unanswered > 1 ? "s" : ""}. Submit anyway?`,
-      )
-    ) {
-      return;
-    }
-
+    setConfirmSubmitOpen(false);
     setSubmitting(true);
     try {
       const res = await fetch("/api/agents/tutor", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
+        cache: "no-store",
         body: JSON.stringify({ assessmentId, answers }),
       });
       const data = await res.json();
       if (res.ok && data.report) {
-        setScore(data.score);
-        setMaxScore(data.maxScore);
-        setReport(data.report);
-        setFinished(true);
+        setCompletedInfo({
+          assessmentId: data.assessmentId,
+          title: data.title ?? "AI Technical Screening",
+          score: data.score,
+          maxScore: data.maxScore,
+          completedAt: data.completedAt ?? new Date().toISOString(),
+          nextAvailableAt: data.nextAvailableAt ?? null,
+          serverNow: data.serverNow ?? new Date().toISOString(),
+          report: data.report,
+        });
+        setShowCompletedReport(false);
       } else {
         setError(data.error || "Could not grade assessment.");
       }
@@ -220,89 +199,187 @@ export default function StudentPracticePage() {
     }
   };
 
+  const handleRequestSubmit = () => {
+    const unanswered = questions.length - Object.keys(answers).length;
+    if (unanswered > 0) {
+      setConfirmSubmitOpen(true);
+    } else {
+      executeSubmit();
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
-        <h2 className="text-lg font-semibold">Preparing practice quiz</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Generating 5 tailored questions based on the skills in your resume...
+        <IconLoader className="h-8 w-8 animate-spin text-primary mb-4" />
+        <h2 className="text-[19px] font-semibold">
+          Preparing your technical screening
+        </h2>
+        <p className="mt-1 text-[14px] text-muted-foreground">
+          Tailoring 5 questions to the skills on your resume...
         </p>
       </div>
     );
   }
 
   if (lockInfo) {
-    const unlockDate = new Date(lockInfo.nextAvailableAt);
-    const msLeft = Math.max(0, unlockDate.getTime() - Date.now());
-    const h = Math.floor(msLeft / 3_600_000);
-    const m = Math.floor((msLeft % 3_600_000) / 60_000);
+    const percent =
+      lockInfo.maxScore > 0
+        ? Math.round((lockInfo.lastScore / lockInfo.maxScore) * 100)
+        : 0;
 
     return (
-      <div className="flex flex-col items-center py-10 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary mb-4">
-          <Clock className="h-6 w-6" />
+      <div className="mx-auto flex max-w-3xl flex-col items-center py-8 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card text-amber-600 dark:text-amber-400 mb-4">
+          <IconClock className="h-6 w-6" />
         </div>
-        <h1 className="text-2xl font-semibold">Daily assessment completed</h1>
-        <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          Your last score was{" "}
+
+        <h1 className="text-[24px] font-semibold tracking-tight">
+          {countdown.isLocked
+            ? "Daily assessment completed"
+            : "Your next daily assessment is ready"}
+        </h1>
+        <p className="mt-2 max-w-md text-[14px] text-muted-foreground">
+          Last score:{" "}
           <strong className="font-mono text-foreground">
             {lockInfo.lastScore}/{lockInfo.maxScore}
-          </strong>
-          . Next practice session unlocks in {h}h {m}m.
+          </strong>{" "}
+          (<ScoreValue value={percent} />). Students can take one screening
+          every 24 hours.
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        {countdown.isLocked && (
+          <AssessmentCooldownBanner
+            countdown={countdown}
+            className="mt-6 w-full max-w-md text-left"
+          />
+        )}
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button variant="outline" onClick={() => router.push("/student/ai")}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Career Studio
+            <IconArrowLeft className="h-4 w-4" />
+            Back to Career Prep
           </Button>
-          {lockInfo.report.length > 0 && (
-            <Button onClick={() => setShowLockedReport((v) => !v)}>
-              <FileText className="mr-2 h-4 w-4" />
-              {showLockedReport ? "Hide last report" : "View last report"}
+          {!countdown.isLocked && (
+            <Button onClick={startAssessment}>
+              <IconPlay className="h-4 w-4" />
+              Start new assessment
             </Button>
           )}
+          <Button
+            variant={countdown.isLocked ? "default" : "outline"}
+            onClick={() => setShowLockedReport((v) => !v)}
+          >
+            <IconFile className="h-4 w-4" />
+            {showLockedReport
+              ? "Hide assessment report"
+              : "Inspect assessment report"}
+          </Button>
         </div>
 
-        {showLockedReport && <DetailedReportList report={lockInfo.report} />}
+        {showLockedReport && (
+          <AssessmentReportDetails
+            className="mt-8"
+            assessment={{
+              id: lockInfo.assessmentId,
+              title: lockInfo.title,
+              score: lockInfo.lastScore,
+              maxScore: lockInfo.maxScore,
+              percent,
+              summary: null,
+              completedAt: lockInfo.completedAt,
+            }}
+            report={lockInfo.report}
+          />
+        )}
       </div>
     );
   }
 
-  if (error || (!finished && questions.length === 0)) {
+  if (error || (!completedInfo && questions.length === 0)) {
     return (
       <div className="flex flex-col items-center py-20 text-center">
-        <XCircle className="h-9 w-9 text-destructive mb-3" />
-        <h2 className="text-lg font-semibold">Assessment unavailable</h2>
-        <p className="mt-1 text-sm text-muted-foreground mb-5">
+        <IconCancelCircle className="h-9 w-9 text-destructive mb-3" />
+        <h2 className="text-[19px] font-semibold">Assessment unavailable</h2>
+        <p className="mt-1 text-[14px] text-muted-foreground mb-5">
           {error || "Could not load questions."}
         </p>
         <Button variant="outline" onClick={() => router.push("/student/ai")}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Return to Career Studio
+          <IconArrowLeft className="h-4 w-4" />
+          Return to Career Prep
         </Button>
       </div>
     );
   }
 
-  if (finished) {
+  if (completedInfo) {
+    const percent =
+      completedInfo.maxScore > 0
+        ? Math.round((completedInfo.score / completedInfo.maxScore) * 100)
+        : 0;
+
     return (
-      <div className="flex flex-col items-center py-8 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary mb-4">
-          <BrainCircuit className="h-7 w-7" />
+      <div className="mx-auto flex max-w-3xl flex-col items-center py-8 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-emerald-700/25 bg-emerald-50 text-primary dark:border-emerald-500/30 dark:bg-emerald-500/15 mb-4">
+          <IconCheckCircle className="h-7 w-7" />
         </div>
-        <div className="font-mono text-4xl font-semibold tabular-nums">
-          {score} / {maxScore}
+
+        <h1 className="text-[24px] font-semibold tracking-tight">
+          Assessment completed
+        </h1>
+        <div className="mt-2 flex items-baseline gap-3">
+          <span className="font-mono text-4xl font-semibold tabular-nums">
+            {completedInfo.score} / {completedInfo.maxScore}
+          </span>
+          <span className="text-lg">
+            <ScoreValue value={percent} />
+          </span>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground mb-6">
-          Assessment graded and saved to your profile.
+        <p className="mt-1.5 text-[14px] text-muted-foreground">
+          Score saved. Review each question’s explanation below.
         </p>
-        <Button onClick={() => router.push("/student/ai")}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Return to Career Studio
-        </Button>
-        {report.length > 0 && <DetailedReportList report={report} />}
+
+        {countdown.isLocked && (
+          <AssessmentCooldownBanner
+            countdown={countdown}
+            className="mt-6 w-full max-w-md text-left"
+          />
+        )}
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button variant="outline" onClick={() => router.push("/student/ai")}>
+            <IconArrowLeft className="h-4 w-4" />
+            Return to Career Prep
+          </Button>
+          {!countdown.isLocked && (
+            <Button onClick={startAssessment}>
+              <IconPlay className="h-4 w-4" />
+              Start new assessment
+            </Button>
+          )}
+          <Button onClick={() => setShowCompletedReport((v) => !v)}>
+            <IconFile className="h-4 w-4" />
+            {showCompletedReport
+              ? "Hide assessment report"
+              : "Inspect full report"}
+          </Button>
+        </div>
+
+        {showCompletedReport && (
+          <AssessmentReportDetails
+            className="mt-8"
+            assessment={{
+              id: completedInfo.assessmentId,
+              title: completedInfo.title,
+              score: completedInfo.score,
+              maxScore: completedInfo.maxScore,
+              percent,
+              summary: null,
+              completedAt: completedInfo.completedAt,
+            }}
+            report={completedInfo.report}
+          />
+        )}
       </div>
     );
   }
@@ -311,222 +388,232 @@ export default function StudentPracticePage() {
   const selectedOption = answers[currentQ.id] ?? null;
   const isFlagged = flagged.has(currentQ.id);
   const answeredCount = Object.keys(answers).length;
+  const unansweredCount = questions.length - answeredCount;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
-          onClick={() => {
-            if (window.confirm("Exit assessment? Unsaved answers will be lost.")) {
-              router.push("/student/ai");
-            }
-          }}
+          onClick={() => setConfirmExitOpen(true)}
         >
-          <ArrowLeft className="mr-1.5 h-4 w-4" />
-          Exit
+          <IconArrowLeft className="h-4 w-4" />
+          Exit quiz
         </Button>
-        <div className="flex items-center gap-2 rounded-md border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-300">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-          <span>Do not reload this page while taking the assessment.</span>
+        <div className="flex items-center gap-2 rounded-[6px] border border-amber-700/20 bg-amber-50/90 px-3 py-1.5 text-[12.5px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
+          <IconAlert className="h-3.5 w-3.5 shrink-0" />
+          <span>Avoid reloading this tab until you submit your answers.</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px] items-start">
-        <Card className="border-border bg-card shadow-none">
-          <CardContent className="p-7 space-y-6">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="font-mono text-[15px] font-medium">
-                  Question {currentIndex + 1} of {questions.length}
-                </span>
-                <Badge
-                  variant="outline"
-                  className="border-primary/30 bg-primary/10 text-primary text-[12px] capitalize"
-                >
-                  {currentQ.question_type}
-                </Badge>
-              </div>
-              {isFlagged && (
-                <Badge
-                  variant="outline"
-                  className="border-violet-500/40 bg-violet-500/15 text-violet-300 text-[12px]"
-                >
-                  <Flag className="mr-1 h-3.5 w-3.5" /> Marked
-                </Badge>
-              )}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_290px] items-start">
+        <div className="dossier-surface p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-[14px] font-semibold text-foreground">
+                Question {currentIndex + 1} of {questions.length}
+              </span>
+              <Badge variant="secondary" className="text-[12px] capitalize">
+                {currentQ.question_type}
+              </Badge>
             </div>
+            {isFlagged && (
+              <Badge
+                variant="outline"
+                className="border-amber-700/25 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 text-[12px]"
+              >
+                <IconFlag className="h-3.5 w-3.5" /> Flagged
+              </Badge>
+            )}
+          </div>
 
-            <h2 className="text-[19px] font-medium leading-relaxed text-foreground">
-              {currentQ.question_text}
-            </h2>
+          <h2 className="text-[19px] font-medium leading-[1.55] text-foreground max-w-[68ch]">
+            {currentQ.question_text}
+          </h2>
 
-            <div className="space-y-3">
-              {currentQ.options.map((opt, idx) => {
-                const selected = selectedOption === opt;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() =>
-                      setAnswers((prev) => ({ ...prev, [currentQ.id]: opt }))
-                    }
+          <div className="space-y-2.5">
+            {currentQ.options.map((opt, idx) => {
+              const selected = selectedOption === opt;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() =>
+                    setAnswers((prev) => ({ ...prev, [currentQ.id]: opt }))
+                  }
+                  className={cn(
+                    "w-full rounded-[8px] border p-4 text-left transition-colors flex items-start gap-3.5",
+                    selected
+                      ? "border-primary bg-primary/8 text-foreground"
+                      : "border-border bg-muted/25 text-foreground/85 hover:border-foreground/30 hover:bg-muted/50",
+                  )}
+                >
+                  <span
                     className={cn(
-                      "w-full rounded-lg border p-4 text-left transition-colors flex items-start gap-3.5",
+                      "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] font-mono text-[13px] font-semibold",
                       selected
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-border bg-background/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-secondary text-muted-foreground",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-[13px] font-semibold",
-                        selected
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary text-muted-foreground",
-                      )}
-                    >
-                      {OPTION_LABELS[idx] ?? idx + 1}
-                    </span>
-                    <span className="text-[15px] leading-snug">{opt}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    {OPTION_LABELS[idx] ?? idx + 1}
+                  </span>
+                  <span className="text-[15px] leading-snug">{opt}</span>
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setFlagged((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(currentQ.id)) next.delete(currentQ.id);
+                    else next.add(currentQ.id);
+                    return next;
+                  })
+                }
+              >
+                <IconFlag className="h-3.5 w-3.5" />
+                {isFlagged ? "Unflag" : "Flag for review"}
+              </Button>
+              {selectedOption && (
                 <Button
                   type="button"
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() =>
-                    setFlagged((prev) => {
-                      const next = new Set(prev);
-                      if (next.has(currentQ.id)) next.delete(currentQ.id);
-                      else next.add(currentQ.id);
+                    setAnswers((prev) => {
+                      const next = { ...prev };
+                      delete next[currentQ.id];
                       return next;
                     })
                   }
                 >
-                  <Flag className="mr-1.5 h-3.5 w-3.5" />
-                  {isFlagged ? "Unmark" : "Mark for review"}
+                  Clear selection
                 </Button>
-                {selectedOption && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      setAnswers((prev) => {
-                        const next = { ...prev };
-                        delete next[currentQ.id];
-                        return next;
-                      })
-                    }
-                  >
-                    Clear
-                  </Button>
-                )}
-              </div>
+              )}
+            </div>
 
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={currentIndex === 0 || submitting}
+                onClick={() => goTo(currentIndex - 1)}
+              >
+                <IconArrowLeft className="h-4 w-4" /> Previous
+              </Button>
+              {currentIndex < questions.length - 1 ? (
                 <Button
                   type="button"
                   size="sm"
-                  variant="outline"
-                  disabled={currentIndex === 0 || submitting}
-                  onClick={() => goTo(currentIndex - 1)}
+                  disabled={submitting}
+                  onClick={() => goTo(currentIndex + 1)}
                 >
-                  <ChevronLeft className="mr-1 h-4 w-4" /> Previous
+                  Next <IconArrowRight className="h-4 w-4" />
                 </Button>
-                {currentIndex < questions.length - 1 ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={submitting}
-                    onClick={() => goTo(currentIndex + 1)}
-                  >
-                    Next <ChevronRight className="ml-1 h-4 w-4" />
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={submitting}
-                    onClick={handleSubmit}
-                  >
-                    {submitting && (
-                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                    )}
-                    Submit assessment
-                  </Button>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card shadow-none">
-          <CardContent className="p-5 space-y-5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-foreground">
-                Question palette
-              </span>
-              <span className="font-mono text-muted-foreground">
-                {answeredCount}/{questions.length}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-5 gap-2">
-              {questions.map((q, idx) => {
-                const isCur = idx === currentIndex;
-                const isAns = Boolean(answers[q.id]);
-                const isFl = flagged.has(q.id);
-                const isVis = visited.has(idx);
-                return (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => goTo(idx)}
-                    className={cn(
-                      "h-9 rounded-md border font-mono text-xs font-medium transition-colors",
-                      isCur
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : isFl
-                          ? "border-violet-500/60 bg-violet-500/20 text-violet-200"
-                          : isAns
-                            ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
-                            : isVis
-                              ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
-                              : "border-border bg-background text-muted-foreground",
-                    )}
-                  >
-                    {idx + 1}
-                  </button>
-                );
-              })}
-            </div>
-
-            <Button
-              type="button"
-              className="w-full"
-              disabled={submitting}
-              onClick={handleSubmit}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Grading...
-                </>
               ) : (
-                "Submit test"
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={submitting}
+                  onClick={handleRequestSubmit}
+                >
+                  {submitting && (
+                    <IconLoader className="h-4 w-4 animate-spin" />
+                  )}
+                  Submit assessment
+                </Button>
               )}
-            </Button>
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        </div>
+
+        <div className="dossier-surface p-5 space-y-5">
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="font-semibold text-foreground">
+              Question map
+            </span>
+            <span className="font-mono text-muted-foreground tabular-nums">
+              {answeredCount}/{questions.length} answered
+            </span>
+          </div>
+
+          <div className="grid grid-cols-5 gap-2">
+            {questions.map((q, idx) => {
+              const isCur = idx === currentIndex;
+              const isAns = Boolean(answers[q.id]);
+              const isFl = flagged.has(q.id);
+              const isVis = visited.has(idx);
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => goTo(idx)}
+                  className={cn(
+                    "h-9 rounded-[6px] border font-mono text-[13px] font-medium transition-colors",
+                    isCur
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : isFl
+                        ? "border-amber-700/30 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
+                        : isAns
+                          ? "border-emerald-700/25 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                          : isVis
+                            ? "border-input bg-muted text-foreground"
+                            : "border-border bg-card text-muted-foreground",
+                  )}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+
+          <Button
+            type="button"
+            className="w-full"
+            disabled={submitting}
+            onClick={handleRequestSubmit}
+          >
+            {submitting ? (
+              <>
+                <IconLoader className="h-4 w-4 animate-spin" />
+                Grading...
+              </>
+            ) : (
+              "Submit assessment"
+            )}
+          </Button>
+        </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmExitOpen}
+        onOpenChange={setConfirmExitOpen}
+        title="Exit practice quiz?"
+        description="Your unsaved selections will be lost if you leave before submitting."
+        confirmLabel="Exit quiz"
+        tone="destructive"
+        onConfirm={() => router.push("/student/ai")}
+      />
+
+      <ConfirmDialog
+        open={confirmSubmitOpen}
+        onOpenChange={setConfirmSubmitOpen}
+        title="Submit with unanswered questions?"
+        description={`You have ${unansweredCount} unanswered question${unansweredCount > 1 ? "s" : ""}. Submit your assessment for grading anyway?`}
+        confirmLabel="Submit anyway"
+        loading={submitting}
+        onConfirm={executeSubmit}
+      />
     </div>
   );
 }

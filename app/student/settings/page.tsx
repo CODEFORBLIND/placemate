@@ -3,27 +3,32 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertCircle,
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  Loader2,
-  Upload,
-} from "lucide-react";
+  IconArrowUpRight,
+  IconFile,
+  IconLoader,
+  IconUpload,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  FieldError,
+  FieldHint,
+  FormAlert,
+  fieldErrorClass,
+} from "@/components/ui/form-feedback";
 import { PasswordSettingsCard } from "@/components/password-settings-card";
 import { useAuth } from "@/components/auth-provider";
-import { apiRequest, ApiError, openStudentResume } from "@/lib/client-api";
+import { apiRequest, openStudentResume } from "@/lib/client-api";
+import {
+  extractApiErrors,
+  parseNumberInput,
+  parseOptionalNumberInput,
+  validateForm,
+  type FieldErrors,
+} from "@/lib/form-validation";
+import { updateProfileSchema } from "@/schemas/student.schema";
 
 export default function StudentSettingsPage() {
   const router = useRouter();
@@ -42,6 +47,7 @@ export default function StudentSettingsPage() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
     if (!student) return;
@@ -54,25 +60,52 @@ export default function StudentSettingsPage() {
 
   if (!student) return null;
 
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setNotice(null);
+
+    const roles = preferredRoles
+      .split(",")
+      .map((r) => r.trim())
+      .filter(Boolean);
+
+    const payload = {
+      fullName: fullName.trim(),
+      contactNo: contactNo.trim() || null,
+      preferredRoles: roles.length ? roles : null,
+      cgpa: parseOptionalNumberInput(cgpa),
+      activeBacklogs: parseNumberInput(activeBacklogs || "0"),
+      backlogs: student.backlogs,
+    };
+
+    const check = validateForm(updateProfileSchema, payload);
+    if (!check.ok) {
+      setFieldErrors(check.errors);
+      setError(check.message);
+      return;
+    }
+
+    setFieldErrors({});
     setSaving(true);
     try {
-      const roles = preferredRoles
-        .split(",")
-        .map((r) => r.trim())
-        .filter(Boolean);
-
       await apiRequest(`/api/students/${student.id}`, {
         method: "PATCH",
         body: JSON.stringify({
-          fullName: fullName.trim(),
-          contactNo: contactNo.trim() || null,
-          preferredRoles: roles.length ? roles : null,
-          cgpa: cgpa.trim() === "" ? null : Number(cgpa),
-          activeBacklogs: Number(activeBacklogs) || 0,
+          fullName: check.data.fullName,
+          contactNo: check.data.contactNo,
+          preferredRoles: check.data.preferredRoles,
+          cgpa: check.data.cgpa,
+          activeBacklogs: check.data.activeBacklogs,
         }),
       });
 
@@ -81,11 +114,11 @@ export default function StudentSettingsPage() {
         router.replace("/onboarding");
         return;
       }
-      setNotice("Profile updated.");
+      setNotice("Profile details saved.");
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Could not update profile.",
-      );
+      const parsed = extractApiErrors(err);
+      setFieldErrors(parsed.fieldErrors);
+      setError(parsed.message);
     } finally {
       setSaving(false);
     }
@@ -95,6 +128,15 @@ export default function StudentSettingsPage() {
     const file = e.target.files?.[0];
     if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
+    if (file.type !== "application/pdf") {
+      setError("Only PDF files are accepted for resumes.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Resume PDF must be smaller than 5 MB.");
+      return;
+    }
+
     setError(null);
     setNotice(null);
     setUploading(true);
@@ -108,9 +150,8 @@ export default function StudentSettingsPage() {
       await refresh();
       setNotice("Resume PDF updated.");
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Could not upload resume.",
-      );
+      const parsed = extractApiErrors(err);
+      setError(parsed.message);
     } finally {
       setUploading(false);
     }
@@ -119,166 +160,197 @@ export default function StudentSettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage your profile details, resume PDF, and account security.
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
+          Account settings
+        </h1>
+        <p className="mt-1 text-[14px] text-muted-foreground">
+          Keep your placement dossier, resume PDF, and account password up to
+          date.
         </p>
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="profile">Profile &amp; Resume</TabsTrigger>
-          <TabsTrigger value="security">Security</TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="profile">Profile &amp; resume</TabsTrigger>
+          <TabsTrigger value="security">Password</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="space-y-6">
-          {error && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-          {notice && (
-            <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-300">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>{notice}</span>
-            </div>
-          )}
+          {error && <FormAlert type="error" message={error} />}
+          {notice && <FormAlert type="success" message={notice} />}
 
-          {/* Resume Card */}
-          <Card className="border-border bg-card shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base">Resume PDF</CardTitle>
-              <CardDescription>
-                Shared with the Placement Cell and used by ATS &amp; Job-Resume
-                Matcher agents.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3 text-sm">
-                <FileText className="h-5 w-5 text-primary" />
+          {/* Resume Dossier */}
+          <div className="dossier-surface p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-[15px] font-semibold text-foreground">
+                Placement resume PDF
+              </div>
+              <div className="flex items-center gap-2 text-[13.5px] text-muted-foreground">
+                <IconFile className="h-4 w-4 text-primary" />
                 <span>
                   {student.resume_storage_path
-                    ? "PDF resume is on file"
-                    : "No resume uploaded"}
+                    ? "Verified PDF currently on file"
+                    : "No resume uploaded yet"}
                 </span>
               </div>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="application/pdf"
-                  className="hidden"
-                  onChange={handleResumeUpload}
-                />
-                {student.resume_storage_path && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openStudentResume(student.id)}
-                  >
-                    <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                    View PDF
-                  </Button>
-                )}
+            <div className="flex items-center gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={handleResumeUpload}
+              />
+              {student.resume_storage_path && (
                 <Button
+                  variant="outline"
                   size="sm"
-                  disabled={uploading}
-                  onClick={() => fileRef.current?.click()}
+                  onClick={() => openStudentResume(student.id)}
                 >
-                  {uploading ? (
-                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Upload className="mr-1.5 h-4 w-4" />
-                  )}
-                  Upload new PDF
+                  <IconArrowUpRight className="h-4 w-4" />
+                  Open PDF
                 </Button>
-              </div>
-            </CardContent>
-          </Card>
+              )}
+              <Button
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+              >
+                {uploading ? (
+                  <IconLoader className="h-4 w-4 animate-spin" />
+                ) : (
+                  <IconUpload className="h-4 w-4" />
+                )}
+                Upload new PDF
+              </Button>
+            </div>
+          </div>
 
           {/* Profile Form */}
-          <Card className="border-border bg-card shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base">Personal &amp; academic details</CardTitle>
-              <CardDescription>
-                Note: changing verified academic fields (CGPA or active
-                backlogs) moves your profile back to draft for Placement Cell
-                re-verification.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSaveProfile} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="s-name">Full name</Label>
-                    <Input
-                      id="s-name"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Roll number</Label>
-                    <Input value={student.roll_no} disabled className="font-mono" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Course &amp; batch</Label>
-                    <Input
-                      value={`${student.course_name} (${student.enrollment_year}–${student.graduation_year})`}
-                      disabled
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="s-contact">Contact number</Label>
-                    <Input
-                      id="s-contact"
-                      value={contactNo}
-                      onChange={(e) => setContactNo(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="s-cgpa">CGPA</Label>
-                    <Input
-                      id="s-cgpa"
-                      type="number"
-                      step="0.01"
-                      min={0}
-                      max={10}
-                      value={cgpa}
-                      onChange={(e) => setCgpa(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="s-backlogs">Active backlogs</Label>
-                    <Input
-                      id="s-backlogs"
-                      type="number"
-                      min={0}
-                      value={activeBacklogs}
-                      onChange={(e) => setActiveBacklogs(e.target.value)}
-                    />
-                  </div>
+          <div className="dossier-surface p-6 sm:p-7 space-y-5">
+            <div className="border-b border-border pb-4">
+              <h2 className="text-[16px] font-semibold">Academic &amp; contact record</h2>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
+                Changing your CGPA or active backlogs sends your profile back to
+                the Placement Cell for re-verification.
+              </p>
+            </div>
+
+            <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="s-name">Full name *</Label>
+                  <Input
+                    id="s-name"
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      clearFieldError("fullName");
+                    }}
+                    aria-invalid={Boolean(fieldErrors.fullName)}
+                    className={`mt-1.5 ${fieldErrorClass(fieldErrors.fullName)}`}
+                  />
+                  <FieldError message={fieldErrors.fullName} />
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="s-roles">Preferred roles (comma-separated)</Label>
+                <div>
+                  <Label>Roll number</Label>
                   <Input
-                    id="s-roles"
-                    value={preferredRoles}
-                    onChange={(e) => setPreferredRoles(e.target.value)}
+                    value={student.roll_no}
+                    disabled
+                    className="mt-1.5 font-mono"
                   />
                 </div>
 
-                <Button type="submit" disabled={saving}>
-                  {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save changes
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+                <div>
+                  <Label>Program &amp; batch</Label>
+                  <Input
+                    value={`${student.course_name} (${student.enrollment_year}–${student.graduation_year})`}
+                    disabled
+                    className="mt-1.5"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="s-contact">Mobile number</Label>
+                  <Input
+                    id="s-contact"
+                    placeholder="+91 98765 43210"
+                    value={contactNo}
+                    onChange={(e) => {
+                      setContactNo(e.target.value);
+                      clearFieldError("contactNo");
+                    }}
+                    aria-invalid={Boolean(fieldErrors.contactNo)}
+                    className={`mt-1.5 ${fieldErrorClass(fieldErrors.contactNo)}`}
+                  />
+                  <FieldError message={fieldErrors.contactNo} />
+                </div>
+
+                <div>
+                  <Label htmlFor="s-cgpa">CGPA (0–10)</Label>
+                  <Input
+                    id="s-cgpa"
+                    type="text"
+                    inputMode="decimal"
+                    value={cgpa}
+                    onChange={(e) => {
+                      setCgpa(e.target.value);
+                      clearFieldError("cgpa");
+                    }}
+                    aria-invalid={Boolean(fieldErrors.cgpa)}
+                    className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.cgpa)}`}
+                  />
+                  <FieldError message={fieldErrors.cgpa} />
+                </div>
+
+                <div>
+                  <Label htmlFor="s-backlogs">Active backlogs</Label>
+                  <Input
+                    id="s-backlogs"
+                    type="text"
+                    inputMode="numeric"
+                    value={activeBacklogs}
+                    onChange={(e) => {
+                      setActiveBacklogs(e.target.value);
+                      clearFieldError("activeBacklogs");
+                    }}
+                    aria-invalid={Boolean(fieldErrors.activeBacklogs)}
+                    className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.activeBacklogs)}`}
+                  />
+                  <FieldError message={fieldErrors.activeBacklogs} />
+                  <FieldHint hidden={Boolean(fieldErrors.activeBacklogs)}>
+                    Total recorded backlogs: {student.backlogs}
+                  </FieldHint>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="s-roles">
+                  Preferred roles (comma-separated)
+                </Label>
+                <Input
+                  id="s-roles"
+                  placeholder="Full Stack Developer, Backend Engineer"
+                  value={preferredRoles}
+                  onChange={(e) => {
+                    setPreferredRoles(e.target.value);
+                    clearFieldError("preferredRoles");
+                  }}
+                  aria-invalid={Boolean(fieldErrors.preferredRoles)}
+                  className={`mt-1.5 ${fieldErrorClass(fieldErrors.preferredRoles)}`}
+                />
+                <FieldError message={fieldErrors.preferredRoles} />
+              </div>
+
+              <Button type="submit" disabled={saving}>
+                {saving && <IconLoader className="h-4 w-4 animate-spin" />}
+                Save profile changes
+              </Button>
+            </form>
+          </div>
         </TabsContent>
 
         <TabsContent value="security">
