@@ -62,8 +62,9 @@ export async function findCompletedByStudentId(
     .from("assessments")
     .select("*")
     .eq("student_id", studentId)
-    .neq("summary", IN_PROGRESS_SUMMARY)
-    .order("created_at", { ascending: false })
+    .or(`summary.is.null,summary.neq."${IN_PROGRESS_SUMMARY}"`)
+    .order("completed_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(limit);
 
   if (error) throw new Error(`Failed to fetch assessments: ${error.message}`);
@@ -80,11 +81,34 @@ export async function findCompletedByStudentIds(
     .from("assessments")
     .select("*")
     .in("student_id", studentIds)
-    .neq("summary", IN_PROGRESS_SUMMARY)
-    .order("created_at", { ascending: false });
+    .or(`summary.is.null,summary.neq."${IN_PROGRESS_SUMMARY}"`)
+    .order("completed_at", { ascending: false })
+    .order("id", { ascending: false });
 
   if (error) throw new Error(`Failed to fetch assessments: ${error.message}`);
   return data ?? [];
+}
+
+export async function findLatestInProgressWithinHours(
+  studentId: number,
+  hours: number,
+): Promise<Assessment | null> {
+  const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+  const { data, error } = await getSupabaseAdmin()
+    .from("assessments")
+    .select("*")
+    .eq("student_id", studentId)
+    .eq("summary", IN_PROGRESS_SUMMARY)
+    .gte("created_at", cutoff)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to fetch in-progress assessment: ${error.message}`);
+  }
+  return data;
 }
 
 export async function findLatestWithinHours(
@@ -101,7 +125,8 @@ export async function findLatestWithinHours(
     .limit(1)
     .maybeSingle();
 
-  if (error) throw new Error(`Failed to fetch recent assessment: ${error.message}`);
+  if (error)
+    throw new Error(`Failed to fetch recent assessment: ${error.message}`);
   return data;
 }
 
