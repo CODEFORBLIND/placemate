@@ -2,11 +2,22 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import {
+  IconArrowRight,
+  IconArrowUpRight,
+  IconCheck,
+  IconCheckCircle,
+  IconFile,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
-import { InlineDataBar, PlacementFunnelChart } from "@/components/data-viz";
-import { StatusBadge } from "@/components/status-badges";
+import { ModeToggle } from "@/components/theme-toggle";
+import {
+  CohortProgressRow,
+  InlineDataBar,
+  PlacementFunnelChart,
+} from "@/components/data-viz";
+import { StageRail, StatusBadge } from "@/components/status-badges";
 import { useAuth, homeRouteForSession } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
 
@@ -14,91 +25,167 @@ type PreviewTab = "student" | "pc" | "tpo";
 
 const STUDENT_DRIVES = [
   {
+    id: 1,
     role: "Frontend Software Engineer",
     company: "Vercel Labs",
     mode: "Full-time · Remote",
     ctc: "14.0 LPA",
+    deadline: "18 Jan",
     match: 91,
-    status: "APPROVED",
+    minCgpa: "7.5",
+    maxBacklogs: "0",
+    stage: "SHORTLISTED" as const,
+    statusLabel: "Eligible",
+    summary:
+      "Build reactive Next.js developer interfaces and design systems with the core web platform team.",
   },
   {
+    id: 2,
     role: "Machine Learning Engineer",
     company: "Nimbus AI",
     mode: "Full-time · Hybrid",
     ctc: "18.5 LPA",
+    deadline: "22 Jan",
     match: 84,
-    status: "SHORTLISTED",
+    minCgpa: "8.0",
+    maxBacklogs: "0",
+    stage: "INTERVIEWING" as const,
+    statusLabel: "Interviewing",
+    summary:
+      "Train and evaluate retrieval and ranking models for enterprise search workflows.",
   },
   {
-    role: "Backend Developer (Node.js)",
+    id: 3,
+    role: "Backend Systems Developer",
     company: "Corewave Systems",
     mode: "Full-time · On-site",
     ctc: "12.0 LPA",
+    deadline: "25 Jan",
     match: 78,
-    status: "APPLIED",
+    minCgpa: "7.0",
+    maxBacklogs: "1",
+    stage: "APPLIED" as const,
+    statusLabel: "Applied",
+    summary:
+      "Design high-throughput Go and PostgreSQL services powering campus telemetry pipelines.",
   },
 ];
 
 const PC_QUEUE = [
   {
     name: "Kabir Nair",
-    meta: "MCA · 25112035 · 7.4 CGPA",
+    roll: "25112035",
+    program: "MCA",
+    cgpa: "7.4",
+    backlogs: "0 active",
     ats: 76,
     status: "PENDING_APPROVAL",
   },
   {
     name: "Saanvi Reddy",
-    meta: "MSc · 25112041 · 7.9 CGPA",
+    roll: "25112041",
+    program: "MSc",
+    cgpa: "7.9",
+    backlogs: "0 active",
     ats: 82,
     status: "PENDING_APPROVAL",
   },
   {
     name: "Diya Patel",
-    meta: "MSc · 25112024 · 8.2 CGPA",
+    roll: "25112024",
+    program: "MSc",
+    cgpa: "8.2",
+    backlogs: "0 active",
     ats: 88,
     status: "APPROVED",
+  },
+];
+
+const ROLE_COLUMNS = [
+  {
+    role: "student",
+    title: "Students",
+    summary:
+      "Browse open drives in a split reading dossier, verify your CGPA and backlog eligibility before applying, track all four interview stages, and sharpen readiness with ATS diagnostics and daily practice quizzes.",
+    capabilities: [
+      "Master-detail drive explorer with live eligibility checks",
+      "Four-stage visual application tracker with Placement Cell notes",
+      "Resume ATS review, daily 5-question practice, and coaching",
+    ],
+    cta: "Try Student workspace",
+  },
+  {
+    role: "pc",
+    title: "Placement Cell",
+    summary:
+      "Verify student profiles in a keyboard-driven split desk, publish drives with strict MCA/MSc cutoffs, shortlist candidates in a drive-filtered Kanban board, and issue placement offers with instant email alerts.",
+    capabilities: [
+      "Split-screen profile verification desk with inline feedback",
+      "Drive-filtered Kanban board and dense ledger for applications",
+      "AI-ranked candidate matching across every active campus drive",
+    ],
+    cta: "Try Placement Cell desk",
+  },
+  {
+    role: "tpo",
+    title: "Training & Placement Officer",
+    summary:
+      "Monitor seasonal placement velocity at a glance. Track conversion from verification to accepted offers, compare MCA and MSc readiness side by side, and export structured offer CSVs for department reporting.",
+    capabilities: [
+      "Stage-to-stage placement funnel with live conversion rates",
+      "MCA vs MSc cohort placement and readiness comparison",
+      "Read-only oversight ledger with one-click CSV offer export",
+    ],
+    cta: "Try TPO ledger",
   },
 ];
 
 export default function HomePage() {
   const { session, loading } = useAuth();
   const [previewTab, setPreviewTab] = useState<PreviewTab>("student");
+  const [activeDriveId, setActiveDriveId] = useState<number>(1);
   const portalHref = session ? homeRouteForSession(session) : "/login";
+
+  const activeDrive =
+    STUDENT_DRIVES.find((d) => d.id === activeDriveId) ?? STUDENT_DRIVES[0];
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-18 max-w-[1320px] items-center justify-between px-6 lg:px-10">
-          <Link href="/" className="flex items-center gap-3">
-            <BrandMark className="h-8 w-8" />
-            <div>
-              <div className="text-[16px] font-semibold tracking-tight leading-none">
+      {/* Committed Botanical Pine Header */}
+      <header className="sticky top-0 z-40 h-14 border-b border-shell-border bg-shell text-shell-foreground">
+        <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <BrandMark className="h-7 w-7 text-shell-foreground" />
+            <div className="flex items-baseline gap-2.5">
+              <span className="text-[15.5px] font-semibold tracking-[-0.02em]">
                 PlaceMate
-              </div>
-              <div className="mt-0.5 text-[12px] text-muted-foreground">
-                SPPU · Dept. of Computer Science
-              </div>
+              </span>
+              <span className="hidden sm:inline text-[12.5px] text-shell-muted">
+                SPPU Dept. of Computer Science
+              </span>
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <ModeToggle tone="shell" />
             {!loading && session ? (
               <Link href={portalHref}>
-                <Button size="default">
+                <Button size="sm" variant="default">
                   Open workspace
-                  <ArrowRight className="ml-1.5 h-4 w-4" />
+                  <IconArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             ) : (
               <>
                 <Link href="/login">
-                  <Button variant="ghost" size="default">
+                  <Button variant="shell-ghost" size="sm">
                     Sign in
                   </Button>
                 </Link>
                 <Link href="/login?tab=signup">
-                  <Button size="default">Student registration</Button>
+                  <Button size="sm" variant="default">
+                    Student sign up
+                  </Button>
                 </Link>
               </>
             )}
@@ -107,361 +194,359 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="border-b border-border">
-          <div className="mx-auto max-w-[1320px] px-6 py-16 lg:px-10 lg:py-24">
-            <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-center">
-              {/* Left Editorial Column */}
-              <div className="lg:col-span-5 space-y-7">
-                <h1 className="text-[40px] font-semibold tracking-[-0.03em] leading-[1.08] text-foreground sm:text-[52px]">
-                  Campus placements, organized from signup to offer.
+        {/* Committed Pine Hero Band */}
+        <section className="bg-shell text-shell-foreground border-b border-shell-border">
+          <div className="mx-auto max-w-[1360px] px-5 pt-14 pb-20 sm:px-8 lg:pt-20 lg:pb-28">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7 space-y-5">
+                <h1 className="text-[38px] font-semibold tracking-[-0.035em] leading-[1.06] text-shell-foreground sm:text-[52px] lg:text-[58px]">
+                  Campus placements, built like a precision studio.
                 </h1>
-                <p className="text-[17px] leading-[1.6] text-muted-foreground max-w-xl">
-                  Built for Pune University&apos;s MCA and MSc batches. Separate
-                  workspaces for Students, Placement Cell members, and the TPO —
-                  with resume reviews, smart job matching, and mock practice
-                  quizzes.
+                <p className="max-w-[54ch] text-[16px] leading-[1.6] text-shell-muted sm:text-[17px]">
+                  One dedicated operating system for Savitribai Phule Pune
+                  University’s MCA and MSc Computer Science placement season —
+                  uniting student discovery, Placement Cell triage, and TPO
+                  oversight.
                 </p>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="lg:col-span-5 flex flex-col gap-5 lg:items-end">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {!loading && session ? (
                     <Link href={portalHref}>
-                      <Button size="lg">
-                        Continue to your workspace
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="lg" variant="default">
+                        Open your workspace
+                        <IconArrowRight className="h-4 w-4" />
                       </Button>
                     </Link>
                   ) : (
                     <>
                       <Link href="/login">
-                        <Button size="lg">
+                        <Button size="lg" variant="default">
                           Sign in to portal
-                          <ArrowRight className="ml-2 h-4 w-4" />
+                          <IconArrowRight className="h-4 w-4" />
                         </Button>
                       </Link>
                       <Link href="/login?tab=signup">
-                        <Button variant="outline" size="lg">
-                          Register as student
+                        <Button size="lg" variant="shell">
+                          Create student profile
                         </Button>
                       </Link>
                     </>
                   )}
                 </div>
+
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-shell-border pt-4 text-[13px] text-shell-muted">
+                  <span>MCA &amp; MSc Computer Science</span>
+                  <span>Live ATS &amp; Role Matching</span>
+                  <span>Verified Offer Ledger</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Workspace Monograph Preview — bridges the Pine Hero and Mineral Alabaster Canvas */}
+        <section className="mx-auto max-w-[1360px] px-5 sm:px-8 -mt-12 lg:-mt-16 pb-16">
+          <div className="overflow-hidden rounded-[10px] border border-border bg-card shadow-lg">
+            {/* Workspace Switcher Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/55 px-4 py-3 sm:px-6">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: "student", label: "Student Dossier" },
+                    { id: "pc", label: "Placement Cell Desk" },
+                    { id: "tpo", label: "TPO Ledger" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setPreviewTab(tab.id)}
+                    className={cn(
+                      "rounded-[6px] px-3 py-1.5 text-[13px] font-medium transition-colors",
+                      previewTab === tab.id
+                        ? "bg-card text-foreground border border-border shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground border border-transparent",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
 
-              {/* Right Interactive 3-Role Live Product Preview */}
-              <div className="lg:col-span-7" data-ui="true">
-                <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
-                  {/* Clickable Role Preview Tabs */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#0d0d10] px-5 py-3.5">
-                    <div className="flex items-center gap-1.5">
-                      {(
-                        [
-                          { id: "student", label: "Student Portal" },
-                          { id: "pc", label: "Placement Cell" },
-                          { id: "tpo", label: "TPO Oversight" },
-                        ] as const
-                      ).map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setPreviewTab(tab.id)}
-                          className={cn(
-                            "rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors border",
-                            previewTab === tab.id
-                              ? "bg-[#1d1d22] text-foreground border-[#32323a]"
-                              : "text-muted-foreground hover:bg-[#16161a] hover:text-foreground border-transparent",
-                          )}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
+              <Link
+                href={`/login?role=${previewTab}`}
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary hover:underline"
+              >
+                Open live demo
+                <IconArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
 
-                    <Link
-                      href={`/login?role=${previewTab}`}
-                      className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            {/* STUDENT PREVIEW: Master-Detail Split */}
+            {previewTab === "student" && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
+                <div className="lg:col-span-5 divide-y divide-border">
+                  {STUDENT_DRIVES.map((drive) => {
+                    const selected = drive.id === activeDrive.id;
+                    return (
+                      <button
+                        key={drive.id}
+                        type="button"
+                        onClick={() => setActiveDriveId(drive.id)}
+                        className={cn(
+                          "w-full px-5 py-4 text-left transition-colors",
+                          selected
+                            ? "bg-primary/6"
+                            : "hover:bg-muted/45",
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="text-[14.5px] font-semibold text-foreground truncate">
+                              {drive.role}
+                            </div>
+                            <div className="mt-0.5 text-[12.5px] text-muted-foreground">
+                              {drive.company} · {drive.mode}
+                            </div>
+                          </div>
+                          <InlineDataBar value={drive.match} />
+                        </div>
+                        <div className="mt-3 flex items-center justify-between text-[12px]">
+                          <span className="font-mono font-medium text-foreground tabular-nums">
+                            ₹ {drive.ctc}
+                          </span>
+                          <span className="font-mono text-muted-foreground tabular-nums">
+                            Closes {drive.deadline}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="lg:col-span-7 p-6 sm:p-7 space-y-5 bg-card">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-[20px] font-semibold tracking-tight text-foreground">
+                        {activeDrive.role}
+                      </h2>
+                      <p className="mt-0.5 text-[13.5px] text-muted-foreground">
+                        {activeDrive.company} · {activeDrive.mode}
+                      </p>
+                    </div>
+                    <StatusBadge
+                      status="APPROVED"
+                      labelOverride={activeDrive.statusLabel}
+                    />
+                  </div>
+
+                  <p className="text-[14px] leading-[1.6] text-muted-foreground max-w-[60ch]">
+                    {activeDrive.summary}
+                  </p>
+
+                  <div className="grid grid-cols-3 divide-x divide-border rounded-[7px] border border-border bg-muted/35">
+                    <div className="px-4 py-3">
+                      <div className="text-[11.5px] text-muted-foreground">
+                        Package
+                      </div>
+                      <div className="mt-0.5 font-mono text-[14px] font-semibold">
+                        ₹ {activeDrive.ctc}
+                      </div>
+                    </div>
+                    <div className="px-4 py-3">
+                      <div className="text-[11.5px] text-muted-foreground">
+                        Min CGPA
+                      </div>
+                      <div className="mt-0.5 font-mono text-[14px] font-semibold text-primary">
+                        ≥ {activeDrive.minCgpa} ✓
+                      </div>
+                    </div>
+                    <div className="px-4 py-3">
+                      <div className="text-[11.5px] text-muted-foreground">
+                        Max Backlogs
+                      </div>
+                      <div className="mt-0.5 font-mono text-[14px] font-semibold text-primary">
+                        ≤ {activeDrive.maxBacklogs} ✓
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    <div className="text-[12px] font-medium text-muted-foreground">
+                      Application progress
+                    </div>
+                    <StageRail status={activeDrive.stage} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* PC PREVIEW: Split Triage Desk */}
+            {previewTab === "pc" && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
+                <div className="lg:col-span-6 divide-y divide-border">
+                  {PC_QUEUE.map((row, idx) => (
+                    <div
+                      key={row.roll}
+                      className={cn(
+                        "flex items-center justify-between gap-4 px-5 py-4",
+                        idx === 0 && "bg-primary/6",
+                      )}
                     >
-                      Try this portal
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <div>
+                        <div className="text-[14.5px] font-medium text-foreground">
+                          {row.name}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[12px] text-muted-foreground">
+                          {row.program} · {row.roll} · {row.cgpa} CGPA
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <InlineDataBar value={row.ats} />
+                        <StatusBadge status={row.status} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="lg:col-span-6 p-6 sm:p-7 space-y-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-[19px] font-semibold tracking-tight">
+                        Kabir Nair
+                      </h2>
+                      <p className="font-mono text-[12.5px] text-muted-foreground mt-0.5">
+                        25112035 · MCA (2024–2026) · 7.4 CGPA · 0 active backlogs
+                      </p>
+                    </div>
+                    <StatusBadge status="PENDING_APPROVAL" />
+                  </div>
+                  <div className="flex items-center justify-between rounded-[7px] border border-border bg-muted/40 px-4 py-3 text-[13.5px]">
+                    <span className="inline-flex items-center gap-2 font-medium">
+                      <IconFile className="h-4 w-4 text-primary" />
+                      kabir-nair-resume.pdf
+                    </span>
+                    <span className="font-mono text-[12px] text-muted-foreground">
+                      ATS 76%
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <Link href="/login?role=pc">
+                      <Button size="sm">
+                        <IconCheck className="h-4 w-4" />
+                        Verify &amp; approve profile
+                      </Button>
+                    </Link>
+                    <Link href="/login?role=pc">
+                      <Button size="sm" variant="outline">
+                        Request changes
+                      </Button>
                     </Link>
                   </div>
-
-                  {/* Preview Body */}
-                  {previewTab === "student" && (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-[14px]">
-                        <thead>
-                          <tr className="border-b border-border text-[13px] text-muted-foreground">
-                            <th className="h-11 px-5 text-left font-medium">
-                              Placement drive
-                            </th>
-                            <th className="h-11 px-5 text-right font-medium">
-                              CTC
-                            </th>
-                            <th className="h-11 px-5 text-right font-medium">
-                              Resume match
-                            </th>
-                            <th className="h-11 px-5 text-right font-medium">
-                              Status
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#1b1b20]">
-                          {STUDENT_DRIVES.map((row) => (
-                            <tr
-                              key={row.role}
-                              className="transition-colors hover:bg-[#16161a]"
-                            >
-                              <td className="px-5 py-4">
-                                <div className="font-medium text-foreground">
-                                  {row.role}
-                                </div>
-                                <div className="text-[13px] text-muted-foreground">
-                                  {row.company} · {row.mode}
-                                </div>
-                              </td>
-                              <td className="px-5 py-4 text-right font-mono text-[13px] tabular-nums">
-                                ₹ {row.ctc}
-                              </td>
-                              <td className="px-5 py-4 text-right">
-                                <InlineDataBar value={row.match} />
-                              </td>
-                              <td className="px-5 py-4 text-right">
-                                <StatusBadge status={row.status} />
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-
-                  {previewTab === "pc" && (
-                    <div className="divide-y divide-[#1b1b20]">
-                      <div className="grid grid-cols-3 divide-x divide-border bg-[#0d0d10] text-center">
-                        <div className="py-4 px-4">
-                          <div className="text-[12px] text-muted-foreground">
-                            Waiting review
-                          </div>
-                          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#e5a835]">
-                            2
-                          </div>
-                        </div>
-                        <div className="py-4 px-4">
-                          <div className="text-[12px] text-muted-foreground">
-                            Active drives
-                          </div>
-                          <div className="mt-1 text-[22px] font-semibold tabular-nums text-foreground">
-                            4
-                          </div>
-                        </div>
-                        <div className="py-4 px-4">
-                          <div className="text-[12px] text-muted-foreground">
-                            Placed
-                          </div>
-                          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#45c47c]">
-                            1
-                          </div>
-                        </div>
-                      </div>
-                      {PC_QUEUE.map((row) => (
-                        <div
-                          key={row.name}
-                          className="flex items-center justify-between px-5 py-4 hover:bg-[#16161a]"
-                        >
-                          <div>
-                            <div className="text-[15px] font-medium">
-                              {row.name}
-                            </div>
-                            <div className="font-mono text-[13px] text-muted-foreground">
-                              {row.meta}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <InlineDataBar value={row.ats} />
-                            <StatusBadge status={row.status} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {previewTab === "tpo" && (
-                    <div className="p-6 space-y-5">
-                      <div className="flex items-baseline justify-between border-b border-border pb-4">
-                        <div>
-                          <div className="text-[13px] text-muted-foreground">
-                            Department Placement Summary · Read-Only
-                          </div>
-                          <div className="mt-1 text-[16px] font-semibold">
-                            MCA &amp; MSc Computer Science Progress
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-[28px] font-semibold tabular-nums text-[#45c47c]">
-                            74%
-                          </span>
-                          <div className="text-[12px] text-muted-foreground">
-                            placed
-                          </div>
-                        </div>
-                      </div>
-                      <PlacementFunnelChart
-                        stages={[
-                          { label: "Registered students", count: 84 },
-                          { label: "Approved by PC", count: 78 },
-                          { label: "Applications sent", count: 142 },
-                          { label: "Offers received", count: 64 },
-                          {
-                            label: "Offers accepted (Placed)",
-                            count: 58,
-                            highlight: true,
-                          },
-                        ]}
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
-            </div>
+            )}
+
+            {/* TPO PREVIEW: Executive Seasonal Ledger */}
+            {previewTab === "tpo" && (
+              <div className="grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-12">
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="text-[14px] font-semibold text-foreground">
+                    Seasonal conversion funnel
+                  </div>
+                  <PlacementFunnelChart
+                    stages={[
+                      { label: "Registered students", count: 142 },
+                      { label: "Verified profiles", count: 128 },
+                      { label: "Interview scheduled", count: 94 },
+                      { label: "Offers accepted (Placed)", count: 76, highlight: true },
+                    ]}
+                  />
+                </div>
+                <div className="lg:col-span-5 space-y-5 lg:border-l lg:border-border lg:pl-8">
+                  <div className="text-[14px] font-semibold text-foreground">
+                    Program placement split
+                  </div>
+                  <CohortProgressRow
+                    label="MCA Cohort"
+                    placed={44}
+                    total={72}
+                    meta="Avg ATS 81%"
+                  />
+                  <CohortProgressRow
+                    label="MSc (CS) Cohort"
+                    placed={32}
+                    total={56}
+                    meta="Avg ATS 78%"
+                  />
+                  <div className="pt-2 border-t border-border flex items-baseline justify-between">
+                    <span className="text-[13px] text-muted-foreground">
+                      Overall placement rate
+                    </span>
+                    <span className="font-mono text-[22px] font-semibold text-primary tabular-nums">
+                      59%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Direct Clickable Portal Entrypoints */}
-        <section className="mx-auto max-w-[1320px] px-6 py-18 lg:px-10">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="text-[26px] font-semibold tracking-tight">
-                Choose your workspace
+        {/* Three-Role Architectural Index — clean hairline columns, zero icon boxes */}
+        <section className="border-t border-border bg-card">
+          <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:py-20">
+            <div className="mb-12 max-w-2xl space-y-2.5">
+              <h2 className="text-[28px] font-semibold tracking-[-0.025em] leading-tight text-foreground sm:text-[32px]">
+                Three dedicated workspaces, shaped around each role’s daily work.
               </h2>
-              <p className="mt-1 text-[15px] text-muted-foreground">
-                Click any role to go straight to sign-in with that workspace
-                selected.
+              <p className="text-[15px] leading-[1.6] text-muted-foreground">
+                Every view is stripped of generic dashboard chrome so students,
+                coordinators, and department leadership act without friction.
               </p>
             </div>
-          </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[
-              {
-                role: "student",
-                title: "Student Portal",
-                action: "Sign in as Student",
-                desc: "Complete your academic profile, check your resume score, browse eligible drives sorted by how well they fit you, take mock quizzes, and respond to offers.",
-                highlights: [
-                  "Eligible drives ranked by resume fit",
-                  "Resume review, mock quizzes & coaching",
-                  "Application & offer tracking",
-                ],
-              },
-              {
-                role: "pc",
-                title: "Placement Cell Portal",
-                action: "Sign in as PC Member",
-                desc: "Review student profiles and PDF resumes, post and edit campus drives, see which students best fit each role, shortlist applicants, and issue offers.",
-                highlights: [
-                  "1-click student approval & shortlisting",
-                  "Manage partner companies & drives",
-                  "Best-matching students per drive",
-                ],
-              },
-              {
-                role: "tpo",
-                title: "Admin (TPO Oversight)",
-                action: "Sign in as TPO",
-                desc: "A clean, read-only overview of the placement season — track overall placement progress, student readiness, active drives, and download offer reports as CSV.",
-                highlights: [
-                  "Read-only department overview",
-                  "Student readiness & funnel summary",
-                  "One-click CSV export for offers",
-                ],
-              },
-            ].map((portal) => (
-              <Link
-                key={portal.role}
-                href={`/login?role=${portal.role}`}
-                className="group flex flex-col justify-between rounded-lg border border-border bg-card p-6 transition-all hover:border-[#3e3e46] hover:bg-[#151518]"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-[19px] font-semibold tracking-tight text-foreground">
-                      {portal.title}
-                    </h3>
-                    <ArrowUpRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                  </div>
-                  <p className="text-[14px] leading-[1.6] text-muted-foreground">
-                    {portal.desc}
-                  </p>
-                  <ul className="space-y-2 pt-2">
-                    {portal.highlights.map((h) => (
-                      <li
-                        key={h}
-                        className="flex items-center gap-2 text-[14px] text-[#d4d4d8]"
-                      >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#45c47c]" />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-6 border-t border-border pt-4 text-[14px] font-medium text-foreground flex items-center justify-between">
-                  <span>{portal.action}</span>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Built-in Career Assistants */}
-        <section className="border-t border-border bg-[#0c0c0e]">
-          <div className="mx-auto max-w-[1320px] px-6 py-18 lg:px-10">
-            <h2 className="text-[26px] font-semibold tracking-tight">
-              Built-in tools to help students get hired
-            </h2>
-            <p className="mt-1 text-[15px] text-muted-foreground">
-              Everything works automatically from your uploaded resume, profile
-              details, and practice quiz history.
-            </p>
-
-            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  name: "Resume Reviewer",
-                  metric: "ATS score & tips",
-                  body: "Checks your PDF layout, scores your resume for your target role, and points out missing skills and easy improvements.",
-                },
-                {
-                  name: "Smart Job Matching",
-                  metric: "Match percentage",
-                  body: "Ranks open campus drives by how closely they match your resume and explains what fits and what to brush up on.",
-                },
-                {
-                  name: "Practice Quizzes",
-                  metric: "5 custom questions",
-                  body: "Generates short technical and interview quizzes based directly on the skills and projects listed on your resume.",
-                },
-                {
-                  name: "Personal Coach",
-                  metric: "Next-step plan",
-                  body: "Combines your resume review with your quiz scores to suggest what to practice next before interviews.",
-                },
-              ].map((tool) => (
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-border">
+              {ROLE_COLUMNS.map((col, idx) => (
                 <div
-                  key={tool.name}
-                  className="border-t border-border pt-5 space-y-2.5"
+                  key={col.role}
+                  className={cn(
+                    "flex flex-col justify-between space-y-6",
+                    idx === 0 && "lg:pr-9",
+                    idx === 1 && "lg:px-9",
+                    idx === 2 && "lg:pl-9",
+                  )}
                 >
-                  <div className="font-mono text-[12px] text-muted-foreground">
-                    {tool.metric}
+                  <div className="space-y-4">
+                    <h3 className="text-[19px] font-semibold tracking-tight text-foreground">
+                      {col.title}
+                    </h3>
+                    <p className="text-[14px] leading-[1.65] text-muted-foreground">
+                      {col.summary}
+                    </p>
+                    <ul className="space-y-2 pt-1">
+                      {col.capabilities.map((cap) => (
+                        <li
+                          key={cap}
+                          className="flex items-start gap-2 text-[13.5px] text-foreground/90"
+                        >
+                          <IconCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                          <span>{cap}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <h3 className="text-[17px] font-semibold text-foreground">
-                    {tool.name}
-                  </h3>
-                  <p className="text-[14px] leading-[1.6] text-muted-foreground">
-                    {tool.body}
-                  </p>
+
+                  <div className="pt-2">
+                    <Link
+                      href={`/login?role=${col.role}`}
+                      className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-primary hover:underline"
+                    >
+                      {col.cta}
+                      <IconArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>
@@ -469,12 +554,13 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border py-7">
-        <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-6 text-[13px] text-muted-foreground sm:flex-row lg:px-10">
-          <span>PlaceMate · Campus Placement Portal</span>
+      <footer className="border-t border-border bg-background">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[13px] text-muted-foreground sm:px-8">
           <span>
-            Department of Computer Science, Savitribai Phule Pune University
+            PlaceMate · Department of Computer Science, Savitribai Phule Pune
+            University
           </span>
+          <span className="font-mono text-[12px]">MCA &amp; MSc Placements</span>
         </div>
       </footer>
     </div>

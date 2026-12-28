@@ -3,38 +3,58 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Loader2,
-  LogOut,
-  RefreshCw,
-  Send,
-  Upload,
-} from "lucide-react";
+  IconAlert,
+  IconArrowLeft,
+  IconArrowRight,
+  IconClock,
+  IconFile,
+  IconLoader,
+  IconLogout,
+  IconRefresh,
+  IconSend,
+  IconUpload,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/feedback";
+import {
+  FieldError,
+  FormAlert,
+  StepProgress,
+  fieldErrorClass,
+} from "@/components/ui/form-feedback";
 import { BrandMark } from "@/components/brand-mark";
+import { ModeToggle } from "@/components/theme-toggle";
 import { StatusBadge } from "@/components/status-badges";
-import { apiRequest, ApiError, openStudentResume } from "@/lib/client-api";
+import { apiRequest, openStudentResume } from "@/lib/client-api";
+import {
+  extractApiErrors,
+  parseNumberInput,
+  parseOptionalNumberInput,
+  validateForm,
+  type FieldErrors,
+} from "@/lib/form-validation";
+import {
+  MAX_ENROLLMENT_YEAR,
+  MIN_ENROLLMENT_YEAR,
+  registerProfileSchema,
+} from "@/schemas/student.schema";
 import { useAuth, homeRouteForSession } from "@/components/auth-provider";
+
+const ONBOARDING_STEPS = [
+  { title: "Personal details" },
+  { title: "Academic record" },
+  { title: "Resume & submit" },
+];
 
 export default function OnboardingPage() {
   const router = useRouter();
   const { session, loading, refresh } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [step, setStep] = useState(0);
   const [fullName, setFullName] = useState("");
   const [rollNo, setRollNo] = useState("");
   const [courseName, setCourseName] = useState<"MCA" | "MSC">("MCA");
@@ -52,15 +72,18 @@ export default function OnboardingPage() {
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  // Hydrate existing draft profile if present
   useEffect(() => {
     if (loading) return;
     if (!session) {
       router.replace("/login");
       return;
     }
-    if (session.role !== "STUDENT" || session.student?.profile_status === "APPROVED") {
+    if (
+      session.role !== "STUDENT" ||
+      session.student?.profile_status === "APPROVED"
+    ) {
       router.replace(homeRouteForSession(session));
       return;
     }
@@ -71,7 +94,9 @@ export default function OnboardingPage() {
       setContactNo(session.student.contact_no ?? "");
       setEnrollmentYear(String(session.student.enrollment_year));
       setGraduationYear(String(session.student.graduation_year));
-      setCgpa(session.student.cgpa !== null ? String(session.student.cgpa) : "");
+      setCgpa(
+        session.student.cgpa !== null ? String(session.student.cgpa) : "",
+      );
       setBacklogs(String(session.student.backlogs));
       setActiveBacklogs(String(session.student.active_backlogs));
       setPreferredRoles((session.student.preferred_roles ?? []).join(", "));
@@ -80,45 +105,118 @@ export default function OnboardingPage() {
 
   if (loading || !session) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <Skeleton className="h-[520px] w-full max-w-2xl rounded-xl" />
+      <div className="min-h-screen bg-background">
+        <div className="h-14 border-b border-shell-border bg-shell" />
+        <div className="mx-auto max-w-2xl px-5 py-12">
+          <Skeleton className="h-[460px] w-full rounded-[10px]" />
+        </div>
       </div>
     );
   }
 
   const student = session.student;
 
-  const saveProfileAndResume = async (): Promise<number> => {
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const buildPayload = () => {
     const parsedRoles = preferredRoles
       .split(",")
       .map((r) => r.trim())
       .filter(Boolean);
 
-    const enroll = Number(enrollmentYear);
-    const grad = Number(graduationYear);
-    const totalBl = Number(backlogs) || 0;
-    const activeBl = Number(activeBacklogs) || 0;
-
-    if (grad < enroll) {
-      throw new ApiError("Graduation year cannot be earlier than enrollment year.", 400);
-    }
-    if (activeBl > totalBl) {
-      throw new ApiError("Active backlogs cannot exceed total backlogs.", 400);
-    }
-
-    const payload = {
+    return {
       fullName: fullName.trim(),
       rollNo: rollNo.trim(),
       contactNo: contactNo.trim() || null,
       courseName,
-      enrollmentYear: enroll,
-      graduationYear: grad,
-      cgpa: cgpa.trim() === "" ? null : Number(cgpa),
-      backlogs: totalBl,
-      activeBacklogs: activeBl,
+      enrollmentYear: parseNumberInput(enrollmentYear),
+      graduationYear: parseNumberInput(graduationYear),
+      cgpa: parseOptionalNumberInput(cgpa),
+      backlogs: parseNumberInput(backlogs || "0"),
+      activeBacklogs: parseNumberInput(activeBacklogs || "0"),
       preferredRoles: parsedRoles.length ? parsedRoles : null,
     };
+  };
 
+  const validateStepFields = (
+    targetStep: number,
+    requireCgpaAndResume = false,
+  ): boolean => {
+    const payload = buildPayload();
+    const result = validateForm(registerProfileSchema, payload);
+    const allErrors: FieldErrors = result.ok ? {} : { ...result.errors };
+
+    if (requireCgpaAndResume && payload.cgpa === null && !allErrors.cgpa) {
+      allErrors.cgpa = "Enter your CGPA (0–10) before submitting";
+    }
+    if (
+      requireCgpaAndResume &&
+      !student?.resume_storage_path &&
+      !selectedFile
+    ) {
+      allErrors.resume = "Upload your resume PDF before submitting";
+    }
+
+    const stepKeys: Record<number, string[]> = {
+      0: [
+        "fullName",
+        "rollNo",
+        "courseName",
+        "contactNo",
+        "enrollmentYear",
+        "graduationYear",
+      ],
+      1: ["cgpa", "backlogs", "activeBacklogs", "preferredRoles"],
+      2: ["resume"],
+    };
+
+    const relevantKeys =
+      targetStep === -1
+        ? [...stepKeys[0], ...stepKeys[1], ...stepKeys[2]]
+        : stepKeys[targetStep];
+
+    const filtered: FieldErrors = {};
+    for (const k of relevantKeys) {
+      if (allErrors[k]) filtered[k] = allErrors[k];
+    }
+
+    if (Object.keys(filtered).length > 0) {
+      setFieldErrors(filtered);
+      const count = Object.keys(filtered).length;
+      setError(
+        count > 1
+          ? `Fix the ${count} highlighted fields.`
+          : Object.values(filtered)[0],
+      );
+      if (targetStep === -1) {
+        if (stepKeys[0].some((k) => filtered[k])) setStep(0);
+        else if (stepKeys[1].some((k) => filtered[k])) setStep(1);
+        else setStep(2);
+      }
+      return false;
+    }
+
+    setFieldErrors({});
+    setError(null);
+    return true;
+  };
+
+  const handleNextStep = () => {
+    setNotice(null);
+    if (validateStepFields(step, false)) {
+      setStep((s) => Math.min(ONBOARDING_STEPS.length - 1, s + 1));
+    }
+  };
+
+  const persistProfileAndResume = async (): Promise<number> => {
+    const payload = buildPayload();
     let studentId = student?.id;
     if (!studentId) {
       const res = await apiRequest<{ data: { id: number } }>("/api/students", {
@@ -146,19 +244,20 @@ export default function OnboardingPage() {
     return studentId;
   };
 
-  const handleSaveDraft = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveDraft = async () => {
     setError(null);
     setNotice(null);
+    if (!validateStepFields(-1, false)) return;
+
     setSaving(true);
     try {
-      await saveProfileAndResume();
+      await persistProfileAndResume();
       await refresh();
-      setNotice("Profile draft saved.");
+      setNotice("Draft saved. You can finish and submit anytime.");
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Could not save profile.",
-      );
+      const parsed = extractApiErrors(err);
+      setFieldErrors(parsed.fieldErrors);
+      setError(parsed.message);
     } finally {
       setSaving(false);
     }
@@ -167,28 +266,19 @@ export default function OnboardingPage() {
   const handleSubmitForApproval = async () => {
     setError(null);
     setNotice(null);
-    if (!cgpa.trim()) {
-      setError("Enter your CGPA before submitting for approval.");
-      return;
-    }
-    if (!student?.resume_storage_path && !selectedFile) {
-      setError("Upload your PDF resume before submitting for approval.");
-      return;
-    }
+    if (!validateStepFields(-1, true)) return;
 
     setSubmitting(true);
     try {
-      const studentId = await saveProfileAndResume();
+      const studentId = await persistProfileAndResume();
       await apiRequest(`/api/students/${studentId}/submit`, {
         method: "POST",
       });
       await refresh();
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Could not submit profile for approval.",
-      );
+      const parsed = extractApiErrors(err);
+      setFieldErrors(parsed.fieldErrors);
+      setError(parsed.message);
     } finally {
       setSubmitting(false);
     }
@@ -203,56 +293,78 @@ export default function OnboardingPage() {
     }
   };
 
-  // PENDING APPROVAL WAITING STATE
-  if (student?.profile_status === "PENDING_APPROVAL") {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6">
-        <Card className="w-full max-w-xl border-border bg-card shadow-none">
-          <CardHeader className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <BrandMark className="h-8 w-8" />
-                <span className="text-[16px] font-semibold">PlaceMate</span>
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      {/* Committed Botanical Pine Header */}
+      <header className="sticky top-0 z-30 h-14 border-b border-shell-border bg-shell text-shell-foreground">
+        <div className="mx-auto flex h-full max-w-[1040px] items-center justify-between px-5 sm:px-8">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="h-7 w-7 text-shell-foreground" />
+            <span className="text-[15.5px] font-semibold tracking-[-0.02em]">
+              PlaceMate
+            </span>
+            <span className="hidden sm:inline-flex items-center rounded-full border border-shell-border bg-shell-accent/80 px-2 py-0.5 text-[11.5px] text-shell-muted">
+              Student Onboarding
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <ModeToggle tone="shell" />
+            <Button
+              variant="shell-ghost"
+              size="sm"
+              onClick={() => router.push("/logout")}
+            >
+              <IconLogout className="h-4 w-4" />
+              Sign out
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-10 sm:px-8">
+        {student?.profile_status === "PENDING_APPROVAL" ? (
+          <div className="dossier-surface p-7 sm:p-8 space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h1 className="text-[22px] font-semibold tracking-tight flex items-center gap-2.5">
+                  <IconClock className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                  Profile submitted for verification
+                </h1>
+                <p className="text-[14px] text-muted-foreground">
+                  The Placement Cell is reviewing your academic details and
+                  resume PDF. You will receive an email once verified.
+                </p>
               </div>
               <StatusBadge status="PENDING_APPROVAL" />
             </div>
-            <div className="pt-2">
-              <CardTitle className="text-[24px] flex items-center gap-2.5">
-                <Clock className="h-6 w-6 text-amber-400" />
-                Waiting for Placement Cell approval
-              </CardTitle>
-              <CardDescription className="mt-1.5 text-[15px] leading-relaxed">
-                Your profile and resume are in the Placement Cell approval queue.
-                Once a PC member verifies your academic details, your Student
-                portal will unlock automatically.
-              </CardDescription>
-            </div>
-          </CardHeader>
 
-          <CardContent className="space-y-5">
-            <div className="rounded-lg border border-border bg-background/60 p-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Name</span>
-                <span className="font-medium">{student.full_name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Roll Number</span>
-                <span className="font-mono">{student.roll_no}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Course &amp; Batch</span>
-                <span className="font-mono">
-                  {student.course_name} ({student.enrollment_year}–{student.graduation_year})
+            <div className="divide-y divide-border rounded-[7px] border border-border bg-muted/30 text-[13.5px]">
+              <div className="flex justify-between px-4 py-3">
+                <span className="text-muted-foreground">Student</span>
+                <span className="font-medium text-foreground">
+                  {student.full_name}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">CGPA / Active Backlogs</span>
+              <div className="flex justify-between px-4 py-3">
+                <span className="text-muted-foreground">Roll number</span>
+                <span className="font-mono font-medium">{student.roll_no}</span>
+              </div>
+              <div className="flex justify-between px-4 py-3">
+                <span className="text-muted-foreground">Program &amp; batch</span>
+                <span className="font-mono">
+                  {student.course_name} ({student.enrollment_year}–
+                  {student.graduation_year})
+                </span>
+              </div>
+              <div className="flex justify-between px-4 py-3">
+                <span className="text-muted-foreground">CGPA / Active backlogs</span>
                 <span className="font-mono">
                   {student.cgpa ?? "—"} / {student.active_backlogs}
                 </span>
               </div>
-              <div className="flex items-center justify-between pt-1">
-                <span className="text-muted-foreground">Resume</span>
+              <div className="flex items-center justify-between px-4 py-3">
+                <span className="text-muted-foreground">Resume PDF</span>
                 {student.resume_storage_path ? (
                   <Button
                     type="button"
@@ -261,8 +373,8 @@ export default function OnboardingPage() {
                     className="h-auto p-0"
                     onClick={() => openStudentResume(student.id)}
                   >
-                    <FileText className="mr-1 h-3.5 w-3.5" />
-                    View uploaded PDF
+                    <IconFile className="h-3.5 w-3.5" />
+                    Open uploaded PDF
                   </Button>
                 ) : (
                   <span className="text-muted-foreground">Not uploaded</span>
@@ -270,289 +382,393 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Button
-                variant="outline"
-                onClick={() => router.push("/logout")}
-              >
-                <LogOut className="mr-2 h-4 w-4" />
-                Sign out
-              </Button>
+            <div className="flex items-center justify-between border-t border-border pt-4">
+              <span className="text-[13px] text-muted-foreground">
+                {session.user.email}
+              </span>
               <Button onClick={handleCheckStatus} disabled={checkingStatus}>
-                <RefreshCw
-                  className={`mr-2 h-4 w-4 ${checkingStatus ? "animate-spin" : ""}`}
+                <IconRefresh
+                  className={`h-4 w-4 ${checkingStatus ? "animate-spin" : ""}`}
                 />
                 Check approval status
               </Button>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // PROFILE CREATION / DRAFT EDIT STATE
-  return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 py-12">
-      <div className="w-full max-w-2xl space-y-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="h-8 w-8" />
-            <span className="text-[16px] font-semibold">PlaceMate</span>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push("/logout")}
-          >
-            <LogOut className="mr-1.5 h-4 w-4" />
-            Sign out
-          </Button>
-        </div>
-
-        <Card className="border-border bg-card shadow-none">
-          <CardHeader>
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <CardTitle className="text-[24px]">
-                  Complete your student placement profile
-                </CardTitle>
-                <CardDescription className="mt-1.5 text-[15px]">
-                  Signed in as <span className="text-foreground">{session.user.email}</span>. Fill
-                  your academic details and upload a PDF resume to enter the PC approval queue.
-                </CardDescription>
-              </div>
-              {student && <StatusBadge status={student.profile_status} />}
+        ) : (
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <h1 className="text-[26px] font-semibold tracking-[-0.025em]">
+                Complete your placement dossier
+              </h1>
+              <p className="text-[14px] text-muted-foreground">
+                Verify your academic details and upload your resume once — used
+                automatically across every eligible campus drive.
+              </p>
             </div>
-          </CardHeader>
 
-          <CardContent>
-            {student?.profile_remark && (
-              <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+            <StepProgress
+              steps={ONBOARDING_STEPS}
+              currentStep={step}
+              onStepClick={(idx) => {
+                setError(null);
+                setStep(idx);
+              }}
+            />
+
+            <div className="dossier-surface p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
                 <div>
-                  <div className="font-medium">Changes requested by Placement Cell</div>
-                  <p className="mt-0.5 text-amber-200/90">{student.profile_remark}</p>
+                  <h2 className="text-[18px] font-semibold tracking-tight">
+                    {step === 0 && "Personal details"}
+                    {step === 1 && "Academic record & role focus"}
+                    {step === 2 && "Resume PDF & final review"}
+                  </h2>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">
+                    {session.user.email}
+                  </p>
                 </div>
+                {student && <StatusBadge status={student.profile_status} />}
               </div>
-            )}
 
-            {error && (
-              <div className="mb-5 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {notice && (
-              <div className="mb-5 flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-sm text-emerald-300">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>{notice}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveDraft} className="space-y-6">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="fullName">Full name</Label>
-                  <Input
-                    id="fullName"
-                    placeholder="Aarav Sharma"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="rollNo">Roll number</Label>
-                  <Input
-                    id="rollNo"
-                    placeholder="25112012"
-                    value={rollNo}
-                    onChange={(e) => setRollNo(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="courseName">Course</Label>
-                  <NativeSelect
-                    id="courseName"
-                    value={courseName}
-                    onChange={(e) => setCourseName(e.target.value as "MCA" | "MSC")}
-                  >
-                    <option value="MCA">MCA</option>
-                    <option value="MSC">MSc (Computer Science)</option>
-                  </NativeSelect>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="contactNo">Contact number</Label>
-                  <Input
-                    id="contactNo"
-                    placeholder="+91 98765 43210"
-                    value={contactNo}
-                    onChange={(e) => setContactNo(e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="enrollmentYear">Enrollment year</Label>
-                  <Input
-                    id="enrollmentYear"
-                    type="number"
-                    min={2015}
-                    max={2035}
-                    value={enrollmentYear}
-                    onChange={(e) => setEnrollmentYear(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="graduationYear">Graduation year</Label>
-                  <Input
-                    id="graduationYear"
-                    type="number"
-                    min={2015}
-                    max={2040}
-                    value={graduationYear}
-                    onChange={(e) => setGraduationYear(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="cgpa">Current CGPA (0–10)</Label>
-                  <Input
-                    id="cgpa"
-                    type="number"
-                    step="0.01"
-                    min={0}
-                    max={10}
-                    placeholder="8.45"
-                    value={cgpa}
-                    onChange={(e) => setCgpa(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="backlogs">Total backlogs</Label>
-                    <Input
-                      id="backlogs"
-                      type="number"
-                      min={0}
-                      value={backlogs}
-                      onChange={(e) => setBacklogs(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="activeBacklogs">Active backlogs</Label>
-                    <Input
-                      id="activeBacklogs"
-                      type="number"
-                      min={0}
-                      value={activeBacklogs}
-                      onChange={(e) => setActiveBacklogs(e.target.value)}
-                    />
+              {student?.profile_remark && (
+                <div className="flex items-start gap-2.5 rounded-[7px] border border-amber-700/25 bg-amber-50/90 p-3.5 text-[13.5px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/12 dark:text-amber-200">
+                  <IconAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  <div>
+                    <div className="font-semibold">
+                      Changes requested by Placement Cell
+                    </div>
+                    <p className="mt-0.5 opacity-95">{student.profile_remark}</p>
                   </div>
                 </div>
-              </div>
+              )}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="preferredRoles">
-                  Preferred roles (comma-separated)
-                </Label>
-                <Input
-                  id="preferredRoles"
-                  placeholder="Full Stack Developer, Backend Engineer, Data Scientist"
-                  value={preferredRoles}
-                  onChange={(e) => setPreferredRoles(e.target.value)}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Helps us recommend relevant drives and tailor your resume feedback.
-                </p>
-              </div>
+              {error && <FormAlert type="error" message={error} />}
+              {notice && <FormAlert type="success" message={notice} />}
 
-              {/* PDF Resume Upload */}
-              <div className="space-y-2">
-                <Label>Resume (PDF, max 5 MB)</Label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
-                    if (file && file.size > 5 * 1024 * 1024) {
-                      setError("Resume must be smaller than 5 MB.");
-                      return;
-                    }
-                    setError(null);
-                    setSelectedFile(file);
-                  }}
-                />
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border bg-background/60 p-4">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-primary" />
-                    <div className="text-sm">
-                      {selectedFile ? (
-                        <span className="font-medium text-foreground">
-                          {selectedFile.name} (ready to upload)
-                        </span>
-                      ) : student?.resume_storage_path ? (
-                        <span className="text-emerald-300">
-                          Resume uploaded and saved
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          No resume uploaded yet
-                        </span>
-                      )}
+              {step === 0 && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="fullName">Full name *</Label>
+                    <Input
+                      id="fullName"
+                      placeholder="Aarav Sharma"
+                      value={fullName}
+                      onChange={(e) => {
+                        setFullName(e.target.value);
+                        clearFieldError("fullName");
+                      }}
+                      aria-invalid={Boolean(fieldErrors.fullName)}
+                      className={`mt-1.5 ${fieldErrorClass(fieldErrors.fullName)}`}
+                    />
+                    <FieldError message={fieldErrors.fullName} />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="rollNo">Roll number *</Label>
+                    <Input
+                      id="rollNo"
+                      placeholder="25112012"
+                      value={rollNo}
+                      onChange={(e) => {
+                        setRollNo(e.target.value);
+                        clearFieldError("rollNo");
+                      }}
+                      aria-invalid={Boolean(fieldErrors.rollNo)}
+                      className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.rollNo)}`}
+                    />
+                    <FieldError message={fieldErrors.rollNo} />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="courseName">Program *</Label>
+                    <NativeSelect
+                      id="courseName"
+                      value={courseName}
+                      onChange={(e) => {
+                        setCourseName(e.target.value as "MCA" | "MSC");
+                        clearFieldError("courseName");
+                      }}
+                      className="mt-1.5"
+                    >
+                      <option value="MCA">MCA</option>
+                      <option value="MSC">MSc (Computer Science)</option>
+                    </NativeSelect>
+                    <FieldError message={fieldErrors.courseName} />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="contactNo">Mobile number</Label>
+                    <Input
+                      id="contactNo"
+                      type="tel"
+                      placeholder="+91 98765 43210"
+                      value={contactNo}
+                      onChange={(e) => {
+                        setContactNo(e.target.value);
+                        clearFieldError("contactNo");
+                      }}
+                      aria-invalid={Boolean(fieldErrors.contactNo)}
+                      className={`mt-1.5 ${fieldErrorClass(fieldErrors.contactNo)}`}
+                    />
+                    <FieldError message={fieldErrors.contactNo} />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="enrollmentYear">
+                      Enrollment year ({MIN_ENROLLMENT_YEAR}–
+                      {MAX_ENROLLMENT_YEAR}) *
+                    </Label>
+                    <Input
+                      id="enrollmentYear"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="2024"
+                      value={enrollmentYear}
+                      onChange={(e) => {
+                        setEnrollmentYear(e.target.value);
+                        clearFieldError("enrollmentYear");
+                        clearFieldError("graduationYear");
+                      }}
+                      aria-invalid={Boolean(fieldErrors.enrollmentYear)}
+                      className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.enrollmentYear)}`}
+                    />
+                    <FieldError message={fieldErrors.enrollmentYear} />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="graduationYear">Graduation year *</Label>
+                    <Input
+                      id="graduationYear"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="2026"
+                      value={graduationYear}
+                      onChange={(e) => {
+                        setGraduationYear(e.target.value);
+                        clearFieldError("graduationYear");
+                      }}
+                      aria-invalid={Boolean(fieldErrors.graduationYear)}
+                      className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.graduationYear)}`}
+                    />
+                    <FieldError message={fieldErrors.graduationYear} />
+                  </div>
+                </div>
+              )}
+
+              {step === 1 && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                      <Label htmlFor="cgpa">CGPA (0–10) *</Label>
+                      <Input
+                        id="cgpa"
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="8.45"
+                        value={cgpa}
+                        onChange={(e) => {
+                          setCgpa(e.target.value);
+                          clearFieldError("cgpa");
+                        }}
+                        aria-invalid={Boolean(fieldErrors.cgpa)}
+                        className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.cgpa)}`}
+                      />
+                      <FieldError message={fieldErrors.cgpa} />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="backlogs">Total backlogs</Label>
+                      <Input
+                        id="backlogs"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        value={backlogs}
+                        onChange={(e) => {
+                          setBacklogs(e.target.value);
+                          clearFieldError("backlogs");
+                          clearFieldError("activeBacklogs");
+                        }}
+                        aria-invalid={Boolean(fieldErrors.backlogs)}
+                        className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.backlogs)}`}
+                      />
+                      <FieldError message={fieldErrors.backlogs} />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="activeBacklogs">Active backlogs</Label>
+                      <Input
+                        id="activeBacklogs"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        value={activeBacklogs}
+                        onChange={(e) => {
+                          setActiveBacklogs(e.target.value);
+                          clearFieldError("activeBacklogs");
+                        }}
+                        aria-invalid={Boolean(fieldErrors.activeBacklogs)}
+                        className={`mt-1.5 font-mono ${fieldErrorClass(fieldErrors.activeBacklogs)}`}
+                      />
+                      <FieldError message={fieldErrors.activeBacklogs} />
                     </div>
                   </div>
+
+                  <div>
+                    <Label htmlFor="preferredRoles">
+                      Preferred roles (comma-separated)
+                    </Label>
+                    <Input
+                      id="preferredRoles"
+                      placeholder="Backend Engineer, Full Stack Developer, Data Engineer"
+                      value={preferredRoles}
+                      onChange={(e) => {
+                        setPreferredRoles(e.target.value);
+                        clearFieldError("preferredRoles");
+                      }}
+                      aria-invalid={Boolean(fieldErrors.preferredRoles)}
+                      className={`mt-1.5 ${fieldErrorClass(fieldErrors.preferredRoles)}`}
+                    />
+                    <FieldError message={fieldErrors.preferredRoles} />
+                  </div>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-5">
+                  <div>
+                    <Label>Resume PDF (max 5 MB) *</Label>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="application/pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        if (file && file.type !== "application/pdf") {
+                          setFieldErrors({
+                            resume: "Only PDF files are accepted.",
+                          });
+                          return;
+                        }
+                        if (file && file.size > 5 * 1024 * 1024) {
+                          setFieldErrors({
+                            resume: "Resume PDF must be smaller than 5 MB.",
+                          });
+                          return;
+                        }
+                        clearFieldError("resume");
+                        setError(null);
+                        setSelectedFile(file);
+                      }}
+                    />
+                    <div
+                      className={`mt-1.5 flex items-center justify-between gap-3 rounded-[7px] border border-dashed p-4 ${fieldErrors.resume ? "border-destructive bg-destructive/5" : "border-input bg-muted/30"}`}
+                    >
+                      <div className="flex items-center gap-2.5 text-[13.5px]">
+                        <IconFile className="h-4 w-4 text-primary" />
+                        <span className="font-medium">
+                          {selectedFile
+                            ? selectedFile.name
+                            : student?.resume_storage_path
+                              ? "Resume PDF already uploaded"
+                              : "No PDF selected yet"}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <IconUpload className="h-4 w-4" />
+                        {student?.resume_storage_path || selectedFile
+                          ? "Replace PDF"
+                          : "Choose PDF"}
+                      </Button>
+                    </div>
+                    <FieldError message={fieldErrors.resume} />
+                  </div>
+
+                  <div className="divide-y divide-border rounded-[7px] border border-border bg-muted/30 text-[13.5px]">
+                    <div className="flex justify-between px-4 py-2.5">
+                      <span className="text-muted-foreground">
+                        Name &amp; Roll
+                      </span>
+                      <span className="font-medium">
+                        {fullName || "—"} ({rollNo || "—"})
+                      </span>
+                    </div>
+                    <div className="flex justify-between px-4 py-2.5">
+                      <span className="text-muted-foreground">Batch</span>
+                      <span className="font-mono">
+                        {courseName} · {enrollmentYear}–{graduationYear}
+                      </span>
+                    </div>
+                    <div className="flex justify-between px-4 py-2.5">
+                      <span className="text-muted-foreground">
+                        CGPA / Backlogs
+                      </span>
+                      <span className="font-mono">
+                        {cgpa || "—"} · {activeBacklogs || 0} active /{" "}
+                        {backlogs || 0} total
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between border-t border-border pt-5">
+                <div className="flex items-center gap-2">
+                  {step > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setError(null);
+                        setStep((s) => s - 1);
+                      }}
+                      disabled={saving || submitting}
+                    >
+                      <IconArrowLeft className="h-4 w-4" />
+                      Back
+                    </Button>
+                  )}
                   <Button
                     type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
+                    variant="ghost"
+                    onClick={handleSaveDraft}
+                    disabled={saving || submitting}
                   >
-                    <Upload className="mr-1.5 h-4 w-4" />
-                    {student?.resume_storage_path || selectedFile
-                      ? "Replace PDF"
-                      : "Choose PDF"}
+                    {saving && <IconLoader className="h-4 w-4 animate-spin" />}
+                    Save draft
                   </Button>
                 </div>
-              </div>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-between">
-                <Button
-                  type="submit"
-                  variant="outline"
-                  disabled={saving || submitting}
-                >
-                  {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save draft
-                </Button>
-                <Button
-                  type="button"
-                  onClick={handleSubmitForApproval}
-                  disabled={saving || submitting}
-                >
-                  {submitting ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="mr-2 h-4 w-4" />
-                  )}
-                  Submit for PC approval
-                </Button>
+                {step < ONBOARDING_STEPS.length - 1 ? (
+                  <Button type="button" onClick={handleNextStep}>
+                    Continue
+                    <IconArrowRight className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={handleSubmitForApproval}
+                    disabled={saving || submitting}
+                  >
+                    {submitting ? (
+                      <IconLoader className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <IconSend className="h-4 w-4" />
+                    )}
+                    Submit for verification
+                  </Button>
+                )}
               </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+            </div>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
