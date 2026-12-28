@@ -3,16 +3,19 @@
  */
 export class ApiError extends Error {
   status: number;
-  details?: Record<string, unknown>;
+  code?: string;
+  details?: Record<string, string[]>;
 
   constructor(
     message: string,
     status: number,
-    details?: Record<string, unknown>,
+    details?: Record<string, string[]>,
+    code?: string,
   ) {
     super(message);
     this.status = status;
     this.details = details;
+    this.code = code;
   }
 }
 
@@ -39,7 +42,7 @@ export async function apiRequest<T>(
       (typeof payload?.error === "string" && payload.error) ||
       (typeof payload?.message === "string" && payload.message) ||
       `Request failed (${response.status})`;
-    throw new ApiError(message, response.status, payload?.details);
+    throw new ApiError(message, response.status, payload?.details, payload?.code);
   }
 
   return payload as T;
